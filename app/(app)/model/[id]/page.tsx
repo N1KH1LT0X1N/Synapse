@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { Star, Zap, Lock, Unlock, ChevronRight, Crown, Loader2 } from "lucide-react";
 import { useModel, useLiveInferences, formatRelative } from "@/lib/platform";
 import { Panel, SectionTitle, Pill, AddressChip, StatCard } from "@/components/app-shell/ui";
+import { SubscribePanel, TeamManager } from "@/components/app-shell/ModelActions";
 import { useWallet } from "@/lib/wallet";
 
 const COLORS = ["#f107a3", "#7b2ff7", "#ff6b00", "#3b82f6", "#10b981"];
@@ -219,6 +220,9 @@ export default function ModelDetail() {
           <SectionTitle title="Revenue split" hint="Enforced on-chain by Marketplace.setCollaborators" />
           <RevenueSplitPie collabs={model.collaborators} />
         </Panel>
+
+        <SubscribePanel model={model} />
+        <TeamManager model={model} />
       </aside>
     </div>
   );

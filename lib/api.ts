@@ -103,3 +103,70 @@ export async function downloadModel(
   if (!r.ok) throw new Error(`download ${r.status}`);
   return r.blob();
 }
+
+export type UploadMetadata = {
+  name: string;
+  version: string;
+  pipeline_tag: string;
+  license: string;
+  description?: string;
+  tags?: string[];
+  synapse?: {
+    framework?: string;
+    hf_hub_id?: string;
+    [k: string]: unknown;
+  };
+};
+
+export type UploadModelResponse = {
+  modelCID: string;
+  metadataCID: string;
+  predictedTokenId: string;
+  encrypted: boolean;
+  litDataHash?: string | null;
+  litAccessControlConditionsCid?: string | null;
+};
+
+/**
+ * Upload model file + metadata to the orchestrator. Backend handles:
+ *   - metadata validation (pipeline_tag / license / tags whitelist)
+ *   - IPFS pinning (Pinata)
+ *   - Lit Protocol encryption against the predicted tokenId (if encrypt=true)
+ *
+ * After success, caller MUST send `ModelNFT.mintModel(modelCID, metadataCID, ...)`
+ * from the connected wallet so the predicted tokenId is actually claimed.
+ */
+export async function uploadModel(args: {
+  file: File | Blob;
+  filename: string;
+  metadata: UploadMetadata;
+  creator: string;
+  marketplaceAddress: string;
+  modelNFTAddress: string;
+  encrypt?: boolean;
+  isTarArchive?: boolean;
+}): Promise<UploadModelResponse> {
+  const fd = new FormData();
+  // If caller passed a Blob (not a File), wrap it into a File so multipart includes filename.
+  const asFile =
+    args.file instanceof File
+      ? args.file
+      : new File([args.file], args.filename, {
+          type: "application/octet-stream"
+        });
+  fd.append("file", asFile, args.filename);
+  fd.append("metadata_json", JSON.stringify(args.metadata));
+  fd.append("creator", args.creator);
+  fd.append("marketplace_address", args.marketplaceAddress);
+  fd.append("modelnft_address", args.modelNFTAddress);
+  fd.append("is_tar_archive", String(!!args.isTarArchive));
+  fd.append("encrypt", String(args.encrypt ?? true));
+
+  const r = await fetch(`${ORCHESTRATOR_URL}/api/models/upload`, {
+    method: "POST",
+    body: fd
+  });
+  const text = await r.text();
+  if (!r.ok) throw new Error(`upload ${r.status}: ${text}`);
+  return JSON.parse(text) as UploadModelResponse;
+}

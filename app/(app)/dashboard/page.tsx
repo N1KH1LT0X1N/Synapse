@@ -1,19 +1,104 @@
 "use client";
 
 import Link from "next/link";
-import { TrendingUp, Wallet, Users, Layers, Loader2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { TrendingUp, Wallet, Users, Layers, Loader2, AlertCircle, Check } from "lucide-react";
 import { useDashboard, useLiveInferences, formatRelative } from "@/lib/platform";
-import { Panel, SectionTitle, StatCard, AddressChip, Pill } from "@/components/app-shell/ui";
+import { Panel, SectionTitle, StatCard, AddressChip, Pill, TxLink } from "@/components/app-shell/ui";
 import { ConnectGate } from "@/components/app-shell/ConnectGate";
 import { BackendStatus } from "@/components/app-shell/BackendStatus";
 import { SiwePanel } from "@/components/app-shell/SiwePanel";
 import { useWallet } from "@/lib/wallet";
+import {
+  readPendingWithdrawals,
+  writeMarketplaceWithdraw,
+  waitReceipt,
+  formatEther
+} from "@/lib/contracts";
+import type { Address } from "viem";
 
 export default function DashboardPage() {
   return (
     <ConnectGate title="Wallet required to view your dashboard">
       <Inner />
     </ConnectGate>
+  );
+}
+
+// Real on-chain pending withdrawals + Marketplace.withdraw()
+function WithdrawPanel() {
+  const { address } = useWallet();
+  const [pending, setPending] = useState<bigint>(0n);
+  const [status, setStatus] = useState<{
+    kind: "idle" | "signing" | "mining" | "done" | "error";
+    tx?: string;
+    msg?: string;
+  }>({ kind: "idle" });
+
+  async function refresh() {
+    if (!address) return;
+    try {
+      const p = await readPendingWithdrawals(address as Address);
+      setPending(p);
+    } catch {}
+  }
+
+  useEffect(() => {
+    refresh();
+    const id = setInterval(refresh, 10_000);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [address]);
+
+  async function onWithdraw() {
+    if (!address) return;
+    setStatus({ kind: "signing", msg: "Confirm in wallet…" });
+    try {
+      const hash = await writeMarketplaceWithdraw(address as Address);
+      setStatus({ kind: "mining", tx: hash, msg: "Mining withdrawal…" });
+      await waitReceipt(hash);
+      setStatus({ kind: "done", tx: hash, msg: "Withdrawn" });
+      refresh();
+    } catch (e: any) {
+      setStatus({ kind: "error", msg: e?.shortMessage || e?.message || "failed" });
+    }
+  }
+
+  const pendingEth = parseFloat(formatEther(pending));
+  const busy = status.kind === "signing" || status.kind === "mining";
+  return (
+    <Panel>
+      <SectionTitle title="Withdrawals" hint="Marketplace revenue settlements (pull-payment)" />
+      <div className="rounded-lg border border-white/10 bg-black/40 p-4 text-sm">
+        <div className="flex items-center justify-between text-white/55">
+          <span>Pending on-chain</span>
+          <span className="font-mono text-white">{pendingEth.toFixed(6)} Ξ</span>
+        </div>
+        <button
+          onClick={onWithdraw}
+          disabled={pending === 0n || busy}
+          className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-white text-black px-3 py-2 text-xs font-semibold uppercase tracking-wider hover:bg-white/90 disabled:opacity-40"
+        >
+          {busy ? <Loader2 size={12} className="animate-spin" /> : <Wallet size={13} />}
+          {busy ? "Mining…" : "Withdraw"}
+        </button>
+        {status.tx ? (
+          <div className="mt-2 text-[11px] text-white/65">
+            tx <TxLink hash={status.tx} />
+          </div>
+        ) : null}
+        {status.kind === "done" ? (
+          <div className="mt-1 flex items-center gap-1 text-[11px] text-emerald-300">
+            <Check size={11} /> {status.msg}
+          </div>
+        ) : null}
+        {status.kind === "error" ? (
+          <div className="mt-1 flex items-start gap-1 text-[11px] text-red-300">
+            <AlertCircle size={11} className="mt-0.5" /> {status.msg}
+          </div>
+        ) : null}
+      </div>
+    </Panel>
   );
 }
 
@@ -159,18 +244,8 @@ function Inner() {
         <aside className="space-y-5">
           <BackendStatus />
           <SiwePanel />
-          <Panel>
-            <SectionTitle title="Withdrawals" />
-            <div className="rounded-lg border border-white/10 bg-black/40 p-4 text-sm">
-              <div className="flex items-center justify-between text-white/55">
-                <span>Pending</span>
-                <span className="font-mono text-white">{data.pendingEth.toFixed(3)} Ξ</span>
-              </div>
-              <button className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-white text-black px-3 py-2 text-xs font-semibold uppercase tracking-wider hover:bg-white/90">
-                <Wallet size={13} /> Withdraw
-              </button>
-            </div>
-          </Panel>
+          <WithdrawPanel />
+
 
           <Panel>
             <SectionTitle title="Subscribers" />

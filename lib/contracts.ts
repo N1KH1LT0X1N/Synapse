@@ -1,0 +1,596 @@
+// lib/contracts.ts — Real on-chain contract client for Synapse.
+//
+// This is the single source of truth for every write to Sepolia. All pages
+// replace `fakeTxHash()` with calls through this module so transactions show
+// up on Etherscan, NFTs are actually minted, and payments actually settle.
+//
+// Architecture:
+//   publicClient (read)  → viem JSON-RPC over NEXT_PUBLIC_SEPOLIA_RPC
+//   walletClient (write) → viem custom(window.ethereum), user signs in MetaMask
+//   waitForReceipt       → publicClient.waitForTransactionReceipt
+//
+// Addresses come from deployments on Sepolia (Apr 2026).
+
+"use client";
+
+import {
+  createPublicClient,
+  createWalletClient,
+  custom,
+  http,
+  parseEther,
+  formatEther,
+  keccak256,
+  toBytes,
+  stringToHex,
+  getAddress,
+  type Address,
+  type Hash,
+  type Hex,
+  type Log,
+  type TransactionReceipt
+} from "viem";
+import { sepolia } from "viem/chains";
+
+import ModelNFTArtifact from "./abis/ModelNFT.json";
+import MarketplaceArtifact from "./abis/Marketplace.json";
+import ComputeRegistryArtifact from "./abis/ComputeRegistry.json";
+import UserWalletArtifact from "./abis/UserWallet.json";
+import ReputationArtifact from "./abis/Reputation.json";
+import BadgeSBTArtifact from "./abis/BadgeSBT.json";
+
+// ---------------------------------------------------------------------------
+// Deployed Sepolia addresses (from packages/hardhat/deployments/sepolia/*)
+// ---------------------------------------------------------------------------
+
+export const ADDRESSES = {
+  ModelNFT: (process.env.NEXT_PUBLIC_MODEL_NFT_ADDRESS ??
+    "0x61EfC372b40a7E9883113A2f821B6ED222Bf1132") as Address,
+  Marketplace: (process.env.NEXT_PUBLIC_MARKETPLACE_ADDRESS ??
+    "0xd34d266772Fd9BCEb5C6d72fE4dd52611D2e9d75") as Address,
+  ComputeRegistry: (process.env.NEXT_PUBLIC_COMPUTE_REGISTRY_ADDRESS ??
+    "0x9D2496c6C3Ff1087098FfeBF9EcF766687DA470d") as Address,
+  UserWallet: (process.env.NEXT_PUBLIC_USER_WALLET_ADDRESS ??
+    "0x6a23Fc3bA8606ED6648D96C51D578cAB12eE127b") as Address,
+  Reputation: (process.env.NEXT_PUBLIC_REPUTATION_ADDRESS ??
+    "0xf60252CB400A381DBe230cb6CA69c05290FeD52E") as Address,
+  BadgeSBT: (process.env.NEXT_PUBLIC_BADGE_SBT_ADDRESS ??
+    "0xE786a3fe8f1EDf5989065b17685608477daE5d93") as Address
+} as const;
+
+export const ABI = {
+  ModelNFT: ModelNFTArtifact.abi as any,
+  Marketplace: MarketplaceArtifact.abi as any,
+  ComputeRegistry: ComputeRegistryArtifact.abi as any,
+  UserWallet: UserWalletArtifact.abi as any,
+  Reputation: ReputationArtifact.abi as any,
+  BadgeSBT: BadgeSBTArtifact.abi as any
+};
+
+export const SEPOLIA_CHAIN_ID = 11155111;
+export const SEPOLIA_RPC =
+  process.env.NEXT_PUBLIC_SEPOLIA_RPC ??
+  "https://eth-sepolia.g.alchemy.com/v2/HV94ZZ7_plD4rGGrEThcY";
+
+// ---------------------------------------------------------------------------
+// Public (read) client — always available, no wallet needed
+// ---------------------------------------------------------------------------
+
+export const publicClient = createPublicClient({
+  chain: sepolia,
+  transport: http(SEPOLIA_RPC)
+});
+
+// ---------------------------------------------------------------------------
+// Wallet client factory — caller passes the connected address
+// ---------------------------------------------------------------------------
+
+function getEthereum(): any {
+  if (typeof window === "undefined") throw new Error("not in browser");
+  // @ts-ignore
+  const eth = window.ethereum;
+  if (!eth) throw new Error("no injected wallet found (install MetaMask)");
+  return eth;
+}
+
+export function getWalletClient(account: Address) {
+  return createWalletClient({
+    account,
+    chain: sepolia,
+    transport: custom(getEthereum())
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Utilities
+// ---------------------------------------------------------------------------
+
+/** Convert short string to bytes32 (right-padded). Required for framework / license / tags. */
+export function toBytes32(s: string): Hex {
+  if (!s) return ("0x" + "0".repeat(64)) as Hex;
+  const b = toBytes(s);
+  if (b.length > 32) throw new Error(`string too long for bytes32: ${s}`);
+  const padded = new Uint8Array(32);
+  padded.set(b);
+  return ("0x" +
+    Array.from(padded)
+      .map((x) => x.toString(16).padStart(2, "0"))
+      .join("")) as Hex;
+}
+
+/** Convert bytes32 back to short string (strip trailing zeros). */
+export function fromBytes32(h: Hex): string {
+  const raw = h.replace(/^0x/, "");
+  let out = "";
+  for (let i = 0; i < raw.length; i += 2) {
+    const c = parseInt(raw.slice(i, i + 2), 16);
+    if (c === 0) break;
+    out += String.fromCharCode(c);
+  }
+  return out;
+}
+
+export function etherscanTx(hash: Hash): string {
+  return `https://sepolia.etherscan.io/tx/${hash}`;
+}
+
+export function etherscanAddress(addr: string): string {
+  return `https://sepolia.etherscan.io/address/${addr}`;
+}
+
+/** Wait for tx and throw if reverted. */
+export async function waitReceipt(hash: Hash): Promise<TransactionReceipt> {
+  const rec = await publicClient.waitForTransactionReceipt({ hash });
+  if (rec.status === "reverted") {
+    throw new Error(`tx ${hash} reverted`);
+  }
+  return rec;
+}
+
+/** Prompt wallet to switch to Sepolia if on wrong chain. */
+export async function ensureSepolia(): Promise<void> {
+  const eth = getEthereum();
+  const cid = await eth.request({ method: "eth_chainId" });
+  if (parseInt(cid, 16) === SEPOLIA_CHAIN_ID) return;
+  try {
+    await eth.request({
+      method: "wallet_switchEthereumChain",
+      params: [{ chainId: "0xaa36a7" }]
+    });
+  } catch (e: any) {
+    if (e?.code === 4902) {
+      await eth.request({
+        method: "wallet_addEthereumChain",
+        params: [
+          {
+            chainId: "0xaa36a7",
+            chainName: "Sepolia",
+            nativeCurrency: { name: "Sepolia ETH", symbol: "ETH", decimals: 18 },
+            rpcUrls: [SEPOLIA_RPC],
+            blockExplorerUrls: ["https://sepolia.etherscan.io"]
+          }
+        ]
+      });
+    } else {
+      throw e;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Read helpers (typed wrappers around readContract)
+// ---------------------------------------------------------------------------
+
+export async function readModelMetadata(tokenId: bigint | number) {
+  return (await publicClient.readContract({
+    address: ADDRESSES.ModelNFT,
+    abi: ABI.ModelNFT,
+    functionName: "model",
+    args: [BigInt(tokenId)]
+  })) as {
+    modelCID: string;
+    metadataCID: string;
+    creator: Address;
+    createdAt: number;
+    framework: Hex;
+    pipelineTag: Hex;
+    license: Hex;
+  };
+}
+
+export async function readOwnerOf(tokenId: bigint | number): Promise<Address> {
+  return (await publicClient.readContract({
+    address: ADDRESSES.ModelNFT,
+    abi: ABI.ModelNFT,
+    functionName: "ownerOf",
+    args: [BigInt(tokenId)]
+  })) as Address;
+}
+
+export async function readTotalSupply(): Promise<bigint> {
+  return (await publicClient.readContract({
+    address: ADDRESSES.ModelNFT,
+    abi: ABI.ModelNFT,
+    functionName: "totalSupply"
+  })) as bigint;
+}
+
+export async function readMintFee(): Promise<bigint> {
+  return (await publicClient.readContract({
+    address: ADDRESSES.ModelNFT,
+    abi: ABI.ModelNFT,
+    functionName: "mintFee"
+  })) as bigint;
+}
+
+export async function readPricing(tokenId: bigint | number) {
+  const result = (await publicClient.readContract({
+    address: ADDRESSES.Marketplace,
+    abi: ABI.Marketplace,
+    functionName: "pricing",
+    args: [BigInt(tokenId)]
+  })) as readonly [bigint, bigint, boolean, bigint];
+  return {
+    pricePerInputToken: result[0],
+    pricePerOutputToken: result[1],
+    listed: result[2],
+    subscriptionPricePerDay: result[3]
+  };
+}
+
+export async function readCollaborators(tokenId: bigint | number) {
+  const result = (await publicClient.readContract({
+    address: ADDRESSES.Marketplace,
+    abi: ABI.Marketplace,
+    functionName: "collaboratorsOf",
+    args: [BigInt(tokenId)]
+  })) as readonly [Address[], number[]];
+  return { addresses: result[0], bps: result[1] };
+}
+
+export async function readHasAccess(
+  tokenId: bigint | number,
+  user: Address
+): Promise<boolean> {
+  return (await publicClient.readContract({
+    address: ADDRESSES.Marketplace,
+    abi: ABI.Marketplace,
+    functionName: "hasAccess",
+    args: [BigInt(tokenId), user]
+  })) as boolean;
+}
+
+export async function readSubscriptionExpiry(
+  tokenId: bigint | number,
+  user: Address
+): Promise<number> {
+  const exp = (await publicClient.readContract({
+    address: ADDRESSES.Marketplace,
+    abi: ABI.Marketplace,
+    functionName: "subscriptionExpiry",
+    args: [BigInt(tokenId), user]
+  })) as bigint;
+  return Number(exp);
+}
+
+export async function readPendingWithdrawals(user: Address): Promise<bigint> {
+  return (await publicClient.readContract({
+    address: ADDRESSES.Marketplace,
+    abi: ABI.Marketplace,
+    functionName: "pendingWithdrawals",
+    args: [user]
+  })) as bigint;
+}
+
+export async function readUserWalletBalance(user: Address): Promise<bigint> {
+  return (await publicClient.readContract({
+    address: ADDRESSES.UserWallet,
+    abi: ABI.UserWallet,
+    functionName: "balance",
+    args: [user]
+  })) as bigint;
+}
+
+export async function readQuote(
+  tokenId: bigint | number,
+  maxTokens: number
+): Promise<bigint> {
+  return (await publicClient.readContract({
+    address: ADDRESSES.Marketplace,
+    abi: ABI.Marketplace,
+    functionName: "quote",
+    args: [BigInt(tokenId), maxTokens]
+  })) as bigint;
+}
+
+// ---------------------------------------------------------------------------
+// Write helpers — each returns the tx hash; caller awaits receipt separately
+// ---------------------------------------------------------------------------
+
+export type MintArgs = {
+  account: Address;
+  modelCID: string;
+  metadataCID: string;
+  framework: string; // e.g. "huggingface"
+  pipelineTag: string; // e.g. "text-generation"
+  license: string; // e.g. "apache-2.0"
+  tags: string[];
+  mintFeeWei: bigint;
+};
+
+export async function writeMintModel(args: MintArgs): Promise<Hash> {
+  await ensureSepolia();
+  const wallet = getWalletClient(args.account);
+  return wallet.writeContract({
+    address: ADDRESSES.ModelNFT,
+    abi: ABI.ModelNFT,
+    functionName: "mintModel",
+    args: [
+      args.modelCID,
+      args.metadataCID,
+      toBytes32(args.framework),
+      toBytes32(args.pipelineTag),
+      toBytes32(args.license),
+      args.tags.map((t) => toBytes32(t))
+    ],
+    value: args.mintFeeWei
+  });
+}
+
+/** Parse `tokenId` out of ModelMinted event in a receipt. */
+export function parseMintedTokenId(receipt: TransactionReceipt): bigint | null {
+  const topic = keccak256(
+    toBytes(
+      "ModelMinted(uint256,address,string,string,bytes32,bytes32,bytes32)"
+    )
+  );
+  for (const log of receipt.logs) {
+    if (
+      log.address.toLowerCase() === ADDRESSES.ModelNFT.toLowerCase() &&
+      log.topics[0] === topic
+    ) {
+      return BigInt(log.topics[1]!);
+    }
+  }
+  return null;
+}
+
+export async function writeListModel(args: {
+  account: Address;
+  tokenId: bigint | number;
+  pricePerInputTokenEth: number;
+  pricePerOutputTokenEth: number;
+  subscriptionPerDayEth: number;
+}): Promise<Hash> {
+  await ensureSepolia();
+  const wallet = getWalletClient(args.account);
+  return wallet.writeContract({
+    address: ADDRESSES.Marketplace,
+    abi: ABI.Marketplace,
+    functionName: "list",
+    args: [
+      BigInt(args.tokenId),
+      parseEther(args.pricePerInputTokenEth.toString()),
+      parseEther(args.pricePerOutputTokenEth.toString()),
+      parseEther(args.subscriptionPerDayEth.toString())
+    ]
+  });
+}
+
+export async function writeSetCollaborators(args: {
+  account: Address;
+  tokenId: bigint | number;
+  payees: Address[];
+  bps: number[]; // basis points, must sum to 10000
+}): Promise<Hash> {
+  await ensureSepolia();
+  const sum = args.bps.reduce((a, b) => a + b, 0);
+  if (sum !== 10_000)
+    throw new Error(`collaborator bps must sum to 10000, got ${sum}`);
+  const wallet = getWalletClient(args.account);
+  return wallet.writeContract({
+    address: ADDRESSES.Marketplace,
+    abi: ABI.Marketplace,
+    functionName: "setCollaborators",
+    args: [BigInt(args.tokenId), args.payees, args.bps]
+  });
+}
+
+export async function writeSubscribe(args: {
+  account: Address;
+  tokenId: bigint | number;
+  daysCount: number;
+  costWei: bigint;
+}): Promise<Hash> {
+  await ensureSepolia();
+  const wallet = getWalletClient(args.account);
+  return wallet.writeContract({
+    address: ADDRESSES.Marketplace,
+    abi: ABI.Marketplace,
+    functionName: "subscribe",
+    args: [BigInt(args.tokenId), args.daysCount],
+    value: args.costWei
+  });
+}
+
+export async function writePurchaseInference(args: {
+  account: Address;
+  tokenId: bigint | number;
+  maxTokens: number;
+  escrowWei: bigint; // 0 if subscriber
+}): Promise<Hash> {
+  await ensureSepolia();
+  const wallet = getWalletClient(args.account);
+  return wallet.writeContract({
+    address: ADDRESSES.Marketplace,
+    abi: ABI.Marketplace,
+    functionName: "purchaseInference",
+    args: [BigInt(args.tokenId), args.maxTokens],
+    value: args.escrowWei
+  });
+}
+
+/** Parse `sessionId` from `InferenceRequested(bytes32 indexed sessionId, ...)`. */
+export function parseSessionId(receipt: TransactionReceipt): Hex | null {
+  const topic = keccak256(
+    toBytes(
+      "InferenceRequested(bytes32,uint256,address,address,uint32,uint128)"
+    )
+  );
+  for (const log of receipt.logs) {
+    if (
+      log.address.toLowerCase() === ADDRESSES.Marketplace.toLowerCase() &&
+      log.topics[0] === topic
+    ) {
+      return log.topics[1] as Hex;
+    }
+  }
+  return null;
+}
+
+export async function writeMarketplaceWithdraw(
+  account: Address
+): Promise<Hash> {
+  await ensureSepolia();
+  const wallet = getWalletClient(account);
+  return wallet.writeContract({
+    address: ADDRESSES.Marketplace,
+    abi: ABI.Marketplace,
+    functionName: "withdraw"
+  });
+}
+
+export async function writeUserWalletDeposit(args: {
+  account: Address;
+  amountWei: bigint;
+}): Promise<Hash> {
+  await ensureSepolia();
+  const wallet = getWalletClient(args.account);
+  return wallet.writeContract({
+    address: ADDRESSES.UserWallet,
+    abi: ABI.UserWallet,
+    functionName: "deposit",
+    value: args.amountWei
+  });
+}
+
+export async function writeUserWalletWithdraw(args: {
+  account: Address;
+  amountWei: bigint;
+}): Promise<Hash> {
+  await ensureSepolia();
+  const wallet = getWalletClient(args.account);
+  return wallet.writeContract({
+    address: ADDRESSES.UserWallet,
+    abi: ABI.UserWallet,
+    functionName: "withdraw",
+    args: [args.amountWei]
+  });
+}
+
+export async function writeAddVersion(args: {
+  account: Address;
+  tokenId: bigint | number;
+  modelCID: string;
+  metadataCID: string;
+  changelog: string;
+}): Promise<Hash> {
+  await ensureSepolia();
+  const wallet = getWalletClient(args.account);
+  return wallet.writeContract({
+    address: ADDRESSES.ModelNFT,
+    abi: ABI.ModelNFT,
+    functionName: "addVersion",
+    args: [BigInt(args.tokenId), args.modelCID, args.metadataCID, args.changelog]
+  });
+}
+
+export async function writeRegisterNode(args: {
+  account: Address;
+  endpoint: string;
+  supportedTasks: string[];
+  stakeWei: bigint;
+}): Promise<Hash> {
+  await ensureSepolia();
+  const wallet = getWalletClient(args.account);
+  return wallet.writeContract({
+    address: ADDRESSES.ComputeRegistry,
+    abi: ABI.ComputeRegistry,
+    functionName: "registerNode",
+    args: [args.endpoint, args.supportedTasks.map((t) => toBytes32(t))],
+    value: args.stakeWei
+  });
+}
+
+export async function readMinStake(): Promise<bigint> {
+  return (await publicClient.readContract({
+    address: ADDRESSES.ComputeRegistry,
+    abi: ABI.ComputeRegistry,
+    functionName: "MIN_STAKE"
+  })) as bigint;
+}
+
+export async function readNodeInfo(node: Address) {
+  return (await publicClient.readContract({
+    address: ADDRESSES.ComputeRegistry,
+    abi: ABI.ComputeRegistry,
+    functionName: "node",
+    args: [node]
+  })) as any;
+}
+
+export async function writeDeregisterNode(account: Address): Promise<Hash> {
+  await ensureSepolia();
+  const wallet = getWalletClient(account);
+  return wallet.writeContract({
+    address: ADDRESSES.ComputeRegistry,
+    abi: ABI.ComputeRegistry,
+    functionName: "deregister"
+  });
+}
+
+export async function readInferenceSettled(
+  fromBlock: bigint,
+  sessionId: Hex
+): Promise<{
+  inputTokens: number;
+  outputTokens: number;
+  charged: bigint;
+  refunded: bigint;
+  resultHash: Hex;
+} | null> {
+  const topic = keccak256(
+    toBytes(
+      "InferenceSettled(bytes32,uint32,uint32,uint256,uint256,bytes32)"
+    )
+  );
+  const logs = await publicClient.getLogs({
+    address: ADDRESSES.Marketplace,
+    event: {
+      type: "event",
+      name: "InferenceSettled",
+      inputs: [
+        { indexed: true, name: "sessionId", type: "bytes32" },
+        { indexed: false, name: "inputTokens", type: "uint32" },
+        { indexed: false, name: "outputTokens", type: "uint32" },
+        { indexed: false, name: "charged", type: "uint256" },
+        { indexed: false, name: "refunded", type: "uint256" },
+        { indexed: false, name: "resultHash", type: "bytes32" }
+      ]
+    },
+    args: { sessionId },
+    fromBlock,
+    toBlock: "latest"
+  });
+  if (logs.length === 0) return null;
+  const l: any = logs[0];
+  return {
+    inputTokens: Number(l.args.inputTokens),
+    outputTokens: Number(l.args.outputTokens),
+    charged: l.args.charged as bigint,
+    refunded: l.args.refunded as bigint,
+    resultHash: l.args.resultHash as Hex
+  };
+}
+
+export { parseEther, formatEther };

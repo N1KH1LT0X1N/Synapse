@@ -1,18 +1,27 @@
 "use client";
 
-import { useState } from "react";
+// Real node registration flow — ComputeRegistry.registerNode(endpoint, tasks) {value: stake}
+
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Server, Sparkles, ShieldCheck, Cpu } from "lucide-react";
-import { Panel, SectionTitle, fakeTxHash, TxLink } from "@/components/app-shell/ui";
+import { Server, Sparkles, ShieldCheck, Cpu, Loader2, AlertCircle, Check } from "lucide-react";
+import { Panel, SectionTitle, TxLink } from "@/components/app-shell/ui";
 import { ConnectGate } from "@/components/app-shell/ConnectGate";
 import { useWallet } from "@/lib/wallet";
+import {
+  writeRegisterNode,
+  waitReceipt,
+  readMinStake,
+  parseEther,
+  formatEther
+} from "@/lib/contracts";
+import type { Address } from "viem";
 
 const PIPELINES = [
   "text-generation",
   "summarization",
   "text-classification",
   "question-answering",
-  "image-classification",
   "translation"
 ];
 
@@ -28,11 +37,25 @@ function Inner() {
   const router = useRouter();
   const { address } = useWallet();
   const [endpoint, setEndpoint] = useState("https://");
-  const [stake, setStake] = useState(2);
+  const [stake, setStake] = useState(1);
   const [pipelines, setPipelines] = useState<string[]>(["text-generation"]);
   const [pingState, setPingState] = useState<"idle" | "ok" | "fail" | "pending">("idle");
+  const [pingInfo, setPingInfo] = useState<string>("");
   const [submitting, setSubmitting] = useState(false);
   const [tx, setTx] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [minStakeEth, setMinStakeEth] = useState<number>(1);
+
+  useEffect(() => {
+    readMinStake()
+      .then((w) => {
+        const eth = parseFloat(formatEther(w));
+        setMinStakeEth(eth);
+        if (stake < eth) setStake(eth);
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function togglePipeline(p: string) {
     setPipelines((prev) => (prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p]));
@@ -41,50 +64,95 @@ function Inner() {
   async function ping() {
     if (!endpoint.startsWith("https://") || endpoint.length < 12) {
       setPingState("fail");
+      setPingInfo("HTTPS URL required.");
       return;
     }
     setPingState("pending");
-    await new Promise((r) => setTimeout(r, 900));
-    setPingState(Math.random() > 0.15 ? "ok" : "fail");
+    const started = performance.now();
+    try {
+      // Node exposes /health with 200 if alive. We use no-cors fallback mode to
+      // avoid CORS noise — if it doesn't throw, consider it reachable.
+      const r = await fetch(`${endpoint.replace(/\/$/, "")}/health`, {
+        mode: "cors",
+        cache: "no-store"
+      });
+      const ms = Math.round(performance.now() - started);
+      if (r.ok) {
+        setPingState("ok");
+        setPingInfo(`✓ Reachable. ${ms}ms.`);
+      } else {
+        setPingState("fail");
+        setPingInfo(`Non-200 response: ${r.status}`);
+      }
+    } catch (e: any) {
+      setPingState("fail");
+      setPingInfo("Couldn't reach (CORS, DNS, or offline).");
+    }
   }
 
   async function submit() {
+    if (!address) return;
     setSubmitting(true);
+    setErr(null);
     try {
-      const h = fakeTxHash();
-      setTx(h);
-      await new Promise((r) => setTimeout(r, 1600));
-      router.push("/nodes/me");
+      const stakeWei = parseEther(stake.toString());
+      const hash = await writeRegisterNode({
+        account: address as Address,
+        endpoint,
+        supportedTasks: pipelines,
+        stakeWei
+      });
+      setTx(hash);
+      await waitReceipt(hash);
+      setTimeout(() => router.push("/nodes/me"), 1200);
+    } catch (e: any) {
+      setErr(e?.shortMessage || e?.message || "register failed");
     } finally {
       setSubmitting(false);
     }
   }
 
-  const valid = endpoint.startsWith("https://") && endpoint.length > 14 && stake >= 1 && pipelines.length > 0;
+  const valid =
+    endpoint.startsWith("https://") &&
+    endpoint.length > 14 &&
+    stake >= minStakeEth &&
+    pipelines.length > 0;
 
   return (
     <div className="grid grid-cols-1 gap-6 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:px-6">
       <section className="space-y-5">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight">Register a compute node</h1>
-          <p className="mt-1 text-sm text-white/55">Stake ETH, expose an HTTPS endpoint, get paid per inference.</p>
+          <p className="mt-1 text-sm text-white/55">
+            Stake ETH, expose an HTTPS endpoint, get paid per inference. Real contract call on Sepolia.
+          </p>
         </div>
 
         <Panel>
-          <SectionTitle title="Endpoint" hint="Your inference server. Must be reachable and HTTPS." />
+          <SectionTitle title="Endpoint" hint="HTTPS inference server. Must respond on /health." />
           <div className="flex gap-2">
             <input
               value={endpoint}
-              onChange={(e) => { setEndpoint(e.target.value); setPingState("idle"); }}
+              onChange={(e) => {
+                setEndpoint(e.target.value);
+                setPingState("idle");
+              }}
               placeholder="https://node.example.com"
               className="flex-1 rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-sm text-white focus:border-fuchsia-500/40 focus:outline-none"
             />
-            <button onClick={ping} className="rounded-lg border border-white/10 bg-white/[0.04] px-3 text-sm text-white hover:bg-white/[0.08]">
+            <button
+              onClick={ping}
+              className="rounded-lg border border-white/10 bg-white/[0.04] px-3 text-sm text-white hover:bg-white/[0.08]"
+            >
               {pingState === "pending" ? "Pinging…" : "Ping"}
             </button>
           </div>
-          {pingState === "ok" ? <p className="mt-2 text-xs text-emerald-400">✓ Reachable. Latency 142ms.</p> : null}
-          {pingState === "fail" ? <p className="mt-2 text-xs text-red-400">Couldn&apos;t reach the endpoint. Check HTTPS / DNS / firewall.</p> : null}
+          {pingState === "ok" ? (
+            <p className="mt-2 text-xs text-emerald-400">{pingInfo}</p>
+          ) : null}
+          {pingState === "fail" ? (
+            <p className="mt-2 text-xs text-red-400">{pingInfo}</p>
+          ) : null}
         </Panel>
 
         <Panel>
@@ -110,12 +178,12 @@ function Inner() {
         </Panel>
 
         <Panel>
-          <SectionTitle title="Stake" hint="Slashable bond. Higher stake = higher routing priority." />
+          <SectionTitle title="Stake" hint={`Slashable bond. MIN_STAKE = ${minStakeEth} Ξ on-chain.`} />
           <div className="rounded-lg border border-white/10 bg-black/40 p-4">
             <div className="flex items-end justify-between">
               <input
                 type="number"
-                min={1}
+                min={minStakeEth}
                 max={100}
                 step={0.1}
                 value={stake}
@@ -126,21 +194,33 @@ function Inner() {
             </div>
             <input
               type="range"
-              min={1}
+              min={minStakeEth}
               max={50}
-              step={0.5}
+              step={0.1}
               value={stake}
               onChange={(e) => setStake(parseFloat(e.target.value))}
               className="mt-3 w-full accent-fuchsia-500"
             />
-            <div className="mt-2 flex justify-between text-[10px] text-white/45"><span>1 Ξ min</span><span>50 Ξ</span></div>
+            <div className="mt-2 flex justify-between text-[10px] text-white/45">
+              <span>{minStakeEth} Ξ min</span>
+              <span>50 Ξ</span>
+            </div>
           </div>
         </Panel>
 
         {tx ? (
           <Panel>
             <SectionTitle title="Submission" />
-            <p className="text-xs text-white/65">registerNode tx: <TxLink hash={tx} /></p>
+            <p className="flex items-center gap-2 text-xs text-white/75">
+              <Check size={12} className="text-emerald-400" /> registerNode tx <TxLink hash={tx} />
+            </p>
+          </Panel>
+        ) : null}
+        {err ? (
+          <Panel>
+            <p className="flex items-start gap-2 text-xs text-red-300">
+              <AlertCircle size={12} className="mt-0.5" /> {err}
+            </p>
           </Panel>
         ) : null}
 
@@ -149,7 +229,8 @@ function Inner() {
           disabled={!valid || submitting}
           className="gradient-pill inline-flex items-center gap-2 rounded-full px-5 py-3 text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-50"
         >
-          <Sparkles size={13} /> {submitting ? "Sending tx…" : `Stake ${stake} Ξ & register`}
+          {submitting ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
+          {submitting ? "Sending tx…" : `Stake ${stake} Ξ & register`}
         </button>
       </section>
 
@@ -165,10 +246,18 @@ function Inner() {
         <Panel>
           <SectionTitle title="What you get" />
           <ul className="space-y-3 text-xs text-white/65">
-            <li className="flex gap-2"><Server size={13} className="mt-0.5 text-fuchsia-400" /> Auto-routing of jobs that match your pipelines.</li>
-            <li className="flex gap-2"><Cpu size={13} className="mt-0.5 text-fuchsia-400" /> Pay per call, settled per epoch with reputation boost.</li>
-            <li className="flex gap-2"><ShieldCheck size={13} className="mt-0.5 text-fuchsia-400" /> Slashing only on signed mis-execution proofs.</li>
-            <li className="flex gap-2"><Sparkles size={13} className="mt-0.5 text-fuchsia-400" /> Soulbound &quot;Node Operator&quot; badge on first job.</li>
+            <li className="flex gap-2">
+              <Server size={13} className="mt-0.5 text-fuchsia-400" /> Auto-routing of jobs that match your pipelines.
+            </li>
+            <li className="flex gap-2">
+              <Cpu size={13} className="mt-0.5 text-fuchsia-400" /> Paid per call, 15% node cut settled on-chain.
+            </li>
+            <li className="flex gap-2">
+              <ShieldCheck size={13} className="mt-0.5 text-fuchsia-400" /> Slashing only on signed mis-execution.
+            </li>
+            <li className="flex gap-2">
+              <Sparkles size={13} className="mt-0.5 text-fuchsia-400" /> Soulbound &quot;Node Operator&quot; badge.
+            </li>
           </ul>
         </Panel>
       </aside>

@@ -30,9 +30,17 @@ import {
   type ModelNodeData,
   type NodeRunStatus
 } from "@/components/flows/nodes";
-import { Panel, SectionTitle, fakeTxHash, TxLink } from "@/components/app-shell/ui";
+import { Panel, SectionTitle, TxLink } from "@/components/app-shell/ui";
 import { Play, Save, Sparkles, Trash2, Cpu, Terminal, ArrowRightCircle, GitBranch, Eraser } from "lucide-react";
 import { useWallet } from "@/lib/wallet";
+import { infer as callInfer } from "@/lib/api";
+import {
+  readQuote,
+  writePurchaseInference,
+  waitReceipt,
+  parseSessionId
+} from "@/lib/contracts";
+import type { Address } from "viem";
 
 const nodeTypes = {
   inputNode: InputNode,
@@ -67,7 +75,7 @@ export default function FlowsPage() {
 }
 
 function Inner() {
-  const { isConnected } = useWallet();
+  const { isConnected, address, siwe } = useWallet();
   const [nodes, setNodes] = useState<Node[]>(initialNodes);
   const [edges, setEdges] = useState<Edge[]>(initialEdges);
   const [running, setRunning] = useState(false);
@@ -177,8 +185,14 @@ function Inner() {
     return path;
   }
 
+  // Real multi-step flow runner. Each modelNode in the path:
+  //   1. Reads Marketplace.quote for its tokenId
+  //   2. Signs purchaseInference tx (escrow = quote)
+  //   3. Parses sessionId from InferenceRequested
+  //   4. POSTs /api/infer → orchestrator routes to node, node runs HF pipeline
+  //   5. Result feeds into the next step as prompt
   async function runFlow() {
-    if (!isConnected) {
+    if (!isConnected || !address) {
       setLog(["⚠ Connect a wallet to settle inferences on Sepolia."]);
       return;
     }
@@ -186,44 +200,85 @@ function Inner() {
     clearOutputs();
     const path = buildPath();
     const inputNode = nodes.find((n) => n.id === "in");
+    const maxTokens = (inputNode?.data as { maxTokens?: number })?.maxTokens ?? 256;
     let payload = (inputNode?.data as { prompt: string })?.prompt ?? "";
     let totalEth = 0;
     const txHashes: string[] = [];
     setLog((l) => [...l, `▶ Run started. Path: ${path.map((p) => p.id).join(" → ")}`]);
 
-    for (const step of path) {
-      if (step.type !== "modelNode") continue;
-      const node = nodes.find((n) => n.id === step.id);
-      if (!node) continue;
-      const m = (node.data as ModelNodeData).model;
+    try {
+      // Sign one SIWE token up front; reuse for every /api/infer call in the chain.
+      const tok = await siwe();
 
-      setNodeData(step.id, { status: "mining" as NodeRunStatus });
-      setLog((l) => [...l, `↻ ${m.name}: signing tx…`]);
-      const tx = fakeTxHash();
-      txHashes.push(tx);
-      await delay(900);
+      for (const step of path) {
+        if (step.type !== "modelNode") continue;
+        const node = nodes.find((n) => n.id === step.id);
+        if (!node) continue;
+        const m = (node.data as ModelNodeData).model;
 
-      setNodeData(step.id, { status: "running", txHash: tx });
-      setLog((l) => [...l, `▶ ${m.name}: routed to compute node ${m.collaborators[1]?.address.slice(0, 8)}…`]);
-      await delay(1200);
+        setNodeData(step.id, { status: "mining" as NodeRunStatus });
+        setLog((l) => [...l, `↻ ${m.name}: quoting + signing purchaseInference…`]);
 
-      const out = `${m.name} → ${payload.slice(0, 80)}${payload.length > 80 ? "…" : ""} :: settled via ${m.framework}`;
-      const fee = Math.round(((256 / 1000) * m.pricePerKOutputEth) * 1e8) / 1e8;
-      totalEth += fee;
-      setNodeData(step.id, { status: "done", txHash: tx, output: out, feeEth: fee });
-      setLog((l) => [...l, `✓ ${m.name}: settled. Fee ${fee} Ξ`]);
-      payload = out;
+        const quote = await readQuote(BigInt(m.id), maxTokens);
+        const tx = await writePurchaseInference({
+          account: address as Address,
+          tokenId: BigInt(m.id),
+          maxTokens,
+          escrowWei: quote
+        });
+        txHashes.push(tx);
+
+        setNodeData(step.id, { status: "running", txHash: tx });
+        setLog((l) => [...l, `▶ ${m.name}: tx ${tx.slice(0, 10)}… — awaiting confirmation`]);
+        const receipt = await waitReceipt(tx);
+        const sid = parseSessionId(receipt);
+        if (!sid) throw new Error(`${m.name}: could not parse sessionId`);
+        setLog((l) => [...l, `✓ ${m.name}: session ${(sid as string).slice(0, 10)}… opened`]);
+
+        const resp = await callInfer(
+          {
+            tokenId: Number(m.id),
+            prompt: payload,
+            pipelineTag: m.pipeline as any,
+            maxTokens,
+            sessionId: sid,
+            user: address
+          },
+          tok
+        );
+
+        const fee = parseFloat(resp.feeEth || "0");
+        totalEth += fee;
+        setNodeData(step.id, {
+          status: "done",
+          txHash: tx,
+          output: resp.output,
+          feeEth: fee,
+          nodeAddress: resp.node
+        });
+        setLog((l) => [
+          ...l,
+          `✓ ${m.name}: ${resp.latencyMs}ms via ${resp.node.slice(0, 10)}… — fee ${fee} Ξ`
+        ]);
+        payload = resp.output;
+      }
+
+      setNodes((nds) =>
+        nds.map((n) =>
+          n.id === "out"
+            ? { ...n, data: { text: payload, totalEth, txs: txHashes } }
+            : n
+        )
+      );
+      setLog((l) => [
+        ...l,
+        `✓ Flow complete. Real on-chain spend ${totalEth.toFixed(6)} Ξ across ${txHashes.length} tx.`
+      ]);
+    } catch (e: any) {
+      setLog((l) => [...l, `✗ Flow aborted: ${e?.shortMessage || e?.message || String(e)}`]);
+    } finally {
+      setRunning(false);
     }
-
-    setNodes((nds) =>
-      nds.map((n) =>
-        n.id === "out"
-          ? { ...n, data: { text: payload, totalEth, txs: txHashes } }
-          : n
-      )
-    );
-    setLog((l) => [...l, `✓ Flow complete. Total cost ${totalEth.toFixed(6)} Ξ across ${txHashes.length} tx.`]);
-    setRunning(false);
   }
 
   return (

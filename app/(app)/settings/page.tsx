@@ -1,11 +1,20 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowDownToLine, ArrowUpFromLine, Save, Trash2 } from "lucide-react";
-import { Panel, SectionTitle, AddressChip, Pill } from "@/components/app-shell/ui";
+import { useEffect, useState } from "react";
+import { ArrowDownToLine, ArrowUpFromLine, Save, Trash2, Loader2, Check, AlertCircle } from "lucide-react";
+import { Panel, SectionTitle, AddressChip, Pill, TxLink } from "@/components/app-shell/ui";
 import { ConnectGate } from "@/components/app-shell/ConnectGate";
 import { useWallet } from "@/lib/wallet";
 import { useModels } from "@/lib/platform";
+import {
+  readUserWalletBalance,
+  writeUserWalletDeposit,
+  writeUserWalletWithdraw,
+  waitReceipt,
+  parseEther,
+  formatEther
+} from "@/lib/contracts";
+import type { Address } from "viem";
 
 export default function SettingsPage() {
   return (
@@ -15,12 +24,154 @@ export default function SettingsPage() {
   );
 }
 
+// Real UserWallet.deposit / withdraw on Sepolia. The contract lets users pre-fund
+// spending so per-call inference doesn't trigger a MetaMask popup for every job.
+function UserWalletPanel() {
+  const { address } = useWallet();
+  const [balance, setBalance] = useState<bigint>(0n);
+  const [deposit, setDeposit] = useState(0.01);
+  const [withdraw, setWithdraw] = useState(0.005);
+  const [dStatus, setDStatus] = useState<{ kind: string; tx?: string; msg?: string }>({ kind: "idle" });
+  const [wStatus, setWStatus] = useState<{ kind: string; tx?: string; msg?: string }>({ kind: "idle" });
+
+  async function refresh() {
+    if (!address) return;
+    try {
+      const b = await readUserWalletBalance(address as Address);
+      setBalance(b);
+    } catch {}
+  }
+
+  useEffect(() => {
+    refresh();
+    const id = setInterval(refresh, 8_000);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [address]);
+
+  async function onDeposit() {
+    if (!address || deposit <= 0) return;
+    setDStatus({ kind: "signing", msg: "Confirm in wallet…" });
+    try {
+      const hash = await writeUserWalletDeposit({
+        account: address as Address,
+        amountWei: parseEther(deposit.toString())
+      });
+      setDStatus({ kind: "mining", tx: hash, msg: "Mining deposit…" });
+      await waitReceipt(hash);
+      setDStatus({ kind: "done", tx: hash, msg: "Deposited" });
+      refresh();
+    } catch (e: any) {
+      setDStatus({ kind: "error", msg: e?.shortMessage || e?.message || "failed" });
+    }
+  }
+
+  async function onWithdraw() {
+    if (!address || withdraw <= 0) return;
+    setWStatus({ kind: "signing", msg: "Confirm in wallet…" });
+    try {
+      const hash = await writeUserWalletWithdraw({
+        account: address as Address,
+        amountWei: parseEther(withdraw.toString())
+      });
+      setWStatus({ kind: "mining", tx: hash, msg: "Mining withdraw…" });
+      await waitReceipt(hash);
+      setWStatus({ kind: "done", tx: hash, msg: "Withdrawn" });
+      refresh();
+    } catch (e: any) {
+      setWStatus({ kind: "error", msg: e?.shortMessage || e?.message || "failed" });
+    }
+  }
+
+  const balanceEth = parseFloat(formatEther(balance));
+  const dBusy = dStatus.kind === "signing" || dStatus.kind === "mining";
+  const wBusy = wStatus.kind === "signing" || wStatus.kind === "mining";
+
+  return (
+    <Panel>
+      <SectionTitle
+        title="UserWallet balance"
+        hint={`On-chain credit · ${balanceEth.toFixed(6)} Ξ`}
+      />
+      <div className="grid grid-cols-2 gap-3">
+        <div className="rounded-lg border border-white/10 bg-black/40 p-3">
+          <div className="text-xs text-white/55">Deposit (ETH)</div>
+          <input
+            type="number"
+            step="0.001"
+            min={0}
+            value={deposit}
+            onChange={(e) => setDeposit(parseFloat(e.target.value) || 0)}
+            className="mt-1 w-full bg-transparent font-mono text-white focus:outline-none"
+          />
+          <button
+            onClick={onDeposit}
+            disabled={dBusy || deposit <= 0}
+            className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-md bg-white text-black px-3 py-1.5 text-xs font-semibold uppercase tracking-wider hover:bg-white/90 disabled:opacity-40"
+          >
+            {dBusy ? <Loader2 size={11} className="animate-spin" /> : <ArrowDownToLine size={12} />}
+            {dBusy ? "Mining…" : "Deposit"}
+          </button>
+          {dStatus.tx ? (
+            <div className="mt-1 text-[10px] text-white/55">
+              <TxLink hash={dStatus.tx} />
+            </div>
+          ) : null}
+          {dStatus.kind === "done" ? (
+            <div className="mt-1 flex items-center gap-1 text-[10px] text-emerald-300">
+              <Check size={10} /> {dStatus.msg}
+            </div>
+          ) : null}
+          {dStatus.kind === "error" ? (
+            <div className="mt-1 flex items-start gap-1 text-[10px] text-red-300">
+              <AlertCircle size={10} className="mt-0.5" /> {dStatus.msg}
+            </div>
+          ) : null}
+        </div>
+        <div className="rounded-lg border border-white/10 bg-black/40 p-3">
+          <div className="text-xs text-white/55">Withdraw (ETH)</div>
+          <input
+            type="number"
+            step="0.001"
+            min={0}
+            max={balanceEth}
+            value={withdraw}
+            onChange={(e) => setWithdraw(parseFloat(e.target.value) || 0)}
+            className="mt-1 w-full bg-transparent font-mono text-white focus:outline-none"
+          />
+          <button
+            onClick={onWithdraw}
+            disabled={wBusy || withdraw <= 0 || withdraw > balanceEth}
+            className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-md border border-white/15 px-3 py-1.5 text-xs uppercase tracking-wider text-white hover:bg-white/5 disabled:opacity-40"
+          >
+            {wBusy ? <Loader2 size={11} className="animate-spin" /> : <ArrowUpFromLine size={12} />}
+            {wBusy ? "Mining…" : "Withdraw"}
+          </button>
+          {wStatus.tx ? (
+            <div className="mt-1 text-[10px] text-white/55">
+              <TxLink hash={wStatus.tx} />
+            </div>
+          ) : null}
+          {wStatus.kind === "done" ? (
+            <div className="mt-1 flex items-center gap-1 text-[10px] text-emerald-300">
+              <Check size={10} /> {wStatus.msg}
+            </div>
+          ) : null}
+          {wStatus.kind === "error" ? (
+            <div className="mt-1 flex items-start gap-1 text-[10px] text-red-300">
+              <AlertCircle size={10} className="mt-0.5" /> {wStatus.msg}
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </Panel>
+  );
+}
+
 function Inner() {
   const { address, balanceEth, disconnect } = useWallet();
   const [dailyLimit, setDailyLimit] = useState(0.05);
   const [monthlyLimit, setMonthlyLimit] = useState(0.5);
-  const [deposit, setDeposit] = useState(0.01);
-  const [withdraw, setWithdraw] = useState(0.005);
 
   const { data: modelsResp } = useModels({ limit: 16 });
   const allModels = modelsResp?.models ?? [];
@@ -46,25 +197,8 @@ function Inner() {
           </div>
         </Panel>
 
-        <Panel>
-          <SectionTitle title="UserWallet balance" hint="Pre-funded credit lets you skip per-call signatures" />
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-lg border border-white/10 bg-black/40 p-3">
-              <div className="text-xs text-white/55">Deposit (ETH)</div>
-              <input type="number" step="0.001" min={0} value={deposit} onChange={(e) => setDeposit(parseFloat(e.target.value) || 0)} className="mt-1 w-full bg-transparent font-mono text-white focus:outline-none" />
-              <button className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-md bg-white text-black px-3 py-1.5 text-xs font-semibold uppercase tracking-wider hover:bg-white/90">
-                <ArrowDownToLine size={12} /> Deposit
-              </button>
-            </div>
-            <div className="rounded-lg border border-white/10 bg-black/40 p-3">
-              <div className="text-xs text-white/55">Withdraw (ETH)</div>
-              <input type="number" step="0.001" min={0} value={withdraw} onChange={(e) => setWithdraw(parseFloat(e.target.value) || 0)} className="mt-1 w-full bg-transparent font-mono text-white focus:outline-none" />
-              <button className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-md border border-white/15 px-3 py-1.5 text-xs uppercase tracking-wider text-white hover:bg-white/5">
-                <ArrowUpFromLine size={12} /> Withdraw
-              </button>
-            </div>
-          </div>
-        </Panel>
+        <UserWalletPanel />
+
 
         <Panel>
           <SectionTitle title="Spending limits" hint="Caps enforced by the contract" />
