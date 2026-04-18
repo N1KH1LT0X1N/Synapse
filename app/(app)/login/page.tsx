@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Wallet, ShieldCheck, Sparkles } from "lucide-react";
@@ -8,6 +8,14 @@ import { useWallet } from "@/lib/wallet";
 import { Panel } from "@/components/app-shell/ui";
 
 export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginInner />
+    </Suspense>
+  );
+}
+
+function LoginInner() {
   const { isConnected, connect } = useWallet();
   const router = useRouter();
   const sp = useSearchParams();

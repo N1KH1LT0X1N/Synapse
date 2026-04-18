@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { TrendingUp, Wallet, Users, Layers } from "lucide-react";
-import { listModels, recentInferences, platformStats, topModels } from "@/lib/mock";
+import { TrendingUp, Wallet, Users, Layers, Loader2 } from "lucide-react";
+import { useDashboard, useLiveInferences, formatRelative } from "@/lib/platform";
 import { Panel, SectionTitle, StatCard, AddressChip, Pill } from "@/components/app-shell/ui";
 import { ConnectGate } from "@/components/app-shell/ConnectGate";
 import { BackendStatus } from "@/components/app-shell/BackendStatus";
@@ -19,21 +19,23 @@ export default function DashboardPage() {
 
 function Inner() {
   const { address, balanceEth, ensName } = useWallet();
-  const stats = platformStats();
-  // mock: pretend a third of models are owned by current user, deterministically pick 2
-  const all = listModels();
-  const myModels = all.slice(0, 2);
-  const myEarned = myModels.reduce((a, b) => a + b.totalEarnedEth, 0);
-  const subscribers = 7 + (parseInt(address!.slice(-2), 16) % 12);
-  const myInferences = recentInferences(8);
+  const { data, loading } = useDashboard(address);
+  const { data: liveFeed } = useLiveInferences({ limit: 10 }, 3000);
 
-  // last 30d revenue bars (mock)
-  const days = Array.from({ length: 30 }).map((_, i) => {
-    const x = Math.sin((parseInt(address!.slice(-3), 16) + i) * 1.7);
-    const v = Math.max(0, Math.round((x + 1.2) * 0.06 * 1000) / 1000);
-    return { day: i, eth: v };
-  });
+  if (loading || !data) {
+    return (
+      <div className="flex flex-1 items-center justify-center py-24 text-sm text-white/55">
+        <Loader2 className="mr-2 animate-spin" size={16} /> Loading live dashboard…
+      </div>
+    );
+  }
+
+  const myModels = data.myModels;
+  const myEarned = data.myEarnedEth;
+  const subscribers = data.subscribers;
+  const days = data.revenue30d;
   const maxBar = Math.max(...days.map((d) => d.eth));
+  const feedInferences = liveFeed?.inferences ?? data.liveFeed;
 
   return (
     <div className="px-4 py-6 lg:px-6">
@@ -68,7 +70,7 @@ function Inner() {
           sub={`${ensName ?? address?.slice(0, 10)}…`}
         />
         <StatCard label="Models owned" value={myModels.length} sub={`${subscribers} active subs`} />
-        <StatCard label="Network online" value={`${stats.onlineNodes}/${stats.nodes}`} sub="compute nodes" accent="up" />
+        <StatCard label="Network online" value={`${data.nodesOnline}/${data.nodesTotal}`} sub="compute nodes" accent="up" />
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -76,8 +78,8 @@ function Inner() {
           <Panel>
             <SectionTitle
               title="Revenue (last 30 days)"
-              hint="From inference + subscription events"
-              right={<Pill tone="success"><TrendingUp size={10} className="mr-1" /> +18%</Pill>}
+              hint={`Total ${data.revenue30dTotal.toFixed(3)} Ξ • WoW ${data.wowPct >= 0 ? "+" : ""}${data.wowPct}%`}
+              right={<Pill tone={data.wowPct >= 0 ? "success" : "warn"}><TrendingUp size={10} className="mr-1" /> {data.wowPct >= 0 ? "+" : ""}{data.wowPct}%</Pill>}
             />
             <div className="flex h-40 items-end gap-1.5">
               {days.map((d, i) => (
@@ -127,14 +129,18 @@ function Inner() {
           </Panel>
 
           <Panel>
-            <SectionTitle title="Live inferences" hint="Across the entire platform" />
+            <SectionTitle
+              title="Live inferences"
+              hint="Streaming from the orchestrator"
+              right={<Pill tone="success"><span className="mr-1 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400"></span>live</Pill>}
+            />
             <ul className="divide-y divide-white/[0.05]">
-              {myInferences.map((inf) => (
+              {feedInferences.map((inf) => (
                 <li key={inf.id} className="flex items-center justify-between py-2 text-xs">
                   <div className="flex items-center gap-2">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                     <Link href={`/model/${inf.modelId}`} className="text-white hover:underline">
-                      model #{inf.modelId}
+                      {inf.modelName ?? `model #${inf.modelId}`}
                     </Link>
                     <span className="text-white/40">←</span>
                     <AddressChip address={inf.user} chars={3} withCopy={false} />
@@ -142,6 +148,7 @@ function Inner() {
                   <div className="flex items-center gap-3 text-white/55">
                     <span className="font-mono">{inf.latencyMs}ms</span>
                     <span className="font-mono text-fuchsia-300">{inf.feeEth.toFixed(6)} Ξ</span>
+                    <span className="font-mono text-white/40">{formatRelative(inf.ts)}</span>
                   </div>
                 </li>
               ))}
@@ -157,7 +164,7 @@ function Inner() {
             <div className="rounded-lg border border-white/10 bg-black/40 p-4 text-sm">
               <div className="flex items-center justify-between text-white/55">
                 <span>Pending</span>
-                <span className="font-mono text-white">{(myEarned * 0.4).toFixed(3)} Ξ</span>
+                <span className="font-mono text-white">{data.pendingEth.toFixed(3)} Ξ</span>
               </div>
               <button className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-white text-black px-3 py-2 text-xs font-semibold uppercase tracking-wider hover:bg-white/90">
                 <Wallet size={13} /> Withdraw
@@ -173,8 +180,8 @@ function Inner() {
                 <span className="font-mono text-white">{subscribers}</span>
               </div>
               <ul className="mt-3 space-y-1.5">
-                {myInferences.slice(0, 4).map((s) => (
-                  <li key={s.user} className="flex items-center justify-between rounded-md bg-white/[0.02] px-2 py-1">
+                {feedInferences.slice(0, 4).map((s, i) => (
+                  <li key={`${s.user}-${i}`} className="flex items-center justify-between rounded-md bg-white/[0.02] px-2 py-1">
                     <AddressChip address={s.user} chars={3} withCopy={false} />
                     <span className="text-white/45">renews in {1 + (parseInt(s.user.slice(-2), 16) % 28)}d</span>
                   </li>
@@ -186,7 +193,7 @@ function Inner() {
           <Panel>
             <SectionTitle title="Top this week" />
             <ul className="space-y-2">
-              {topModels(4).map((m, i) => (
+              {data.topModels.map((m, i) => (
                 <li key={m.id} className="flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-white/40 w-4">#{i + 1}</span>
@@ -203,9 +210,9 @@ function Inner() {
           <Panel>
             <SectionTitle title="Network" />
             <ul className="space-y-2 text-xs text-white/65">
-              <li className="flex items-center gap-2"><Layers size={12} className="text-fuchsia-400" /> {stats.models} models on-chain</li>
-              <li className="flex items-center gap-2"><Layers size={12} className="text-fuchsia-400" /> {stats.inferences.toLocaleString()} total inferences</li>
-              <li className="flex items-center gap-2"><Layers size={12} className="text-fuchsia-400" /> {stats.totalEarnedEth} Ξ paid to creators</li>
+              <li className="flex items-center gap-2"><Layers size={12} className="text-fuchsia-400" /> {data.myModels.length} models owned</li>
+              <li className="flex items-center gap-2"><Layers size={12} className="text-fuchsia-400" /> {data.platformInferences.toLocaleString()} total inferences</li>
+              <li className="flex items-center gap-2"><Layers size={12} className="text-fuchsia-400" /> {data.nodesOnline}/{data.nodesTotal} nodes online</li>
             </ul>
           </Panel>
         </aside>

@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useState, useEffect } from "react";
+import { Suspense, useMemo, useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Search, SlidersHorizontal } from "lucide-react";
-import { listModels, topModels, recentInferences, type Pipeline, type License } from "@/lib/mock";
+import { Search, SlidersHorizontal, Loader2 } from "lucide-react";
+import { useModels, useLiveInferences, type Pipeline, type License } from "@/lib/platform";
 import { ModelCard } from "@/components/app-shell/ModelCard";
 import { Panel, SectionTitle, Pill, AddressChip } from "@/components/app-shell/ui";
 
@@ -24,6 +24,14 @@ const SORTS = [
 ];
 
 export default function BrowsePage() {
+  return (
+    <Suspense fallback={null}>
+      <BrowseInner />
+    </Suspense>
+  );
+}
+
+function BrowseInner() {
   const sp = useSearchParams();
   const router = useRouter();
 
@@ -43,23 +51,23 @@ export default function BrowsePage() {
     router.replace(`/browse${params.toString() ? "?" + params.toString() : ""}`, { scroll: false });
   }, [q, pipeline, licenses, sort, router]);
 
-  const all = listModels();
+  const { data: modelsResp, loading: modelsLoading } = useModels(
+    { pipeline: pipeline ?? undefined, q: q || undefined, sort },
+    6000
+  );
+  const all = modelsResp?.models ?? [];
 
   const filtered = useMemo(() => {
-    let out = all.filter((m) => {
-      if (q && !m.name.toLowerCase().includes(q.toLowerCase()) && !m.description.toLowerCase().includes(q.toLowerCase())) return false;
-      if (pipeline && m.pipeline !== pipeline) return false;
+    return all.filter((m) => {
       if (licenses.length && !licenses.includes(m.license)) return false;
       if (m.ratingAvg < minRating) return false;
       return true;
     });
-    out = [...out];
-    if (sort === "newest") out.sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
-    else if (sort === "rated") out.sort((a, b) => b.ratingAvg - a.ratingAvg);
-    else if (sort === "cheapest") out.sort((a, b) => a.pricePerKOutputEth - b.pricePerKOutputEth);
-    else out.sort((a, b) => b.totalInferences - a.totalInferences);
-    return out;
-  }, [all, q, pipeline, licenses, sort, minRating]);
+  }, [all, licenses, minRating]);
+
+  const { data: liveResp } = useLiveInferences({ limit: 6 }, 3000);
+  const liveList = liveResp?.inferences ?? [];
+  const leaderboard = [...all].sort((a, b) => b.totalInferences - a.totalInferences).slice(0, 5);
 
   return (
     <div className="grid grid-cols-1 gap-6 px-4 py-6 lg:grid-cols-[260px_minmax(0,1fr)_320px] lg:px-6">
@@ -161,7 +169,11 @@ export default function BrowsePage() {
           </div>
         </div>
 
-        {filtered.length === 0 ? (
+        {modelsLoading && filtered.length === 0 ? (
+          <Panel className="flex items-center justify-center gap-2 text-center text-sm text-white/55">
+            <Loader2 className="animate-spin" size={14} /> Loading models…
+          </Panel>
+        ) : filtered.length === 0 ? (
           <Panel className="text-center text-sm text-white/55">
             No models match your filters. Try clearing them.
           </Panel>
@@ -179,7 +191,7 @@ export default function BrowsePage() {
         <Panel>
           <SectionTitle title="Leaderboard" hint="Top by inferences this week" />
           <div className="space-y-2">
-            {topModels(5).map((m, i) => (
+            {leaderboard.map((m, i) => (
               <a
                 key={m.id}
                 href={`/model/${m.id}`}
@@ -202,9 +214,13 @@ export default function BrowsePage() {
         </Panel>
 
         <Panel>
-          <SectionTitle title="Live Inferences" hint="On-chain settlement feed" />
+          <SectionTitle
+            title="Live Inferences"
+            hint="Streaming from the orchestrator"
+            right={<Pill tone="success"><span className="mr-1 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400"></span>live</Pill>}
+          />
           <ul className="space-y-3">
-            {recentInferences(6).map((inf) => (
+            {liveList.map((inf) => (
               <li key={inf.id} className="flex items-start gap-2 text-xs">
                 <span className="mt-1 h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.7)]" />
                 <div className="flex-1 min-w-0">
@@ -214,7 +230,7 @@ export default function BrowsePage() {
                     <span className="font-mono text-fuchsia-300">{inf.feeEth.toFixed(6)} Ξ</span>
                   </div>
                   <div className="mt-0.5 truncate text-[10px] text-white/45">
-                    {inf.latencyMs}ms via node {inf.node.slice(0, 8)}…
+                    {inf.latencyMs}ms via node {inf.node.slice(0, 8)}… • {inf.modelName ?? `#${inf.modelId}`}
                   </div>
                 </div>
               </li>

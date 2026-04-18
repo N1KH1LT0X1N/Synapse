@@ -1,16 +1,34 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Workflow } from "lucide-react";
-import { listModels, getModel } from "@/lib/mock";
+import { Workflow, Loader2 } from "lucide-react";
+import { useModels, type PlatformModel } from "@/lib/platform";
 import { Panel, SectionTitle, AddressChip, Pill } from "@/components/app-shell/ui";
 
 export default function ComparePage() {
+  return (
+    <Suspense fallback={null}>
+      <CompareInner />
+    </Suspense>
+  );
+}
+
+function CompareInner() {
   const sp = useSearchParams();
   const ids = (sp.get("ids") ?? "1,2,3").split(",").filter(Boolean);
-  const models = ids.map((id) => getModel(id)).filter(Boolean) as ReturnType<typeof getModel>[];
-  const all = listModels();
+  const { data, loading } = useModels({ limit: 24 });
+  const all: PlatformModel[] = data?.models ?? [];
+  const models = ids.map((id) => all.find((m) => m.id === id)).filter(Boolean) as PlatformModel[];
+
+  if (loading && all.length === 0) {
+    return (
+      <div className="flex flex-1 items-center justify-center py-24 text-sm text-white/55">
+        <Loader2 className="mr-2 animate-spin" size={16} /> Loading models…
+      </div>
+    );
+  }
 
   return (
     <div className="px-4 py-6 lg:px-6">
@@ -56,28 +74,28 @@ export default function ComparePage() {
             <tr className="text-left text-[11px] uppercase tracking-wider text-white/45">
               <th className="py-2 w-40">Metric</th>
               {models.map((m) => (
-                <th key={m!.id} className="py-2">
-                  <Link href={`/model/${m!.id}`} className="hover:underline">{m!.name}</Link>
+                <th key={m.id} className="py-2">
+                  <Link href={`/model/${m.id}`} className="hover:underline">{m.name}</Link>
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
             {[
-              { label: "Pipeline", get: (m: any) => <Pill tone="brand">{m.pipeline}</Pill> },
-              { label: "License", get: (m: any) => m.license },
-              { label: "Owner", get: (m: any) => <AddressChip address={m.owner} chars={3} withCopy={false} /> },
-              { label: "Rating", get: (m: any) => `${m.ratingAvg.toFixed(1)} ★ (${m.ratingCount})` },
-              { label: "Inferences", get: (m: any) => m.totalInferences.toLocaleString() },
-              { label: "Earned", get: (m: any) => `${m.totalEarnedEth.toFixed(3)} Ξ` },
-              { label: "Price (in)", get: (m: any) => `${m.pricePerKInputEth} Ξ` },
-              { label: "Price (out)", get: (m: any) => `${m.pricePerKOutputEth} Ξ` },
-              { label: "Subscription", get: (m: any) => (m.subscriptionPerDayEth ? `${m.subscriptionPerDayEth} Ξ / day` : "—") }
+              { label: "Pipeline", get: (m: PlatformModel) => <Pill tone="brand">{m.pipeline}</Pill> },
+              { label: "License", get: (m: PlatformModel) => m.license },
+              { label: "Owner", get: (m: PlatformModel) => <AddressChip address={m.owner} chars={3} withCopy={false} /> },
+              { label: "Rating", get: (m: PlatformModel) => `${m.ratingAvg.toFixed(1)} ★ (${m.ratingCount})` },
+              { label: "Inferences", get: (m: PlatformModel) => m.totalInferences.toLocaleString() },
+              { label: "Earned", get: (m: PlatformModel) => `${m.totalEarnedEth.toFixed(3)} Ξ` },
+              { label: "Price (in)", get: (m: PlatformModel) => `${m.pricePerKInputEth} Ξ` },
+              { label: "Price (out)", get: (m: PlatformModel) => `${m.pricePerKOutputEth} Ξ` },
+              { label: "Subscription", get: (m: PlatformModel) => (m.subscriptionPerDayEth ? `${m.subscriptionPerDayEth} Ξ / day` : "—") }
             ].map((row) => (
               <tr key={row.label} className="border-t border-white/[0.05] text-white/85">
                 <td className="py-2 text-white/55">{row.label}</td>
                 {models.map((m) => (
-                  <td key={m!.id} className="py-2">{row.get(m as any)}</td>
+                  <td key={m.id} className="py-2">{row.get(m)}</td>
                 ))}
               </tr>
             ))}

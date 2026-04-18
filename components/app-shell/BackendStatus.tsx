@@ -6,15 +6,17 @@ import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
 type Check = {
   label: string;
   url: string;
-  status: "idle" | "loading" | "ok" | "fail";
+  status: "idle" | "loading" | "ok" | "fail" | "syncing";
   detail?: string;
+  // 503 is an acceptable "syncing but alive" signal (Ponder indexer)
+  okStatuses?: number[];
 };
 
 const INITIAL: Check[] = [
   { label: "Orchestrator", url: "http://localhost:8000/health", status: "idle" },
   { label: "Node 1 (3011)", url: "http://localhost:3011/health", status: "idle" },
   { label: "Node 2 (3002)", url: "http://localhost:3002/health", status: "idle" },
-  { label: "Ponder (42069)", url: "http://localhost:42069/ready", status: "idle" }
+  { label: "Ponder (42069)", url: "http://localhost:42069/", status: "idle", okStatuses: [200, 503] }
 ];
 
 export function BackendStatus() {
@@ -24,21 +26,22 @@ export function BackendStatus() {
     let cancelled = false;
 
     async function ping(c: Check): Promise<Check> {
+      const accept = c.okStatuses ?? [200];
       try {
         const ctrl = new AbortController();
         const t = setTimeout(() => ctrl.abort(), 2500);
         const r = await fetch(c.url, { cache: "no-store", signal: ctrl.signal });
         clearTimeout(t);
-        if (!r.ok) return { ...c, status: "fail", detail: `HTTP ${r.status}` };
-        // Health endpoints return JSON; Ponder /ready returns 200 with no body.
+        if (!accept.includes(r.status)) {
+          return { ...c, status: "fail", detail: `HTTP ${r.status}` };
+        }
+        if (r.status === 503) {
+          return { ...c, status: "syncing", detail: "syncing" };
+        }
         const text = await r.text();
         let detail = "ok";
         try {
-          const json = JSON.parse(text) as {
-            status?: string;
-            role?: string;
-            version?: string;
-          };
+          const json = JSON.parse(text) as { status?: string; role?: string; version?: string };
           if (json.role || json.version) detail = `${json.role ?? "ok"} v${json.version ?? ""}`;
           else if (json.status) detail = json.status;
         } catch {
@@ -98,6 +101,8 @@ function StatusIcon({ status }: { status: Check["status"] }) {
     return <Loader2 size={14} className="animate-spin text-white/60" />;
   if (status === "ok")
     return <CheckCircle2 size={14} className="text-emerald-400" />;
+  if (status === "syncing")
+    return <Loader2 size={14} className="animate-spin text-amber-400" />;
   if (status === "fail") return <XCircle size={14} className="text-red-400" />;
   return <span className="h-3 w-3 rounded-full bg-white/20" />;
 }

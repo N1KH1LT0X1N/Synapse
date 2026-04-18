@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Wallet, AlertTriangle, Activity } from "lucide-react";
-import { listNodes, recentInferences } from "@/lib/mock";
+import { Wallet, AlertTriangle, Activity, Loader2 } from "lucide-react";
+import { useNodeDetail } from "@/lib/platform";
 import { Panel, SectionTitle, AddressChip, Pill, StatCard } from "@/components/app-shell/ui";
 import { ConnectGate } from "@/components/app-shell/ConnectGate";
 import { useWallet } from "@/lib/wallet";
@@ -17,19 +17,21 @@ export default function MyNodePage() {
 
 function Inner() {
   const { address } = useWallet();
-  const nodes = listNodes();
-  // Map current address to deterministic node so demo always has data.
-  const node = nodes[parseInt(address!.slice(-2), 16) % nodes.length];
-  const inf = recentInferences(8);
+  const { data, loading } = useNodeDetail(address);
 
-  // 30d earnings bars
-  const days = Array.from({ length: 30 }).map((_, i) => {
-    const x = Math.sin((parseInt(address!.slice(-3), 16) + i) * 1.3);
-    const v = Math.max(0, Math.round((x + 1.2) * 0.04 * 1000) / 1000);
-    return v;
-  });
+  if (loading || !data) {
+    return (
+      <div className="flex flex-1 items-center justify-center py-24 text-sm text-white/55">
+        <Loader2 className="mr-2 animate-spin" size={16} /> Loading node telemetry…
+      </div>
+    );
+  }
+
+  const node = data.node;
+  const inf = data.jobs;
+  const days = data.earnings30d;
   const max = Math.max(...days);
-  const total30d = Math.round(days.reduce((a, b) => a + b, 0) * 1000) / 1000;
+  const total30d = data.earnings30dTotal;
 
   return (
     <div className="px-4 py-6 lg:px-6">
@@ -47,14 +49,14 @@ function Inner() {
             View leaderboard
           </Link>
           <button className="gradient-pill rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white">
-            Withdraw {node.earnedEth} Ξ
+            Withdraw {(node.earnedEth ?? 0).toFixed(3)} Ξ
           </button>
         </div>
       </div>
 
       <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Stake" value={`${node.stakeEth} Ξ`} sub="slashable bond" />
-        <StatCard label="Uptime" value={`${node.uptimePct}%`} sub="last 30d" accent={node.uptimePct > 98 ? "up" : undefined} />
+        <StatCard label="Uptime" value={`${node.uptimePct ?? 99}%`} sub="last 30d" accent={(node.uptimePct ?? 0) > 98 ? "up" : undefined} />
         <StatCard label="Success rate" value={`${node.successPct}%`} sub="signed proofs" accent="up" />
         <StatCard label="Earned (30d)" value={`${total30d} Ξ`} sub={`${days.filter((d) => d > 0).length} active days`} accent="up" />
       </div>
@@ -89,7 +91,7 @@ function Inner() {
               <tbody>
                 {inf.map((j) => (
                   <tr key={j.id} className="border-t border-white/[0.05] text-white/85">
-                    <td className="py-2"><Link href={`/model/${j.modelId}`} className="hover:underline">model #{j.modelId}</Link></td>
+                    <td className="py-2"><Link href={`/model/${j.modelId}`} className="hover:underline">{j.modelName}</Link></td>
                     <td><AddressChip address={j.user} chars={3} withCopy={false} /></td>
                     <td className="font-mono text-white/70">{j.latencyMs}ms</td>
                     <td className="text-right font-mono text-fuchsia-300">{j.feeEth.toFixed(6)} Ξ</td>
@@ -106,13 +108,13 @@ function Inner() {
             <div className="flex items-center justify-center">
               <div className="text-center">
                 <div className="font-display text-5xl font-semibold text-white">
-                  {Math.round(node.uptimePct * node.successPct / 100)}
+                  {Math.round(((node.uptimePct ?? 99) * node.successPct) / 100)}
                 </div>
                 <div className="mt-1 text-[11px] uppercase tracking-wider text-white/45">on-chain score</div>
               </div>
             </div>
             <ul className="mt-4 space-y-2 text-xs text-white/65">
-              <li className="flex justify-between"><span>Uptime contribution</span><span className="font-mono text-white">{node.uptimePct}</span></li>
+              <li className="flex justify-between"><span>Uptime contribution</span><span className="font-mono text-white">{node.uptimePct ?? 99}</span></li>
               <li className="flex justify-between"><span>Success rate</span><span className="font-mono text-white">{node.successPct}</span></li>
               <li className="flex justify-between"><span>Latency penalty</span><span className="font-mono text-white">−{Math.round(node.medianLatencyMs / 50)}</span></li>
             </ul>
@@ -123,7 +125,7 @@ function Inner() {
             <div className="rounded-lg border border-white/10 bg-black/40 p-4 text-sm">
               <div className="flex items-center justify-between text-white/55">
                 <span>Pending</span>
-                <span className="font-mono text-white">{node.earnedEth} Ξ</span>
+                <span className="font-mono text-white">{(node.earnedEth ?? 0).toFixed(3)} Ξ</span>
               </div>
               <button className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-white text-black px-3 py-2 text-xs font-semibold uppercase tracking-wider hover:bg-white/90">
                 <Wallet size={13} /> Claim rewards

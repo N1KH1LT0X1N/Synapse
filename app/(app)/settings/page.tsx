@@ -5,7 +5,7 @@ import { ArrowDownToLine, ArrowUpFromLine, Save, Trash2 } from "lucide-react";
 import { Panel, SectionTitle, AddressChip, Pill } from "@/components/app-shell/ui";
 import { ConnectGate } from "@/components/app-shell/ConnectGate";
 import { useWallet } from "@/lib/wallet";
-import { listModels } from "@/lib/mock";
+import { useModels } from "@/lib/platform";
 
 export default function SettingsPage() {
   return (
@@ -22,8 +22,10 @@ function Inner() {
   const [deposit, setDeposit] = useState(0.01);
   const [withdraw, setWithdraw] = useState(0.005);
 
-  const subs = listModels()
-    .filter((m, i) => i % 3 === 0)
+  const { data: modelsResp } = useModels({ limit: 16 });
+  const allModels = modelsResp?.models ?? [];
+  const subs = allModels
+    .filter((_, i) => i % 3 === 0)
     .slice(0, 3)
     .map((m, i) => ({ model: m, daysLeft: 4 + i * 6 }));
 

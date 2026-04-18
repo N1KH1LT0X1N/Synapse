@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Trophy, Cpu, Coins, Layers } from "lucide-react";
-import { activityHeatmap, listModels, userBadges } from "@/lib/mock";
+import { Trophy, Cpu, Coins, Layers, Loader2 } from "lucide-react";
+import { useProfile } from "@/lib/platform";
 import { Panel, SectionTitle, AddressChip, StatCard, Pill } from "@/components/app-shell/ui";
 import { ModelCard } from "@/components/app-shell/ModelCard";
 import { shortAddress } from "@/lib/wallet";
@@ -11,14 +11,29 @@ import { shortAddress } from "@/lib/wallet";
 export default function ProfilePage() {
   const { address: raw } = useParams<{ address: string }>();
   const address = String(raw);
-  const heat = activityHeatmap(address);
-  const badges = userBadges(address);
-  // mock: pretend each address owns 2 deterministic models
-  const all = listModels();
-  const seed = parseInt(address.slice(-4), 16) || 1;
-  const owned = all.filter((_, i) => (i + seed) % 4 === 0).slice(0, 4);
-  const totalInf = owned.reduce((a, b) => a + b.totalInferences, 0);
-  const totalEarn = owned.reduce((a, b) => a + b.totalEarnedEth, 0);
+  const { data, loading, error } = useProfile(address);
+
+  if (loading || !data) {
+    return (
+      <div className="flex flex-1 items-center justify-center py-24 text-sm text-white/55">
+        <Loader2 className="mr-2 animate-spin" size={16} /> Loading profile…
+      </div>
+    );
+  }
+  if (error) {
+    return (
+      <div className="px-4 py-6 lg:px-6">
+        <Panel className="text-center text-sm text-red-300">Failed to load profile: {error}</Panel>
+      </div>
+    );
+  }
+
+  const heat = data.activity;
+  const badges = data.badges;
+  const owned = data.ownedModels;
+  const totalInf = data.totalInferences;
+  const totalEarn = data.totalEarnedEth;
+  const joined = new Date(data.joinedAt * 1000);
 
   // group heatmap into weeks (53 cols * 7 rows)
   const weeks: { date: string; count: number }[][] = [];
@@ -44,7 +59,7 @@ export default function ProfilePage() {
             <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-white/55">
               <AddressChip address={address} chars={5} />
               <span>•</span>
-              <span>Joined {new Date(Date.now() - seed * 1000 * 60 * 60 * 24).toLocaleDateString()}</span>
+              <span>Joined {joined.toLocaleDateString()}</span>
             </div>
           </div>
           <div className="flex gap-2">

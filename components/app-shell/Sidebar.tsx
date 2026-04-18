@@ -16,10 +16,11 @@ import {
   Cpu,
   PlusCircle
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { useWallet, shortAddress } from "@/lib/wallet";
 
-type NavItem = { label: string; href: string; icon: React.ComponentType<{ size?: number; className?: string }> };
+type NavItem = { label: string; href: string; icon: LucideIcon };
 type NavGroup = { label: string; items: NavItem[] };
 
 const groups: NavGroup[] = [
@@ -28,7 +29,7 @@ const groups: NavGroup[] = [
     items: [
       { label: "Home", href: "/", icon: Home },
       { label: "Browse Models", href: "/browse", icon: Compass },
-      { label: "Live Inferences", href: "/dashboard?tab=live", icon: Activity }
+      { label: "Live Inferences", href: "/live", icon: Activity }
     ]
   },
   {

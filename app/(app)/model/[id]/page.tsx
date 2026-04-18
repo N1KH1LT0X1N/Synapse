@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useParams, notFound } from "next/navigation";
-import { Star, Zap, Lock, Unlock, ChevronRight, Crown } from "lucide-react";
-import { getModel, recentInferences } from "@/lib/mock";
+import { useParams } from "next/navigation";
+import { Star, Zap, Lock, Unlock, ChevronRight, Crown, Loader2 } from "lucide-react";
+import { useModel, useLiveInferences, formatRelative } from "@/lib/platform";
 import { Panel, SectionTitle, Pill, AddressChip, StatCard } from "@/components/app-shell/ui";
 import { useWallet } from "@/lib/wallet";
 
@@ -11,10 +11,24 @@ const COLORS = ["#f107a3", "#7b2ff7", "#ff6b00", "#3b82f6", "#10b981"];
 
 export default function ModelDetail() {
   const params = useParams<{ id: string }>();
-  const model = getModel(params.id);
+  const { data: model, loading, error } = useModel(params.id);
+  const { data: liveResp } = useLiveInferences({ modelId: params.id, limit: 5 }, 3000);
   const { address, isConnected } = useWallet();
 
-  if (!model) return notFound();
+  if (loading || !model) {
+    return (
+      <div className="flex flex-1 items-center justify-center py-24 text-sm text-white/55">
+        <Loader2 className="mr-2 animate-spin" size={16} /> Loading model…
+      </div>
+    );
+  }
+  if (error) {
+    return (
+      <div className="px-4 py-6 lg:px-6">
+        <Panel className="text-center text-sm text-red-300">{error}</Panel>
+      </div>
+    );
+  }
 
   const isOwner = isConnected && address?.toLowerCase() === model.owner.toLowerCase();
   // mock subscription / access state derived from connected address
@@ -111,9 +125,12 @@ export default function ModelDetail() {
         </Panel>
 
         <Panel>
-          <SectionTitle title="Recent inferences" />
+          <SectionTitle
+            title="Recent inferences"
+            right={<Pill tone="success"><span className="mr-1 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400"></span>live</Pill>}
+          />
           <ul className="space-y-2">
-            {recentInferences(5, model.id).map((inf) => (
+            {(liveResp?.inferences ?? []).map((inf) => (
               <li key={inf.id} className="flex items-center justify-between rounded-lg bg-white/[0.02] px-3 py-2 text-xs">
                 <div className="flex items-center gap-2">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
@@ -124,6 +141,7 @@ export default function ModelDetail() {
                 <div className="flex items-center gap-3 text-white/55">
                   <span className="font-mono">{inf.latencyMs}ms</span>
                   <span className="font-mono text-fuchsia-300">{inf.feeEth.toFixed(6)} Ξ</span>
+                  <span className="font-mono text-white/40">{formatRelative(inf.ts)}</span>
                 </div>
               </li>
             ))}

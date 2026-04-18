@@ -2,7 +2,7 @@
 
 import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { Cpu, ArrowRightCircle, Terminal, GitBranch, Loader2, Check, Zap } from "lucide-react";
-import type { ModelMock } from "@/lib/mock";
+import type { PlatformModel as ModelMock } from "@/lib/platform";
 
 export type NodeRunStatus = "idle" | "queued" | "mining" | "running" | "done" | "error";
 

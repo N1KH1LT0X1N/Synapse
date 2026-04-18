@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useParams, notFound } from "next/navigation";
+import { useParams } from "next/navigation";
 import Link from "next/link";
 import { Zap, ArrowLeft, Check, Loader2 } from "lucide-react";
-import { getModel, listNodes } from "@/lib/mock";
+import { useModel, useNodes } from "@/lib/platform";
 import { Panel, SectionTitle, Pill, AddressChip, TxLink, fakeTxHash } from "@/components/app-shell/ui";
 import { ConnectGate } from "@/components/app-shell/ConnectGate";
 import { useWallet } from "@/lib/wallet";
@@ -13,18 +13,16 @@ type Step = "idle" | "paying" | "mining" | "running" | "done" | "error";
 
 export default function InferencePage() {
   const params = useParams<{ id: string }>();
-  const model = getModel(params.id);
-  if (!model) return notFound();
-
   return (
     <ConnectGate title="Wallet required to run inference">
-      <Inner modelId={model.id} />
+      <Inner modelId={params.id} />
     </ConnectGate>
   );
 }
 
 function Inner({ modelId }: { modelId: string }) {
-  const model = getModel(modelId)!;
+  const { data: model, loading: modelLoading, error: modelError } = useModel(modelId);
+  const { data: nodesResp } = useNodes();
   const { address } = useWallet();
   const [prompt, setPrompt] = useState("Summarise the impact of L2 rollups on dApp UX in three bullet points.");
   const [maxTokens, setMaxTokens] = useState(256);
@@ -34,12 +32,13 @@ function Inner({ modelId }: { modelId: string }) {
   const [result, setResult] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
-  const inputCost = (prompt.length / 4 / 1000) * model.pricePerKInputEth;
-  const outputCost = (maxTokens / 1000) * model.pricePerKOutputEth;
+  const inputCost = model ? (prompt.length / 4 / 1000) * model.pricePerKInputEth : 0;
+  const outputCost = model ? (maxTokens / 1000) * model.pricePerKOutputEth : 0;
   const totalEth = Math.round((inputCost + outputCost) * 1e8) / 1e8;
   const totalUsd = Math.round(totalEth * 3241 * 100) / 100;
 
   async function run() {
+    if (!model) return;
     setErr(null);
     setResult(null);
     setStep("paying");
@@ -48,9 +47,9 @@ function Inner({ modelId }: { modelId: string }) {
     setTxHash(hash);
     setStep("mining");
     await delay(1400);
-    const nodes = listNodes().filter((n) => n.status === "online");
-    const picked = nodes[Math.floor(Math.random() * nodes.length)];
-    setNode(picked.address);
+    const onlineNodes = (nodesResp?.nodes ?? []).filter((n) => n.status === "online");
+    const picked = onlineNodes[Math.floor(Math.random() * Math.max(1, onlineNodes.length))];
+    setNode(picked?.address ?? "0x0000000000000000000000000000000000000000");
     setStep("running");
     await delay(1800);
     setResult(
@@ -65,6 +64,21 @@ function Inner({ modelId }: { modelId: string }) {
     setNode(null);
     setResult(null);
     setErr(null);
+  }
+
+  if (modelLoading || !model) {
+    return (
+      <div className="flex flex-1 items-center justify-center py-24 text-sm text-white/55">
+        <Loader2 className="mr-2 animate-spin" size={16} /> Loading model…
+      </div>
+    );
+  }
+  if (modelError) {
+    return (
+      <div className="px-4 py-6 lg:px-6">
+        <Panel className="text-center text-sm text-red-300">{modelError}</Panel>
+      </div>
+    );
   }
 
   return (

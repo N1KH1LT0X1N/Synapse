@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { Star, Zap } from "lucide-react";
-import type { ModelMock } from "@/lib/mock";
+import type { PlatformModel } from "@/lib/platform";
 import { AddressChip, Pill } from "./ui";
 
-export function ModelCard({ model }: { model: ModelMock }) {
+export function ModelCard({ model }: { model: PlatformModel }) {
   const roiUp = model.weeklyRoiPct >= 0;
   return (
     <Link

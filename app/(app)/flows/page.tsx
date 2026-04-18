@@ -21,7 +21,7 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 
-import { listModels, type ModelMock } from "@/lib/mock";
+import { useModels, type PlatformModel as ModelMock } from "@/lib/platform";
 import {
   InputNode,
   ModelNode,
@@ -75,7 +75,8 @@ function Inner() {
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const [rfInstance, setRfInstance] = useState<ReactFlowInstance | null>(null);
 
-  const allModels = useMemo(() => listModels(), []);
+  const { data: modelsResp } = useModels({ limit: 32 }, 15000);
+  const allModels = useMemo(() => modelsResp?.models ?? [], [modelsResp]);
 
   const onNodesChange = useCallback(
     (changes: NodeChange[]) => setNodes((nds) => applyNodeChanges(changes, nds)),
@@ -226,7 +227,7 @@ function Inner() {
   }
 
   return (
-    <div className="flex flex-1 min-h-[calc(100vh-4rem)] flex-col">
+    <div className="flex h-[calc(100vh-4rem)] flex-1 flex-col overflow-hidden">
       {/* top toolbar */}
       <div className="flex flex-wrap items-center gap-3 border-b border-white/[0.06] bg-[#0a0a0c] px-4 py-3 lg:px-6">
         <div className="mr-auto flex items-center gap-2">
@@ -255,7 +256,7 @@ function Inner() {
 
       <div className="flex flex-1 min-h-0">
         {/* palette */}
-        <aside className="hidden w-[260px] shrink-0 border-r border-white/[0.06] bg-[#0a0a0c] p-3 md:block">
+        <aside className="hidden w-[260px] shrink-0 border-r border-white/[0.06] bg-[#0a0a0c] p-3 md:flex md:flex-col md:min-h-0">
           <div className="mb-3 text-[11px] uppercase tracking-wider text-white/45">Building blocks</div>
           <div className="space-y-2">
             <PaletteButton onClick={addBranchNode} icon={<GitBranch size={14} className="text-amber-400" />} label="Branch" hint="Route by keyword" />
@@ -267,7 +268,7 @@ function Inner() {
             <span>Models</span>
             <span className="text-white/30">click to add</span>
           </div>
-          <div className="space-y-1.5 overflow-y-auto pr-1" style={{ maxHeight: "calc(100vh - 280px)" }}>
+          <div className="space-y-1.5 overflow-y-auto pr-1 flex-1 min-h-0">
             {allModels.map((m) => (
               <button
                 key={m.id}

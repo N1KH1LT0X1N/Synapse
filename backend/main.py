@@ -110,10 +110,11 @@ async def request_id_middleware(request: Request, call_next):
 
 
 if settings.role == "orchestrator":
-    from .orchestrator import routes_infer, routes_models
+    from .orchestrator import routes_infer, routes_models, routes_platform
 
     app.include_router(routes_models.router, prefix="/api")
     app.include_router(routes_infer.router, prefix="/api")
+    app.include_router(routes_platform.router, prefix="/api")
 
     @app.get("/api/health", response_model=ApiHealthResponse, tags=["health"])
     async def api_health() -> ApiHealthResponse:
