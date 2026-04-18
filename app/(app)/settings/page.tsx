@@ -1,0 +1,132 @@
+"use client";
+
+import { useState } from "react";
+import { ArrowDownToLine, ArrowUpFromLine, Save, Trash2 } from "lucide-react";
+import { Panel, SectionTitle, AddressChip, Pill } from "@/components/app-shell/ui";
+import { ConnectGate } from "@/components/app-shell/ConnectGate";
+import { useWallet } from "@/lib/wallet";
+import { listModels } from "@/lib/mock";
+
+export default function SettingsPage() {
+  return (
+    <ConnectGate title="Wallet required for settings">
+      <Inner />
+    </ConnectGate>
+  );
+}
+
+function Inner() {
+  const { address, balanceEth, disconnect } = useWallet();
+  const [dailyLimit, setDailyLimit] = useState(0.05);
+  const [monthlyLimit, setMonthlyLimit] = useState(0.5);
+  const [deposit, setDeposit] = useState(0.01);
+  const [withdraw, setWithdraw] = useState(0.005);
+
+  const subs = listModels()
+    .filter((m, i) => i % 3 === 0)
+    .slice(0, 3)
+    .map((m, i) => ({ model: m, daysLeft: 4 + i * 6 }));
+
+  return (
+    <div className="grid grid-cols-1 gap-6 px-4 py-6 lg:grid-cols-2 lg:px-6">
+      <section className="space-y-5">
+        <Panel>
+          <SectionTitle title="Account" />
+          <div className="flex items-center gap-3">
+            <div className="h-12 w-12 rounded-full bg-gradient-to-br from-[#7b2ff7] via-[#f107a3] to-[#ff6b00]" />
+            <div>
+              <AddressChip address={address!} chars={6} />
+              <div className="mt-1 text-xs text-white/55">Balance · <span className="font-mono text-white">{balanceEth} Ξ</span></div>
+            </div>
+            <button onClick={disconnect} className="ml-auto inline-flex items-center gap-1 rounded-md border border-red-500/20 bg-red-500/10 px-3 py-1.5 text-xs text-red-300 hover:bg-red-500/15">
+              <Trash2 size={12} /> Disconnect
+            </button>
+          </div>
+        </Panel>
+
+        <Panel>
+          <SectionTitle title="UserWallet balance" hint="Pre-funded credit lets you skip per-call signatures" />
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-lg border border-white/10 bg-black/40 p-3">
+              <div className="text-xs text-white/55">Deposit (ETH)</div>
+              <input type="number" step="0.001" min={0} value={deposit} onChange={(e) => setDeposit(parseFloat(e.target.value) || 0)} className="mt-1 w-full bg-transparent font-mono text-white focus:outline-none" />
+              <button className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-md bg-white text-black px-3 py-1.5 text-xs font-semibold uppercase tracking-wider hover:bg-white/90">
+                <ArrowDownToLine size={12} /> Deposit
+              </button>
+            </div>
+            <div className="rounded-lg border border-white/10 bg-black/40 p-3">
+              <div className="text-xs text-white/55">Withdraw (ETH)</div>
+              <input type="number" step="0.001" min={0} value={withdraw} onChange={(e) => setWithdraw(parseFloat(e.target.value) || 0)} className="mt-1 w-full bg-transparent font-mono text-white focus:outline-none" />
+              <button className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-md border border-white/15 px-3 py-1.5 text-xs uppercase tracking-wider text-white hover:bg-white/5">
+                <ArrowUpFromLine size={12} /> Withdraw
+              </button>
+            </div>
+          </div>
+        </Panel>
+
+        <Panel>
+          <SectionTitle title="Spending limits" hint="Caps enforced by the contract" />
+          <Field label={`Daily limit · ${dailyLimit} Ξ`}>
+            <input type="range" min={0} max={1} step={0.005} value={dailyLimit} onChange={(e) => setDailyLimit(parseFloat(e.target.value))} className="w-full accent-fuchsia-500" />
+          </Field>
+          <Field label={`Monthly limit · ${monthlyLimit} Ξ`}>
+            <input type="range" min={0} max={5} step={0.01} value={monthlyLimit} onChange={(e) => setMonthlyLimit(parseFloat(e.target.value))} className="w-full accent-fuchsia-500" />
+          </Field>
+          <button className="mt-2 inline-flex items-center gap-1 rounded-full bg-white text-black px-4 py-2 text-xs font-semibold uppercase tracking-wider hover:bg-white/90">
+            <Save size={12} /> Save limits
+          </button>
+        </Panel>
+      </section>
+
+      <aside className="space-y-5">
+        <Panel>
+          <SectionTitle title="Active subscriptions" />
+          {subs.length === 0 ? (
+            <div className="text-sm text-white/55">No active subscriptions.</div>
+          ) : (
+            <ul className="space-y-2">
+              {subs.map(({ model, daysLeft }) => (
+                <li key={model.id} className="flex items-center justify-between rounded-lg bg-white/[0.02] px-3 py-2 text-sm">
+                  <div>
+                    <div className="text-white">{model.name}</div>
+                    <div className="text-[11px] text-white/45">{model.subscriptionPerDayEth || 0.001} Ξ / day</div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Pill tone={daysLeft < 7 ? "warn" : "success"}>{daysLeft}d left</Pill>
+                    <button className="rounded-md border border-white/10 px-2 py-1 text-[11px] text-white hover:bg-white/[0.04]">Renew</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+
+        <Panel>
+          <SectionTitle title="Notifications" />
+          <ul className="space-y-2 text-sm text-white/75">
+            {[
+              "On every settled inference",
+              "On withdrawal events",
+              "When a subscription is renewed",
+              "On security or stake changes"
+            ].map((label) => (
+              <li key={label} className="flex items-center justify-between rounded-md bg-white/[0.02] px-3 py-2">
+                <span>{label}</span>
+                <input type="checkbox" defaultChecked className="accent-fuchsia-500" />
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      </aside>
+    </div>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <label className="mt-3 block">
+      <div className="mb-1 text-xs text-white/55">{label}</div>
+      {children}
+    </label>
+  );
+}
