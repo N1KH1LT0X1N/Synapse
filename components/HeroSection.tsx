@@ -108,13 +108,19 @@ export function HeroSection() {
           trustless, transparent, permissionless.
         </motion.p>
 
-        <motion.div variants={item} className="mt-10">
+        <motion.div variants={item} className="mt-10 flex flex-wrap items-center justify-center gap-3">
           <a
-            href="#"
-            className="inline-flex items-center gap-2 rounded-md border border-white/25 bg-black/40 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-white transition hover:border-white/60 hover:bg-black/70"
+            href="/browse"
+            className="gradient-pill inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-white shadow-[0_6px_24px_-8px_rgba(241,7,163,0.55)] transition hover:brightness-110"
           >
-            Get Started
+            Browse Models
             <Sparkles size={14} className="text-white" />
+          </a>
+          <a
+            href="/login"
+            className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/40 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-white transition hover:border-white/60 hover:bg-black/70"
+          >
+            Connect Wallet
           </a>
         </motion.div>
       </motion.div>

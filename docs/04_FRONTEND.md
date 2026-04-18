@@ -10,32 +10,50 @@ You can start on day 0 with **all your data mocked**. Swap to real data at each 
 
 ## 1. Your scope
 
+The app splits into **two shells**:
+
+- **Marketing shell** (public, no auth) = `/` only. Landing-page visuals, hero, globe, etc. (existing `app/page.tsx`).
+- **App shell** (authenticated feel, dark grouped sidebar from reference image) = everything under `(app)/`. This is where judges spend 90% of their time.
+
 ```
 packages/nextjs/
 ├── app/
-│   ├── layout.tsx                     # navbar + footer + providers
-│   ├── page.tsx                       # HOMEPAGE
-│   ├── browse/page.tsx                # BROWSE (HF-style filters + Kaggle card grid)
-│   ├── model/[id]/page.tsx            # MODEL DETAIL
-│   ├── model/[id]/inference/page.tsx  # INFERENCE WIDGET (paid)
-│   ├── compare/page.tsx               # SIDE-BY-SIDE COMPARISON
-│   ├── upload/page.tsx                # UPLOAD WIZARD (3 steps)
-│   ├── dashboard/page.tsx             # CREATOR DASHBOARD
-│   ├── profile/[address]/page.tsx     # PUBLIC PROFILE (Kaggle-style)
-│   ├── nodes/page.tsx                 # COMPUTE NODE LEADERBOARD
-│   └── settings/page.tsx              # spending limits, subscriptions
+│   ├── layout.tsx                          # root providers (wagmi, rainbowkit, react-query, toast)
+│   ├── page.tsx                            # MARKETING HOMEPAGE (public, no sidebar)
+│   └── (app)/                              # APP SHELL — sidebar + topbar, dark theme
+│       ├── layout.tsx                      # <AppShell>: Sidebar + TopBar + main
+│       ├── browse/page.tsx                 # BROWSE  (HF-style filters + card grid)
+│       ├── model/[id]/page.tsx             # MODEL DETAIL
+│       ├── model/[id]/inference/page.tsx   # INFERENCE WIDGET (paid)
+│       ├── upload/page.tsx                 # UPLOAD WIZARD (3 steps)
+│       ├── flows/page.tsx                  # n8n-STYLE MODEL FLOW BUILDER  (§5.12)
+│       ├── dashboard/page.tsx              # CREATOR DASHBOARD
+│       ├── profile/[address]/page.tsx      # PUBLIC PROFILE
+│       ├── nodes/page.tsx                  # COMPUTE NODE LEADERBOARD  (read-only)
+│       ├── nodes/register/page.tsx         # REGISTER A COMPUTE NODE   (§5.13)
+│       ├── nodes/me/page.tsx               # NODE OPERATOR DASHBOARD   (§5.14)
+│       ├── settings/page.tsx               # spending limits, subscriptions
+│       └── compare/page.tsx                # OPTIONAL — side-by-side (drop if short on time)
 ├── components/
-│   ├── navbar/
-│   ├── model-card/                    # the workhorse of browse
-│   ├── model-card-renderer/           # markdown + YAML rendering
-│   ├── filter-panel/                  # left sidebar, 6 filters
-│   ├── inference-widget/              # prompt box + pay button + result
-│   ├── contribution-heatmap/          # react-calendar-heatmap wrapper
-│   ├── badge-grid/                    # soulbound badges display
-│   ├── node-card/                     # live reputation card
-│   ├── price-display/                 # ETH → USD, token cost breakdown
-│   ├── tx-status/                     # pending/mining/confirmed stepper
-│   └── ui/                            # reusable primitives
+│   ├── app-shell/
+│   │   ├── Sidebar.tsx                     # grouped nav (image-1 reference)
+│   │   ├── TopBar.tsx                      # chain pill, gas, ETH price, search, connect
+│   │   └── RightRail.tsx                   # leaderboard / live-tx rail used on dashboard, browse
+│   ├── navbar/                             # marketing-only navbar (keep current)
+│   ├── model-card/                         # workhorse of browse
+│   ├── model-card-renderer/                # markdown + YAML rendering
+│   ├── filter-panel/                       # left sidebar inside /browse, 6 filters
+│   ├── inference-widget/                   # prompt box + pay button + result
+│   ├── flows/                              # react-flow nodes, edges, palette, toolbar  (§5.12)
+│   ├── revenue-split-pie/                  # collaborator bps visualization              (NEW)
+│   ├── access-badge/                       # <AccessBadge/>: subscribed / paid / owner    (NEW)
+│   ├── gas-chain-pill/                     # topbar chip: chain + gas + L2 hint           (NEW)
+│   ├── contribution-heatmap/               # react-calendar-heatmap wrapper
+│   ├── badge-grid/                         # soulbound badges display
+│   ├── node-card/                          # live reputation card
+│   ├── price-display/                      # ETH → USD, token cost breakdown
+│   ├── tx-status/                          # pending/mining/confirmed stepper
+│   └── ui/                                 # reusable primitives
 ├── graphql/                           # OWNED BY PERSON C, imported only
 │   ├── client.ts                      # graphql-request client
 │   └── queries.ts                     # re-export from C
@@ -81,9 +99,11 @@ Every page must have **at least one wallet-native detail** so judges see it's on
 | 7–9 | Swap mock data → real: Wagmi hooks point at Sepolia contracts | Connect wallet → see your real NFTs |
 | 9–11 | Swap browse mock → real GraphQL. Filters actually filter | Browse page live against Ponder |
 | 11–13 | Inference widget: prompt → pay → result. Full tx flow with MetaMask | One end-to-end real inference works |
-| 13–15 | Profile page + contribution heatmap + badge grid | Your own profile looks alive |
-| 15–17 | Compare page, Nodes page, Settings page | All nav links work |
-| 17–19 | Polish: loading skeletons, empty states, errors, responsive | Mobile view doesn't break |
+| 13–14 | Profile page + contribution heatmap + badge grid | Your own profile looks alive |
+| 14–15 | `/nodes` + `/nodes/register` + `/nodes/me` (operator dashboard) | Compute providers can sign up and see earnings |
+| 15–17 | **`/flows` — n8n-style model flow builder** (React Flow) | Drag 2 models, wire them, Run → two real inference txs |
+| 17–18 | Dashboard + Settings + revenue-split pie on model detail | Creator sees earnings + splits |
+| 18–19 | Polish: loading skeletons, empty states, errors, responsive, sidebar animation | Mobile view doesn't break |
 | 19–20 | Rehearse | Smooth click-through of demo path |
 
 ---
@@ -107,18 +127,71 @@ Every page must have **at least one wallet-native detail** so judges see it's on
     "lucide-react": "^0.453.x",
     "siwe": "^3.0.x",
     "zustand": "^5.0.x",
-    "daisyui": "^4.12.x"
+    "daisyui": "^4.12.x",
+    "@xyflow/react": "^12.3.x",
+    "recharts": "^2.13.x"
   }
 }
 ```
 
-SE2 already ships most of these; add `graphql-request`, `react-calendar-heatmap`, `react-markdown`, `remark-gfm`, `js-yaml`, `siwe` manually.
+SE2 already ships most of these; add `graphql-request`, `react-calendar-heatmap`, `react-markdown`, `remark-gfm`, `js-yaml`, `siwe`, `@xyflow/react`, `recharts` manually.
+
+> `@xyflow/react` powers the `/flows` page (n8n-style draggable canvas). `recharts` powers the revenue-split pie + creator dashboard revenue chart.
 
 ---
 
 ## 5. Page specs (the interesting ones)
 
-### 5.1 `/` — Homepage
+### 5.0 App shell (sidebar + topbar) — `app/(app)/layout.tsx`
+
+All authed/in-app pages render inside this shell. Matches the reference dashboard screenshot.
+
+```
+┌───────────────┬─────────────────────────────────────────────────────────┐
+│  Synapse      │  [Sepolia ▾]  gas: 12  ETH: $3,241   🔍 search…   [0x..] │
+│  Decentralized├─────────────────────────────────────────────────────────┤
+│  AI Market    │                                                          │
+│               │                                                          │
+│  General      │                    PAGE CONTENT                          │
+│   ● Home      │                                                          │
+│   ○ Browse    │                                                          │
+│   ○ Live Inf. │                                                          │
+│               │                                                          │
+│  Models       │                                                          │
+│   ○ Upload    │                                                          │
+│   ○ Flows     │                                                          │
+│   ○ Compare   │                                                          │
+│               │                                                          │
+│  Personal     │                                                          │
+│   ○ Dashboard │                                                          │
+│   ○ Profile   │                                                          │
+│   ○ Settings  │                                                          │
+│               │                                                          │
+│  Compute      │                                                          │
+│   ○ Nodes     │                                                          │
+│   ○ My Node   │                                                          │
+│   ○ Register  │                                                          │
+└───────────────┴─────────────────────────────────────────────────────────┘
+```
+
+**Sidebar (`components/app-shell/Sidebar.tsx`)**
+- Width 240px, fixed, `bg-[#0b0d10]`, 1px right border `#1a1d23`.
+- Brand block at top: logo glyph + "Synapse" + small caption "Decentralized AI Market".
+- 4 groups with uppercase section labels (`text-xs text-zinc-500`): **General**, **Models**, **Personal**, **Compute**.
+- Active item: `bg-zinc-900` + 1px ring, amber accent dot.
+- Icons from `lucide-react` (Home, Search, Activity, Upload, Workflow, GitCompare, LayoutDashboard, User, Settings, Server, Cpu, PlusCircle).
+
+**TopBar (`components/app-shell/TopBar.tsx`)**
+- Chain pill (`<GasChainPill/>`): chain name + current gas (from `usePublicClient().getGasPrice`, refetch 15s) + L2 badge if chain is Polygon/Arbitrum. Directly supports PS brownie "L2/gas optimization".
+- ETH price (from a public price feed, cached 60s).
+- Global search (`Cmd+K` command palette — optional §11).
+- RainbowKit ConnectButton (right-most).
+
+**RightRail** (optional, only on `/dashboard` and `/browse`)
+- Top models leaderboard (top 5 by `totalInferences`).
+- Live tx feed (last 5 `InferenceSettled` events).
+
+### 5.1 `/` — Marketing homepage (public, no sidebar)
 
 Three sections:
 
@@ -189,6 +262,8 @@ Three columns:
   - Live Ponder stats: total inferences, revenue, rating distribution
   - Rate this model (only if `hasUsed`; checked via Ponder `inference` table)
   - "Download model" (only visible if user has access, gates via `Marketplace.hasAccess`)
+  - **Access badge** (`<AccessBadge/>`) — one of: `Owner` / `Subscribed until …` / `Pay-per-use` / `No access`. Makes PS *"permission-controlled access"* visually explicit.
+  - **Revenue split pie** (`<RevenueSplitPie/>`, Recharts donut) — renders the collaborator bps array from `setCollaborators`. Directly satisfies PS *"Transparent revenue sharing via smart contracts"*. Hover a slice → shows address + bps + ETH earned to date (from Ponder).
 
 **Versions, ratings, collaborators, tags** all come from the `MODEL_DETAIL` query Person C writes.
 
@@ -223,9 +298,11 @@ This is the **money shot** of the demo. Judges will try it.
 
 Transaction status stepper below the button shows the real flow. Each step is real (Wagmi `useWaitForTransactionReceipt`, then a POST to `/api/infer`, then the response).
 
-### 5.6 `/compare?ids=1,3,5` — Compare
+### 5.6 `/compare?ids=1,3,5` — Compare  *(OPTIONAL — drop first if short on time)*
 
 Side-by-side grid (2–4 columns). Every row is a metric: price, rating, total inferences, latency (avg from node-level data), framework, license, size. Bottom row: **"Try all"** button. Runs the same prompt through all selected models in parallel (serialize the `purchaseInference` txs — one wallet can't sign 3 simultaneous txs, wait each).
+
+> Most of this value is also delivered by `/flows` (§5.12). If the schedule slips, cut `/compare` first — `/flows` subsumes it.
 
 ### 5.7 `/upload` — 3-step wizard (with two-step mint / tokenId race handling)
 
@@ -328,6 +405,79 @@ Only accessible when connected. Shows:
 - Deposit/withdraw widgets
 - Daily/monthly spending limits (inputs + "save" tx)
 - Active subscriptions list with "days remaining" + renew button
+
+### 5.12 `/flows` — Model Flow Builder (n8n-style canvas) **★ demo centerpiece**
+
+Draggable-node editor that lets users **chain multiple on-chain models into a single pipeline**. Each node = one `purchaseInference` tx. Hit **Run** → txs fire sequentially, output of node N feeds prompt of node N+1. This single page hits pay-per-use + revenue split + decentralized compute + transparency all at once, and looks like image 2 of the brief.
+
+**Library:** `@xyflow/react` (v12). Use `<Background variant="dots" />` for the reference's dot grid, `<MiniMap/>`, `<Controls/>`.
+
+**Layout:**
+```
+┌──────────┬──────────────────────────────────────────────────────┬────────┐
+│  Palette │                   React-Flow canvas                   │ Inspec │
+│          │                   (dotted grid, pan/zoom)             │  -tor  │
+│  Drag    │    ┌────────┐     ┌──────────┐     ┌────────┐         │        │
+│  models  │    │ Input  │────▶│ Model #12│────▶│ Output │         │ Selected│
+│  here →  │    └────────┘     └──────────┘     └────────┘         │ node's │
+│          │                         ▲                              │ params │
+│  Nodes:  │                         │                              │        │
+│   Input  │                    ┌────┴─────┐                        │ maxTok │
+│   Model  │                    │ Model #27│                        │ price  │
+│   Branch │                    └──────────┘                        │ owner  │
+│   Output │                                                        │        │
+└──────────┴──────────────────────────────────────────────────────┴────────┘
+  [ undo ] [ redo ] [ fit ] [ 100% ] [ + Block ] [  Run Flow  ]   (purple)
+```
+
+**Node types** (`components/flows/`):
+- `InputNode` — prompt textarea + max-tokens slider. 1 output handle.
+- `ModelNode` — renders compact `ModelCard` skin, shows tokenId, pipeline tag, price/1K tokens, owner. Colored top-stripe by pipeline (matches image 2's `GET`/`POST` badges). 1 input + 1 output handle. Glows amber while `mining`, green when `done`, red on fail — tx hash appears at bottom once submitted.
+- `BranchNode` — routes on a condition (regex/keyword). 1 input, 2 outputs (match / no-match). Runs zero tx — client-side only.
+- `OutputNode` — sink. Shows final text + total ETH cost + accordion listing all tx hashes in the run.
+
+**Run orchestration (`hooks/useFlowRun.ts`):**
+1. Topological sort of the graph.
+2. Serialize via `useTxMutex` (MetaMask can't sign in parallel — see §7).
+3. For each `ModelNode`: call `useBuyInference.run(prevOutput, maxTokens)`. Wait for settlement, then feed `result.output_str` as next node's prompt.
+4. Update node state live (border color + tx hash pill) using Zustand store `useFlowStore`.
+5. On error: mark failing node red, pause, let user **Retry from here** (preserves earlier results — do NOT re-pay for already-settled nodes).
+
+**Persistence:** serialize `{ nodes, edges }` to `localStorage` under `synapse.flows.<address>.<flowId>`. Optional: save the flow JSON to IPFS and mint as a "Flow NFT" — extra brownie point, only if time.
+
+**Why this wins the demo:** judges see multiple real Sepolia txs firing in sequence, each paying a different on-chain model owner, each routed to a different compute node. Composability + decentralization + transparency, all on one screen.
+
+### 5.13 `/nodes/register` — Register a compute node
+
+Form for compute providers (directly supports PS *"Nodes perform model inference, incentivized using tokens"*).
+
+Fields:
+- **Endpoint URL** (must be reachable HTTPS; validated client-side format, then a `POST /api/nodes/ping` round-trip to confirm the backend can hit it).
+- **Supported pipelines** (multi-select — same enum as upload wizard).
+- **Stake amount** (ETH, minimum enforced by contract; slider + input).
+- **Operator address** (defaults to connected wallet; override allowed for multisig operators).
+
+Submit:
+```ts
+await writeContractAsync({
+  contractName: "NodeRegistry",
+  functionName: "registerNode",
+  args: [endpointBytes, supportedPipelinesB32[]],
+  value: stakeWei,
+});
+```
+On success → redirect to `/nodes/me`.
+
+### 5.14 `/nodes/me` — Node operator dashboard
+
+Only visible when the connected address is a registered node. Layout mirrors `/dashboard` but for compute providers.
+
+- **Status card**: 🟢 Online / 🔴 Offline (from latest heartbeat), stake amount, slashing history.
+- **Earnings chart** (Recharts): ETH earned per day, last 30 days. Data from `inference` events filtered by `node == you`.
+- **Jobs served table**: last 20 `InferenceSettled` events with tokenId, user, fee, latency, status.
+- **Pending withdrawals** + **Withdraw** button (reads `NodeRegistry.pendingRewards(address)`).
+- **Reputation score** (computed from uptime × success-rate, same formula as `/nodes` leaderboard) — satisfies PS brownie *"on-chain reputation system for compute providers"*.
+- **Unstake / deregister** (danger zone, cooldown countdown).
 
 ---
 
@@ -685,6 +835,16 @@ Full component + types + 1 usage example comment.
 
 ## 11. Independent improvements (only if time)
 
+> **Prioritize these over the old §11 list** — these come from a validation pass against `PS.md`:
+>
+> 1. **`<GasChainPill/>` on every page** (topbar) — gas + chain + L2 badge. PS brownie "gas optimization / Layer 2".
+> 2. **`<RevenueSplitPie/>` on `/model/[id]`** — makes "transparent revenue sharing" literally visible.
+> 3. **`<AccessBadge/>` on `/model/[id]`** — makes "permission-controlled access" literally visible.
+> 4. **Node operator dashboard (`/nodes/me`)** + **registration (`/nodes/register`)** — PS "decentralized compute + token incentives". Non-optional; do these before polish.
+> 5. **`/flows` canvas (§5.12)** — the single highest-leverage demo asset.
+>
+## 11b. Nice-to-have polish (truly optional)
+
 1. **Keyboard shortcuts**: `g b` → browse, `g u` → upload, `/` → focus search. Makes demo feel snappy.
 2. **ENS everywhere** — resolve addresses to ENS via `useEnsName` + fallback truncation.
 3. **Gnosis-style tx queue viewer** — small drawer at bottom showing pending/confirmed txs across the session. Visual proof of on-chain activity.
@@ -707,7 +867,7 @@ Full component + types + 1 usage example comment.
 - **Social login / email.** Wallet only.
 - **On-chain governance widgets.** Narrative only.
 - **Real-time collaboration on uploads.** Single-user forms are fine.
-- **Custom RainbowKit theme.** Default works.
+- **Custom RainbowKit theme.** Default works (but match our dark palette via RainbowKit's `darkTheme({ accentColor: '#f59e0b' })` — one-liner).
 - **Streaming UI (SSE token-by-token render).** Request/response is fine. See §17 for the re-enable path.
 - **"Verified inference" toggle (ORA OAO).** See §17 for the re-enable path.
 
@@ -787,7 +947,7 @@ You're the face of Synapse to the judges. Make it look sharp.
 These are features dropped for the hackathon but whose frontend scaffolding should stay minimally present so a post-hackathon AI pass can re-enable them without refactoring pages.
 
 ### 17.1 Streaming inference UI
-- **Dropped state.** `InferenceWidget` calls `POST /api/infer` once and renders the final `output_str` in a single chunk.
+- **Dropped state.** `InferenceWidget` calls `POST /api/infer` once and renders the final `outputStr` in a single chunk.
 - **Leave hooks for.** Keep the result area as a `<pre>` with a `for await` shape that consumes a `ReadableStream<string>`; wrap the single-shot response in `new ReadableStream({ start(c){ c.enqueue(text); c.close(); } })` so the UI doesn't know it's not streaming.
 - **Re-enable prompt.** *"Switch InferenceWidget to consume `text/event-stream` from `/api/infer/stream`; render tokens as they arrive; settlement fires on the final `event: done` message."*
 
