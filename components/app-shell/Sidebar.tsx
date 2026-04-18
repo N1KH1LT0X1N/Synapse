@@ -1,0 +1,138 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  Home,
+  Compass,
+  Activity,
+  Upload,
+  Workflow,
+  GitCompareArrows,
+  LayoutDashboard,
+  User,
+  Settings as SettingsIcon,
+  Server,
+  Cpu,
+  PlusCircle
+} from "lucide-react";
+import { Logo } from "@/components/Logo";
+import { useWallet, shortAddress } from "@/lib/wallet";
+
+type NavItem = { label: string; href: string; icon: React.ComponentType<{ size?: number; className?: string }> };
+type NavGroup = { label: string; items: NavItem[] };
+
+const groups: NavGroup[] = [
+  {
+    label: "General",
+    items: [
+      { label: "Home", href: "/", icon: Home },
+      { label: "Browse Models", href: "/browse", icon: Compass },
+      { label: "Live Inferences", href: "/dashboard?tab=live", icon: Activity }
+    ]
+  },
+  {
+    label: "Models",
+    items: [
+      { label: "Upload Model", href: "/upload", icon: Upload },
+      { label: "Flows", href: "/flows", icon: Workflow },
+      { label: "Compare", href: "/compare", icon: GitCompareArrows }
+    ]
+  },
+  {
+    label: "Personal",
+    items: [
+      { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+      { label: "Profile", href: "/profile/me", icon: User },
+      { label: "Settings", href: "/settings", icon: SettingsIcon }
+    ]
+  },
+  {
+    label: "Compute",
+    items: [
+      { label: "Nodes", href: "/nodes", icon: Server },
+      { label: "My Node", href: "/nodes/me", icon: Cpu },
+      { label: "Register Node", href: "/nodes/register", icon: PlusCircle }
+    ]
+  }
+];
+
+export function Sidebar() {
+  const pathname = usePathname();
+  const { address, ensName, isConnected } = useWallet();
+
+  return (
+    <aside className="hidden h-screen w-[244px] flex-col border-r border-white/[0.06] bg-[#0a0a0c] lg:flex">
+      <div className="flex items-center gap-3 px-5 py-5">
+        <Logo />
+        <div className="leading-tight">
+          <div className="font-display text-sm font-semibold tracking-tight text-white">Synapse</div>
+          <div className="text-[10px] uppercase tracking-[0.18em] text-white/40">Decentralized AI</div>
+        </div>
+      </div>
+
+      <nav className="flex-1 overflow-y-auto px-3 pb-4">
+        {groups.map((g) => (
+          <div key={g.label} className="mt-5 first:mt-0">
+            <div className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">
+              {g.label}
+            </div>
+            <ul className="space-y-1">
+              {g.items.map((item) => {
+                const isActive =
+                  item.href === "/"
+                    ? pathname === "/"
+                    : pathname?.startsWith(item.href.split("?")[0]);
+                const Icon = item.icon;
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className={`group flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition ${
+                        isActive
+                          ? "bg-white/[0.06] text-white ring-1 ring-white/10"
+                          : "text-white/65 hover:bg-white/[0.03] hover:text-white"
+                      }`}
+                    >
+                      <Icon size={16} className={isActive ? "text-white" : "text-white/55"} />
+                      <span className="flex-1 truncate">{item.label}</span>
+                      {isActive ? (
+                        <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-[#ff6b00] to-[#f107a3] shadow-[0_0_8px_rgba(241,7,163,0.7)]" />
+                      ) : null}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </nav>
+
+      <div className="border-t border-white/[0.06] p-3">
+        {isConnected ? (
+          <Link
+            href={`/profile/${address}`}
+            className="flex items-center gap-3 rounded-lg p-2 transition hover:bg-white/[0.04]"
+          >
+            <div className="h-9 w-9 rounded-full bg-gradient-to-br from-[#7b2ff7] via-[#f107a3] to-[#ff6b00] ring-1 ring-white/20" />
+            <div className="min-w-0 leading-tight">
+              <div className="truncate text-sm text-white">
+                {ensName ?? shortAddress(address, 5)}
+              </div>
+              <div className="truncate font-mono text-[10px] text-white/45">
+                {shortAddress(address, 4)}
+              </div>
+            </div>
+          </Link>
+        ) : (
+          <Link
+            href="/login"
+            className="block rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-center text-sm text-white/70 transition hover:bg-white/[0.06] hover:text-white"
+          >
+            Connect Wallet
+          </Link>
+        )}
+      </div>
+    </aside>
+  );
+}
