@@ -164,14 +164,19 @@ const ORCH = process.env.ORCHESTRATOR_URL ?? "http://localhost:8000";
 async function orchUpload(args: {
   creator: string;
   meta: Record<string, unknown>;
+  marketplaceAddress: string;
+  modelnftAddress: string;
 }): Promise<{ modelCID: string; metadataCID: string; predictedTokenId: string }> {
-  // Multipart — FormData is in Node 20+. We don't pass a file because the
-  // seed models come from HF Hub; backend's upload route handles the
-  // `hf_hub_id && !file.size` path (see 02_BACKEND.md §9).
+  // Multipart — FormData is in Node 20+. We pass an EMPTY blob because the
+  // seed models come from HF Hub; backend's upload route takes the
+  // `hf_hub_id && !file.size && !encrypt` fast path (see 02_BACKEND.md §9).
   const fd = new FormData();
   fd.append("metadata_json", JSON.stringify(args.meta));
   fd.append("creator", args.creator);
+  fd.append("marketplace_address", args.marketplaceAddress);
+  fd.append("modelnft_address", args.modelnftAddress);
   fd.append("encrypt", "false");
+  fd.append("file", new Blob([]), "placeholder.bin");
 
   const resp = await fetch(`${ORCH}/api/models/upload`, { method: "POST", body: fd });
   if (!resp.ok) {
@@ -327,6 +332,8 @@ async function main(): Promise<void> {
     const { modelCID, metadataCID, predictedTokenId } = await orchUpload({
       creator: deployer.address,
       meta: buildMetadata(m),
+      marketplaceAddress: marketplaceDep.address,
+      modelnftAddress: modelNFTDep.address,
     });
     console.log(
       `[seed] uploaded modelCID=${modelCID.slice(0, 12)}… metadataCID=${metadataCID.slice(0, 12)}… predicted=${predictedTokenId}`,

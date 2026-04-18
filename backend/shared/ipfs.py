@@ -17,8 +17,12 @@ the same DHT).
 from __future__ import annotations
 
 import asyncio
+import base64
+import hashlib
 import json
 import logging
+import os
+from pathlib import Path
 from typing import Any, Iterable
 
 import httpx
@@ -26,6 +30,62 @@ import httpx
 from ..settings import settings
 
 log = logging.getLogger("synapse.ipfs")
+
+
+# ---------------------------------------------------------------------------
+# Dev mock IPFS (no Pinata JWT required)
+# ---------------------------------------------------------------------------
+
+
+def _mock_mode() -> bool:
+    """True when pins/fetches should bypass Pinata and hit local disk.
+
+    Triggers:
+      - ``settings.dev_mock_ipfs`` explicitly true, OR
+      - ``PINATA_JWT`` not set / still the placeholder ``REPLACE_ME``.
+    """
+    if settings.dev_mock_ipfs:
+        return True
+    jwt = (settings.pinata_jwt or "").strip()
+    return jwt in {"", "REPLACE_ME"}
+
+
+def _mock_dir() -> Path:
+    p = Path(settings.dev_mock_ipfs_dir).expanduser().resolve()
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+def _mock_cid(body: bytes) -> str:
+    """Deterministic bafk-looking CID for ``body`` (not a real multihash).
+
+    Real CIDv1 is ``base32(cid-prefix || multihash(body))``. We don't need
+    interop with the live DHT — nodes resolve these off the same on-disk dir —
+    so a sha256-derived base32 is plenty. Prefix is ``bafkmock`` so it's
+    visually distinct from real pins in logs.
+    """
+    digest = hashlib.sha256(body).digest()
+    tail = base64.b32encode(digest).decode("ascii").rstrip("=").lower()
+    return f"bafkmock{tail}"
+
+
+async def _mock_pin(body: bytes) -> str:
+    cid = _mock_cid(body)
+    path = _mock_dir() / cid
+    if not path.exists():
+        # atomic-ish: write to tmp + rename
+        tmp = path.with_suffix(".part")
+        tmp.write_bytes(body)
+        os.replace(tmp, path)
+    log.info("mock-ipfs pin cid=%s size=%d", cid, len(body))
+    return cid
+
+
+def _mock_fetch(cid: str) -> bytes | None:
+    path = _mock_dir() / cid
+    if path.exists():
+        return path.read_bytes()
+    return None
 
 # ---------------------------------------------------------------------------
 # Uploads (Pinata v3)
@@ -57,7 +117,15 @@ async def pin_file(
     Retries on HTTP 429 with exponential backoff (1s / 2s / 4s — max 3 tries).
     413 (too large) and other non-retryable errors raise ``PinataError`` with a
     human-friendly message.
+
+    When dev mock IPFS mode is active (see ``_mock_mode``), skip Pinata
+    entirely and store bytes under ``settings.dev_mock_ipfs_dir`` keyed by a
+    deterministic fake CID. ``fetch_cid`` will resolve mock CIDs in the same
+    directory so the round-trip still works.
     """
+    if _mock_mode():
+        return await _mock_pin(file_bytes)
+
     headers = _pinata_headers()
     attempt_delays = (1.0, 2.0, 4.0)
 
@@ -157,9 +225,22 @@ async def fetch_cid(cid: str, *, gateways: Iterable[str] | None = None) -> bytes
 
     Falls back to the next gateway on network error / 5xx. 4xx is propagated
     immediately because all gateways read the same DHT — a 404 is a 404
-    everywhere."""
+    everywhere.
+
+    Mock CIDs (prefix ``bafkmock``) or mock-mode active → resolve from the
+    local dev IPFS directory first; only fall back to real gateways if the
+    blob isn't on disk (which shouldn't happen in a single-machine dev setup).
+    """
     if not cid:
         raise ValueError("cid is empty")
+    if cid.startswith("bafkmock") or _mock_mode():
+        blob = _mock_fetch(cid)
+        if blob is not None:
+            return blob
+        # Mock miss. Fall through to live gateways (may 404, but that's fine —
+        # will surface a clear error upstream).
+        log.warning("mock CID %s not found in %s; falling back to gateways", cid, settings.dev_mock_ipfs_dir)
+
     last_exc: Exception | None = None
     gws = list(gateways) if gateways is not None else _gateways()
     async with httpx.AsyncClient(timeout=60.0, follow_redirects=True) as client:

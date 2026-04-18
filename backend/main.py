@@ -55,12 +55,20 @@ async def lifespan(app: FastAPI):
         log.warning("ALCHEMY_SEPOLIA_RPC not set; chain calls will fail")
 
     if settings.role == "node":
-        try:
-            from .node.model_cache import preload_seed_models
+        # Preload in a background thread so the HTTP server can start accepting
+        # requests while HF weights download on first boot (~1.4GB). First
+        # inference requests will lazy-load if preload hasn't finished yet.
+        import threading
 
-            preload_seed_models()
-        except Exception as exc:  # pragma: no cover - best-effort warmup
-            log.warning("seed preload failed: %s", exc)
+        def _bg_preload() -> None:
+            try:
+                from .node.model_cache import preload_seed_models
+
+                preload_seed_models()
+            except Exception as exc:  # pragma: no cover - best-effort warmup
+                log.warning("seed preload failed: %s", exc)
+
+        threading.Thread(target=_bg_preload, name="seed-preload", daemon=True).start()
 
     yield
     # (No shutdown hooks needed at hackathon scope.)

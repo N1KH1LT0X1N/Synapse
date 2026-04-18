@@ -63,6 +63,13 @@ class Settings(BaseSettings):
     # Pinata v3 upload endpoint. Overridable only for unit tests (respx mocks).
     pinata_upload_url: str = "https://uploads.pinata.cloud/v3/files"
 
+    # Dev convenience: when true OR when PINATA_JWT is the placeholder
+    # ``REPLACE_ME``, pin_file / pin_json / fetch_cid bypass Pinata entirely and
+    # stash content under ``<dev_mock_ipfs_dir>/<bafk-like-cid>``. Lets you seed
+    # models + mint end-to-end without a Pinata account.
+    dev_mock_ipfs: bool = False
+    dev_mock_ipfs_dir: str = "./.ipfs-mock"
+
     # --- lit sidecar ---
     lit_sidecar: str = "http://localhost:7777"
     # Mirrors services/lit-agent/.env LIT_KILL_SWITCH. When truthy, backend treats
