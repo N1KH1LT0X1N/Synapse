@@ -1,0 +1,549 @@
+{
+  "address": "0xf60252CB400A381DBe230cb6CA69c05290FeD52E",
+  "abi": [
+    {
+      "inputs": [],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "owner",
+          "type": "address"
+        }
+      ],
+      "name": "OwnableInvalidOwner",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        }
+      ],
+      "name": "OwnableUnauthorizedAccount",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "Rep_AlreadyRated",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "Rep_NotUsed",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "Rep_OnlyMarketplace",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint8",
+          "name": "got",
+          "type": "uint8"
+        }
+      ],
+      "name": "Rep_ScoreOutOfRange",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "Rep_ZeroAddress",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "tokenId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "user",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint8",
+          "name": "score",
+          "type": "uint8"
+        }
+      ],
+      "name": "ModelRated",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "previousOwner",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "newOwner",
+          "type": "address"
+        }
+      ],
+      "name": "OwnershipTransferred",
+      "type": "event"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "tokenId",
+          "type": "uint256"
+        }
+      ],
+      "name": "averageRating",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "hasRated",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "hasUsed",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "marketplace",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "tokenId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "user",
+          "type": "address"
+        }
+      ],
+      "name": "onInferenceServed",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "owner",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "tokenId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint8",
+          "name": "score",
+          "type": "uint8"
+        }
+      ],
+      "name": "rateModel",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "renounceOwnership",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "mp",
+          "type": "address"
+        }
+      ],
+      "name": "setMarketplace",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "tokenId",
+          "type": "uint256"
+        }
+      ],
+      "name": "sumRatings",
+      "outputs": [
+        {
+          "internalType": "uint64",
+          "name": "",
+          "type": "uint64"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "tokenId",
+          "type": "uint256"
+        }
+      ],
+      "name": "totalRatings",
+      "outputs": [
+        {
+          "internalType": "uint32",
+          "name": "",
+          "type": "uint32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "newOwner",
+          "type": "address"
+        }
+      ],
+      "name": "transferOwnership",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "tokenId",
+          "type": "uint256"
+        }
+      ],
+      "name": "usageCount",
+      "outputs": [
+        {
+          "internalType": "uint64",
+          "name": "",
+          "type": "uint64"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    }
+  ],
+  "transactionHash": "0x9a7ac7e06f68ff6263787b46e5719b3ef2b9a5debe82f3ecc2caca423ce60fbf",
+  "receipt": {
+    "to": null,
+    "from": "0x8804A9117E087593F572764A6e40926feB7C9cbd",
+    "contractAddress": "0xf60252CB400A381DBe230cb6CA69c05290FeD52E",
+    "transactionIndex": 28,
+    "gasUsed": "467575",
+    "logsBloom": "0x00000000000000000000000000000000000000000000010000800000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000020000000000000000000800000000000000000000000000000000400000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000100000000000000000000000000020000000000000000000000000000000100000000000000000000000000000000000",
+    "blockHash": "0x6ea45ea51d21b7170db82a336fb45eab31d77221003c60700216d5fc43f37f0c",
+    "transactionHash": "0x9a7ac7e06f68ff6263787b46e5719b3ef2b9a5debe82f3ecc2caca423ce60fbf",
+    "logs": [
+      {
+        "transactionIndex": 28,
+        "blockNumber": 10686157,
+        "transactionHash": "0x9a7ac7e06f68ff6263787b46e5719b3ef2b9a5debe82f3ecc2caca423ce60fbf",
+        "address": "0xf60252CB400A381DBe230cb6CA69c05290FeD52E",
+        "topics": [
+          "0x8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e0",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000008804a9117e087593f572764a6e40926feb7c9cbd"
+        ],
+        "data": "0x",
+        "logIndex": 48,
+        "blockHash": "0x6ea45ea51d21b7170db82a336fb45eab31d77221003c60700216d5fc43f37f0c"
+      }
+    ],
+    "blockNumber": 10686157,
+    "cumulativeGasUsed": "2429057",
+    "status": 1,
+    "byzantium": true
+  },
+  "args": [],
+  "numDeployments": 1,
+  "solcInputHash": "4343e8bfd2f65de26e8bef85a9014fcb",
+  "metadata": "{\"compiler\":{\"version\":\"0.8.26+commit.8a97fa7a\"},\"language\":\"Solidity\",\"output\":{\"abi\":[{\"inputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"constructor\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"}],\"name\":\"OwnableInvalidOwner\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"OwnableUnauthorizedAccount\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"Rep_AlreadyRated\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"Rep_NotUsed\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"Rep_OnlyMarketplace\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint8\",\"name\":\"got\",\"type\":\"uint8\"}],\"name\":\"Rep_ScoreOutOfRange\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"Rep_ZeroAddress\",\"type\":\"error\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint8\",\"name\":\"score\",\"type\":\"uint8\"}],\"name\":\"ModelRated\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"previousOwner\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"newOwner\",\"type\":\"address\"}],\"name\":\"OwnershipTransferred\",\"type\":\"event\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"}],\"name\":\"averageRating\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"hasRated\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"hasUsed\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"marketplace\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"}],\"name\":\"onInferenceServed\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"owner\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"},{\"internalType\":\"uint8\",\"name\":\"score\",\"type\":\"uint8\"}],\"name\":\"rateModel\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"renounceOwnership\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"mp\",\"type\":\"address\"}],\"name\":\"setMarketplace\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"}],\"name\":\"sumRatings\",\"outputs\":[{\"internalType\":\"uint64\",\"name\":\"\",\"type\":\"uint64\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"}],\"name\":\"totalRatings\",\"outputs\":[{\"internalType\":\"uint32\",\"name\":\"\",\"type\":\"uint32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"newOwner\",\"type\":\"address\"}],\"name\":\"transferOwnership\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"}],\"name\":\"usageCount\",\"outputs\":[{\"internalType\":\"uint64\",\"name\":\"\",\"type\":\"uint64\"}],\"stateMutability\":\"view\",\"type\":\"function\"}],\"devdoc\":{\"details\":\"RatingStats is packed into a single storage slot \\u2014 saves two SLOADs on the BadgeSBT award-check hot path vs three separate mappings.\",\"errors\":{\"OwnableInvalidOwner(address)\":[{\"details\":\"The owner is not a valid owner account. (eg. `address(0)`)\"}],\"OwnableUnauthorizedAccount(address)\":[{\"details\":\"The caller account is not authorized to perform an operation.\"}]},\"kind\":\"dev\",\"methods\":{\"averageRating(uint256)\":{\"details\":\"Ponder handler replicates this formula exactly (see SCHEMAS.md \\u00a72.3).\"},\"onInferenceServed(uint256,address)\":{\"params\":{\"tokenId\":\"model id\",\"user\":\"inference caller (the user, not the node)\"}},\"owner()\":{\"details\":\"Returns the address of the current owner.\"},\"rateModel(uint256,uint8)\":{\"params\":{\"score\":\"1..5\",\"tokenId\":\"model id\"}},\"renounceOwnership()\":{\"details\":\"Leaves the contract without owner. It will not be possible to call `onlyOwner` functions. Can only be called by the current owner. NOTE: Renouncing ownership will leave the contract without an owner, thereby disabling any functionality that is only available to the owner.\"},\"transferOwnership(address)\":{\"details\":\"Transfers ownership of the contract to a new account (`newOwner`). Can only be called by the current owner.\"}},\"title\":\"Reputation\",\"version\":1},\"userdoc\":{\"kind\":\"user\",\"methods\":{\"averageRating(uint256)\":{\"notice\":\"Average rating \\u00d7100 (e.g. 450 means 4.50\\u2605). Returns 0 if unrated.\"},\"onInferenceServed(uint256,address)\":{\"notice\":\"Called by Marketplace after every successful settleInference.\"},\"rateModel(uint256,uint8)\":{\"notice\":\"Rate a model you've used. Raw score 1..5. One rating per (tokenId, user).\"},\"setMarketplace(address)\":{\"notice\":\"Owner wires Marketplace address once after its deployment.\"}},\"notice\":\"Tracks per-model rating (raw 1..5) and per-user usage counts. Only users who actually consumed an inference (via Marketplace.settleInference) may rate.\",\"version\":1}},\"settings\":{\"compilationTarget\":{\"contracts/Reputation.sol\":\"Reputation\"},\"evmVersion\":\"cancun\",\"libraries\":{},\"metadata\":{\"bytecodeHash\":\"ipfs\",\"useLiteralContent\":true},\"optimizer\":{\"enabled\":true,\"runs\":200},\"remappings\":[],\"viaIR\":true},\"sources\":{\"@openzeppelin/contracts/access/Ownable.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.0) (access/Ownable.sol)\\n\\npragma solidity ^0.8.20;\\n\\nimport {Context} from \\\"../utils/Context.sol\\\";\\n\\n/**\\n * @dev Contract module which provides a basic access control mechanism, where\\n * there is an account (an owner) that can be granted exclusive access to\\n * specific functions.\\n *\\n * The initial owner is set to the address provided by the deployer. This can\\n * later be changed with {transferOwnership}.\\n *\\n * This module is used through inheritance. It will make available the modifier\\n * `onlyOwner`, which can be applied to your functions to restrict their use to\\n * the owner.\\n */\\nabstract contract Ownable is Context {\\n    address private _owner;\\n\\n    /**\\n     * @dev The caller account is not authorized to perform an operation.\\n     */\\n    error OwnableUnauthorizedAccount(address account);\\n\\n    /**\\n     * @dev The owner is not a valid owner account. (eg. `address(0)`)\\n     */\\n    error OwnableInvalidOwner(address owner);\\n\\n    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);\\n\\n    /**\\n     * @dev Initializes the contract setting the address provided by the deployer as the initial owner.\\n     */\\n    constructor(address initialOwner) {\\n        if (initialOwner == address(0)) {\\n            revert OwnableInvalidOwner(address(0));\\n        }\\n        _transferOwnership(initialOwner);\\n    }\\n\\n    /**\\n     * @dev Throws if called by any account other than the owner.\\n     */\\n    modifier onlyOwner() {\\n        _checkOwner();\\n        _;\\n    }\\n\\n    /**\\n     * @dev Returns the address of the current owner.\\n     */\\n    function owner() public view virtual returns (address) {\\n        return _owner;\\n    }\\n\\n    /**\\n     * @dev Throws if the sender is not the owner.\\n     */\\n    function _checkOwner() internal view virtual {\\n        if (owner() != _msgSender()) {\\n            revert OwnableUnauthorizedAccount(_msgSender());\\n        }\\n    }\\n\\n    /**\\n     * @dev Leaves the contract without owner. It will not be possible to call\\n     * `onlyOwner` functions. Can only be called by the current owner.\\n     *\\n     * NOTE: Renouncing ownership will leave the contract without an owner,\\n     * thereby disabling any functionality that is only available to the owner.\\n     */\\n    function renounceOwnership() public virtual onlyOwner {\\n        _transferOwnership(address(0));\\n    }\\n\\n    /**\\n     * @dev Transfers ownership of the contract to a new account (`newOwner`).\\n     * Can only be called by the current owner.\\n     */\\n    function transferOwnership(address newOwner) public virtual onlyOwner {\\n        if (newOwner == address(0)) {\\n            revert OwnableInvalidOwner(address(0));\\n        }\\n        _transferOwnership(newOwner);\\n    }\\n\\n    /**\\n     * @dev Transfers ownership of the contract to a new account (`newOwner`).\\n     * Internal function without access restriction.\\n     */\\n    function _transferOwnership(address newOwner) internal virtual {\\n        address oldOwner = _owner;\\n        _owner = newOwner;\\n        emit OwnershipTransferred(oldOwner, newOwner);\\n    }\\n}\\n\",\"keccak256\":\"0xff6d0bb2e285473e5311d9d3caacb525ae3538a80758c10649a4d61029b017bb\",\"license\":\"MIT\"},\"@openzeppelin/contracts/utils/Context.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.1) (utils/Context.sol)\\n\\npragma solidity ^0.8.20;\\n\\n/**\\n * @dev Provides information about the current execution context, including the\\n * sender of the transaction and its data. While these are generally available\\n * via msg.sender and msg.data, they should not be accessed in such a direct\\n * manner, since when dealing with meta-transactions the account sending and\\n * paying for execution may not be the actual sender (as far as an application\\n * is concerned).\\n *\\n * This contract is only required for intermediate, library-like contracts.\\n */\\nabstract contract Context {\\n    function _msgSender() internal view virtual returns (address) {\\n        return msg.sender;\\n    }\\n\\n    function _msgData() internal view virtual returns (bytes calldata) {\\n        return msg.data;\\n    }\\n\\n    function _contextSuffixLength() internal view virtual returns (uint256) {\\n        return 0;\\n    }\\n}\\n\",\"keccak256\":\"0x493033a8d1b176a037b2cc6a04dad01a5c157722049bbecf632ca876224dd4b2\",\"license\":\"MIT\"},\"contracts/Reputation.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\npragma solidity 0.8.26;\\n\\nimport {Ownable} from \\\"@openzeppelin/contracts/access/Ownable.sol\\\";\\n\\n/// @title Reputation\\n/// @notice Tracks per-model rating (raw 1..5) and per-user usage counts.\\n/// Only users who actually consumed an inference (via Marketplace.settleInference) may rate.\\n/// @dev RatingStats is packed into a single storage slot \\u2014 saves two SLOADs on the\\n/// BadgeSBT award-check hot path vs three separate mappings.\\ncontract Reputation is Ownable {\\n    /// @dev 1 slot packed: uint32 (4B) + uint64 (8B) + uint64 (8B) = 20B used, 12B slack.\\n    struct RatingStats {\\n        uint32 totalRatings;\\n        uint64 sumRatings;   // raw score sum; avg = sum*100 / count\\n        uint64 usageCount;\\n    }\\n\\n    // --- events (signature frozen per docs/00_OVERVIEW.md \\u00a75.2) ---\\n    event ModelRated(uint256 indexed tokenId, address indexed user, uint8 score);\\n\\n    // --- errors ---\\n    error Rep_ZeroAddress();\\n    error Rep_OnlyMarketplace();\\n    error Rep_NotUsed();\\n    error Rep_AlreadyRated();\\n    error Rep_ScoreOutOfRange(uint8 got);\\n\\n    // --- storage ---\\n    address public marketplace;\\n    mapping(uint256 => RatingStats) private _stats;\\n    mapping(uint256 => mapping(address => bool)) public hasUsed;\\n    mapping(uint256 => mapping(address => bool)) public hasRated;\\n\\n    modifier onlyMarketplace() {\\n        if (msg.sender != marketplace) revert Rep_OnlyMarketplace();\\n        _;\\n    }\\n\\n    constructor() Ownable(msg.sender) {}\\n\\n    /// @notice Called by Marketplace after every successful settleInference.\\n    /// @param tokenId model id\\n    /// @param user    inference caller (the user, not the node)\\n    function onInferenceServed(uint256 tokenId, address user) external onlyMarketplace {\\n        if (!hasUsed[tokenId][user]) hasUsed[tokenId][user] = true;\\n        unchecked {\\n            // uint64 max = 1.8e19; unreachable under realistic usage.\\n            _stats[tokenId].usageCount += 1;\\n        }\\n    }\\n\\n    /// @notice Rate a model you've used. Raw score 1..5. One rating per (tokenId, user).\\n    /// @param tokenId model id\\n    /// @param score   1..5\\n    function rateModel(uint256 tokenId, uint8 score) external {\\n        if (!hasUsed[tokenId][msg.sender]) revert Rep_NotUsed();\\n        if (hasRated[tokenId][msg.sender]) revert Rep_AlreadyRated();\\n        if (score < 1 || score > 5) revert Rep_ScoreOutOfRange(score);\\n\\n        // checks-effects-interactions: all effects before event.\\n        hasRated[tokenId][msg.sender] = true;\\n        RatingStats storage s = _stats[tokenId];\\n        unchecked {\\n            // score <= 5, totalRatings bounded by user count; safe.\\n            s.totalRatings += 1;\\n            s.sumRatings   += uint64(score);\\n        }\\n        emit ModelRated(tokenId, msg.sender, score);\\n    }\\n\\n    /// @notice Average rating \\u00d7100 (e.g. 450 means 4.50\\u2605). Returns 0 if unrated.\\n    /// @dev Ponder handler replicates this formula exactly (see SCHEMAS.md \\u00a72.3).\\n    function averageRating(uint256 tokenId) external view returns (uint256) {\\n        RatingStats memory s = _stats[tokenId];\\n        if (s.totalRatings == 0) return 0;\\n        return (uint256(s.sumRatings) * 100) / uint256(s.totalRatings);\\n    }\\n\\n    function totalRatings(uint256 tokenId) external view returns (uint32) { return _stats[tokenId].totalRatings; }\\n    function sumRatings(uint256 tokenId)   external view returns (uint64) { return _stats[tokenId].sumRatings; }\\n    function usageCount(uint256 tokenId)   external view returns (uint64) { return _stats[tokenId].usageCount; }\\n\\n    /// @notice Owner wires Marketplace address once after its deployment.\\n    function setMarketplace(address mp) external onlyOwner {\\n        if (mp == address(0)) revert Rep_ZeroAddress();\\n        marketplace = mp;\\n    }\\n}\\n\",\"keccak256\":\"0x995749c6cd65f8664d238bf2685fdbae40e89484352b59d8ed00dcfc0efbdd0c\",\"license\":\"MIT\"}},\"version\":1}",
+  "bytecode": "0x608080604052346071573315605e575f8054336001600160a01b0319821681178355916001600160a01b03909116907f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e09080a361070990816100768239f35b631e4fbdf760e01b5f525f60045260245ffd5b5f80fdfe60806040526004361015610011575f80fd5b5f3560e01c80631c788a9a14610464578063715018a61461040d57806373ad6c2d146103b2578063747478371461038257806376454486146103395780637a643215146103025780638b5c01cc146102cc5780638da5cb5b146102a55780638deeda56146101c8578063abc8c7af146101a0578063e20e349714610157578063f2fde38b146100d25763fa2df644146100a8575f80fd5b346100ce5760203660031901126100ce5760206100c66004356105ed565b604051908152f35b5f80fd5b346100ce5760203660031901126100ce576100eb6105c1565b6100f36106ad565b6001600160a01b03168015610144575f80546001600160a01b03198116831782556001600160a01b0316907f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e09080a3005b631e4fbdf760e01b5f525f60045260245ffd5b346100ce5760403660031901126100ce576101706105d7565b6004355f52600360205260405f209060018060a01b03165f52602052602060ff60405f2054166040519015158152f35b346100ce575f3660031901126100ce576001546040516001600160a01b039091168152602090f35b346100ce5760403660031901126100ce576004356101e46105d7565b6001546001600160a01b0316330361029657815f52600360205260405f2060018060a01b0382165f5260205260ff60405f20541615610264575b505f908152600260205260409020805467ffffffffffffffff60601b198116606091821c67ffffffffffffffff1660010190911b67ffffffffffffffff60601b16179055005b5f8281526003602090815260408083206001600160a01b03909416835292905220805460ff191660011790558161021e565b63525348a160e01b5f5260045ffd5b346100ce575f3660031901126100ce575f546040516001600160a01b039091168152602090f35b346100ce5760203660031901126100ce576004355f526002602052602067ffffffffffffffff60405f2054821c16604051908152f35b346100ce5760203660031901126100ce576004355f526002602052602067ffffffffffffffff60405f205460601c16604051908152f35b346100ce5760403660031901126100ce576103526105d7565b6004355f52600460205260405f209060018060a01b03165f52602052602060ff60405f2054166040519015158152f35b346100ce5760203660031901126100ce576004355f526002602052602063ffffffff60405f205416604051908152f35b346100ce5760203660031901126100ce576103cb6105c1565b6103d36106ad565b6001600160a01b031680156103fe576bffffffffffffffffffffffff60a01b60015416176001555f80f35b6314c0249d60e01b5f5260045ffd5b346100ce575f3660031901126100ce576104256106ad565b5f80546001600160a01b0319811682556001600160a01b03167f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e08280a3005b346100ce5760403660031901126100ce576004356024359060ff82168092036100ce575f81815260036020908152604080832033845290915290205460ff16156105b2575f81815260046020908152604080832033845290915290205460ff166105a357600182108015610599575b61058657805f52600460205260405f2060018060a01b0333165f5260205260405f20600160ff19825416179055805f52600260205260405f20805463ffffffff600181831601166bffffffffffffffff000000008567ffffffffffffffff8363ffffffff1986161760201c160160201b16916bffffffffffffffffffffffff1916171790556040519182527ffaf9f3e1fdcee02b60a86f88d3d00c69853925ce50a737a2f544c5d0cb132da560203393a3005b50631b85688560e11b5f5260045260245ffd5b50600582116104d3565b632aeb193360e21b5f5260045ffd5b630913202d60e11b5f5260045ffd5b600435906001600160a01b03821682036100ce57565b602435906001600160a01b03821682036100ce57565b5f52600260205260405f20604051906060820182811067ffffffffffffffff82111761069957604052549063ffffffff821680825267ffffffffffffffff808460201c169384602085015260601c166040830152156106935760648202918083046064149015171561067f575163ffffffff1690811561066b570490565b634e487b7160e01b5f52601260045260245ffd5b634e487b7160e01b5f52601160045260245ffd5b50505f90565b634e487b7160e01b5f52604160045260245ffd5b5f546001600160a01b031633036106c057565b63118cdaa760e01b5f523360045260245ffdfea26469706673582212203a2bdfd6bf7e387abb7124f480a7a2b0aca24ff1587bede7833de54a0bedf90364736f6c634300081a0033",
+  "deployedBytecode": "0x60806040526004361015610011575f80fd5b5f3560e01c80631c788a9a14610464578063715018a61461040d57806373ad6c2d146103b2578063747478371461038257806376454486146103395780637a643215146103025780638b5c01cc146102cc5780638da5cb5b146102a55780638deeda56146101c8578063abc8c7af146101a0578063e20e349714610157578063f2fde38b146100d25763fa2df644146100a8575f80fd5b346100ce5760203660031901126100ce5760206100c66004356105ed565b604051908152f35b5f80fd5b346100ce5760203660031901126100ce576100eb6105c1565b6100f36106ad565b6001600160a01b03168015610144575f80546001600160a01b03198116831782556001600160a01b0316907f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e09080a3005b631e4fbdf760e01b5f525f60045260245ffd5b346100ce5760403660031901126100ce576101706105d7565b6004355f52600360205260405f209060018060a01b03165f52602052602060ff60405f2054166040519015158152f35b346100ce575f3660031901126100ce576001546040516001600160a01b039091168152602090f35b346100ce5760403660031901126100ce576004356101e46105d7565b6001546001600160a01b0316330361029657815f52600360205260405f2060018060a01b0382165f5260205260ff60405f20541615610264575b505f908152600260205260409020805467ffffffffffffffff60601b198116606091821c67ffffffffffffffff1660010190911b67ffffffffffffffff60601b16179055005b5f8281526003602090815260408083206001600160a01b03909416835292905220805460ff191660011790558161021e565b63525348a160e01b5f5260045ffd5b346100ce575f3660031901126100ce575f546040516001600160a01b039091168152602090f35b346100ce5760203660031901126100ce576004355f526002602052602067ffffffffffffffff60405f2054821c16604051908152f35b346100ce5760203660031901126100ce576004355f526002602052602067ffffffffffffffff60405f205460601c16604051908152f35b346100ce5760403660031901126100ce576103526105d7565b6004355f52600460205260405f209060018060a01b03165f52602052602060ff60405f2054166040519015158152f35b346100ce5760203660031901126100ce576004355f526002602052602063ffffffff60405f205416604051908152f35b346100ce5760203660031901126100ce576103cb6105c1565b6103d36106ad565b6001600160a01b031680156103fe576bffffffffffffffffffffffff60a01b60015416176001555f80f35b6314c0249d60e01b5f5260045ffd5b346100ce575f3660031901126100ce576104256106ad565b5f80546001600160a01b0319811682556001600160a01b03167f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e08280a3005b346100ce5760403660031901126100ce576004356024359060ff82168092036100ce575f81815260036020908152604080832033845290915290205460ff16156105b2575f81815260046020908152604080832033845290915290205460ff166105a357600182108015610599575b61058657805f52600460205260405f2060018060a01b0333165f5260205260405f20600160ff19825416179055805f52600260205260405f20805463ffffffff600181831601166bffffffffffffffff000000008567ffffffffffffffff8363ffffffff1986161760201c160160201b16916bffffffffffffffffffffffff1916171790556040519182527ffaf9f3e1fdcee02b60a86f88d3d00c69853925ce50a737a2f544c5d0cb132da560203393a3005b50631b85688560e11b5f5260045260245ffd5b50600582116104d3565b632aeb193360e21b5f5260045ffd5b630913202d60e11b5f5260045ffd5b600435906001600160a01b03821682036100ce57565b602435906001600160a01b03821682036100ce57565b5f52600260205260405f20604051906060820182811067ffffffffffffffff82111761069957604052549063ffffffff821680825267ffffffffffffffff808460201c169384602085015260601c166040830152156106935760648202918083046064149015171561067f575163ffffffff1690811561066b570490565b634e487b7160e01b5f52601260045260245ffd5b634e487b7160e01b5f52601160045260245ffd5b50505f90565b634e487b7160e01b5f52604160045260245ffd5b5f546001600160a01b031633036106c057565b63118cdaa760e01b5f523360045260245ffdfea26469706673582212203a2bdfd6bf7e387abb7124f480a7a2b0aca24ff1587bede7833de54a0bedf90364736f6c634300081a0033",
+  "devdoc": {
+    "details": "RatingStats is packed into a single storage slot — saves two SLOADs on the BadgeSBT award-check hot path vs three separate mappings.",
+    "errors": {
+      "OwnableInvalidOwner(address)": [
+        {
+          "details": "The owner is not a valid owner account. (eg. `address(0)`)"
+        }
+      ],
+      "OwnableUnauthorizedAccount(address)": [
+        {
+          "details": "The caller account is not authorized to perform an operation."
+        }
+      ]
+    },
+    "kind": "dev",
+    "methods": {
+      "averageRating(uint256)": {
+        "details": "Ponder handler replicates this formula exactly (see SCHEMAS.md §2.3)."
+      },
+      "onInferenceServed(uint256,address)": {
+        "params": {
+          "tokenId": "model id",
+          "user": "inference caller (the user, not the node)"
+        }
+      },
+      "owner()": {
+        "details": "Returns the address of the current owner."
+      },
+      "rateModel(uint256,uint8)": {
+        "params": {
+          "score": "1..5",
+          "tokenId": "model id"
+        }
+      },
+      "renounceOwnership()": {
+        "details": "Leaves the contract without owner. It will not be possible to call `onlyOwner` functions. Can only be called by the current owner. NOTE: Renouncing ownership will leave the contract without an owner, thereby disabling any functionality that is only available to the owner."
+      },
+      "transferOwnership(address)": {
+        "details": "Transfers ownership of the contract to a new account (`newOwner`). Can only be called by the current owner."
+      }
+    },
+    "title": "Reputation",
+    "version": 1
+  },
+  "userdoc": {
+    "kind": "user",
+    "methods": {
+      "averageRating(uint256)": {
+        "notice": "Average rating ×100 (e.g. 450 means 4.50★). Returns 0 if unrated."
+      },
+      "onInferenceServed(uint256,address)": {
+        "notice": "Called by Marketplace after every successful settleInference."
+      },
+      "rateModel(uint256,uint8)": {
+        "notice": "Rate a model you've used. Raw score 1..5. One rating per (tokenId, user)."
+      },
+      "setMarketplace(address)": {
+        "notice": "Owner wires Marketplace address once after its deployment."
+      }
+    },
+    "notice": "Tracks per-model rating (raw 1..5) and per-user usage counts. Only users who actually consumed an inference (via Marketplace.settleInference) may rate.",
+    "version": 1
+  },
+  "storageLayout": {
+    "storage": [
+      {
+        "astId": 8,
+        "contract": "contracts/Reputation.sol:Reputation",
+        "label": "_owner",
+        "offset": 0,
+        "slot": "0",
+        "type": "t_address"
+      },
+      {
+        "astId": 12480,
+        "contract": "contracts/Reputation.sol:Reputation",
+        "label": "marketplace",
+        "offset": 0,
+        "slot": "1",
+        "type": "t_address"
+      },
+      {
+        "astId": 12485,
+        "contract": "contracts/Reputation.sol:Reputation",
+        "label": "_stats",
+        "offset": 0,
+        "slot": "2",
+        "type": "t_mapping(t_uint256,t_struct(RatingStats)12458_storage)"
+      },
+      {
+        "astId": 12491,
+        "contract": "contracts/Reputation.sol:Reputation",
+        "label": "hasUsed",
+        "offset": 0,
+        "slot": "3",
+        "type": "t_mapping(t_uint256,t_mapping(t_address,t_bool))"
+      },
+      {
+        "astId": 12497,
+        "contract": "contracts/Reputation.sol:Reputation",
+        "label": "hasRated",
+        "offset": 0,
+        "slot": "4",
+        "type": "t_mapping(t_uint256,t_mapping(t_address,t_bool))"
+      }
+    ],
+    "types": {
+      "t_address": {
+        "encoding": "inplace",
+        "label": "address",
+        "numberOfBytes": "20"
+      },
+      "t_bool": {
+        "encoding": "inplace",
+        "label": "bool",
+        "numberOfBytes": "1"
+      },
+      "t_mapping(t_address,t_bool)": {
+        "encoding": "mapping",
+        "key": "t_address",
+        "label": "mapping(address => bool)",
+        "numberOfBytes": "32",
+        "value": "t_bool"
+      },
+      "t_mapping(t_uint256,t_mapping(t_address,t_bool))": {
+        "encoding": "mapping",
+        "key": "t_uint256",
+        "label": "mapping(uint256 => mapping(address => bool))",
+        "numberOfBytes": "32",
+        "value": "t_mapping(t_address,t_bool)"
+      },
+      "t_mapping(t_uint256,t_struct(RatingStats)12458_storage)": {
+        "encoding": "mapping",
+        "key": "t_uint256",
+        "label": "mapping(uint256 => struct Reputation.RatingStats)",
+        "numberOfBytes": "32",
+        "value": "t_struct(RatingStats)12458_storage"
+      },
+      "t_struct(RatingStats)12458_storage": {
+        "encoding": "inplace",
+        "label": "struct Reputation.RatingStats",
+        "members": [
+          {
+            "astId": 12453,
+            "contract": "contracts/Reputation.sol:Reputation",
+            "label": "totalRatings",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_uint32"
+          },
+          {
+            "astId": 12455,
+            "contract": "contracts/Reputation.sol:Reputation",
+            "label": "sumRatings",
+            "offset": 4,
+            "slot": "0",
+            "type": "t_uint64"
+          },
+          {
+            "astId": 12457,
+            "contract": "contracts/Reputation.sol:Reputation",
+            "label": "usageCount",
+            "offset": 12,
+            "slot": "0",
+            "type": "t_uint64"
+          }
+        ],
+        "numberOfBytes": "32"
+      },
+      "t_uint256": {
+        "encoding": "inplace",
+        "label": "uint256",
+        "numberOfBytes": "32"
+      },
+      "t_uint32": {
+        "encoding": "inplace",
+        "label": "uint32",
+        "numberOfBytes": "4"
+      },
+      "t_uint64": {
+        "encoding": "inplace",
+        "label": "uint64",
+        "numberOfBytes": "8"
+      }
+    }
+  }
+}

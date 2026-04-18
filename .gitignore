@@ -1,3 +1,4 @@
+# --- Next.js / Node ---
 node_modules/
 .pnp
 .pnp.js
@@ -10,12 +11,6 @@ dist/
 
 coverage/
 *.lcov
-
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
 
 npm-debug.log*
 yarn-debug.log*
@@ -32,3 +27,59 @@ Thumbs.db
 next-env.d.ts
 *.tsbuildinfo
 .vercel
+
+# --- Environment files (NEVER commit; each package has its own .env) ---
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.*.local
+backend/.env
+backend/.env.node1
+backend/.env.node2
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.hf-cache/
+.hf-cache-test/
+.hf-cache-*
+backend/.hf-cache/
+
+# --- Temporary files ---
+*.tmp
+*.temp
+*.log
+*.log.*
+node1.log
+node2.log
+orchestrator.log
+
+# --- Hardhat artifacts (packages/hardhat) — regenerated on compile, never commit ---
+packages/hardhat/artifacts
+packages/hardhat/cache
+packages/hardhat/typechain-types
+packages/hardhat/coverage
+packages/hardhat/coverage.json
+
+# hardhat-deploy ephemeral chain artifacts (local-only chain state)
+packages/hardhat/deployments/localhost
+packages/hardhat/deployments/hardhat
+
+# NOTE: `packages/shared/abis/` IS committed — it's Person B/C/D's source of
+# truth for contract ABIs. Regenerate via `npm run export-abis:local` (from
+# packages/hardhat) whenever contracts change. Per-network address files
+# (addresses.<network>.json) are committed too so Person B can pin config.
+# Docs
+
+docs/
+.venv-backend/
+

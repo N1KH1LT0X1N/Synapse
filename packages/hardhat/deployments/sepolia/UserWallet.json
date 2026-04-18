@@ -1,0 +1,656 @@
+{
+  "address": "0x6a23Fc3bA8606ED6648D96C51D578cAB12eE127b",
+  "abi": [
+    {
+      "inputs": [],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "owner",
+          "type": "address"
+        }
+      ],
+      "name": "OwnableInvalidOwner",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        }
+      ],
+      "name": "OwnableUnauthorizedAccount",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "ReentrancyGuardReentrantCall",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        }
+      ],
+      "name": "UW_AmountTooLarge",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint128",
+          "name": "wouldSpend",
+          "type": "uint128"
+        },
+        {
+          "internalType": "uint128",
+          "name": "limit",
+          "type": "uint128"
+        }
+      ],
+      "name": "UW_DailyLimitExceeded",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "have",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "want",
+          "type": "uint256"
+        }
+      ],
+      "name": "UW_InsufficientBalance",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint128",
+          "name": "wouldSpend",
+          "type": "uint128"
+        },
+        {
+          "internalType": "uint128",
+          "name": "limit",
+          "type": "uint128"
+        }
+      ],
+      "name": "UW_MonthlyLimitExceeded",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "UW_OnlyMarketplace",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "msgValue",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        }
+      ],
+      "name": "UW_ValueMismatch",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "UW_WithdrawFailed",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "UW_ZeroAddress",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "UW_ZeroAmount",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "previousOwner",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "newOwner",
+          "type": "address"
+        }
+      ],
+      "name": "OwnershipTransferred",
+      "type": "event"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "balance",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "user",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        }
+      ],
+      "name": "credit",
+      "outputs": [],
+      "stateMutability": "payable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "deposit",
+      "outputs": [],
+      "stateMutability": "payable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "limits",
+      "outputs": [
+        {
+          "internalType": "uint128",
+          "name": "dailyLimit",
+          "type": "uint128"
+        },
+        {
+          "internalType": "uint128",
+          "name": "monthlyLimit",
+          "type": "uint128"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "marketplace",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "owner",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "user",
+          "type": "address"
+        }
+      ],
+      "name": "remainingDaily",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "user",
+          "type": "address"
+        }
+      ],
+      "name": "remainingMonthly",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "renounceOwnership",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint128",
+          "name": "daily",
+          "type": "uint128"
+        },
+        {
+          "internalType": "uint128",
+          "name": "monthly",
+          "type": "uint128"
+        }
+      ],
+      "name": "setLimits",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "mp",
+          "type": "address"
+        }
+      ],
+      "name": "setMarketplace",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "user",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        }
+      ],
+      "name": "spendAndCheck",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "newOwner",
+          "type": "address"
+        }
+      ],
+      "name": "transferOwnership",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "usage",
+      "outputs": [
+        {
+          "internalType": "uint128",
+          "name": "spentToday",
+          "type": "uint128"
+        },
+        {
+          "internalType": "uint128",
+          "name": "spentThisMonth",
+          "type": "uint128"
+        },
+        {
+          "internalType": "uint32",
+          "name": "lastDay",
+          "type": "uint32"
+        },
+        {
+          "internalType": "uint32",
+          "name": "lastMonth",
+          "type": "uint32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        }
+      ],
+      "name": "withdraw",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    }
+  ],
+  "transactionHash": "0x67f4ad020b5596a565325e44cf2d920ea7b2d8dd0804cc7016eb59af667ccfab",
+  "receipt": {
+    "to": null,
+    "from": "0x8804A9117E087593F572764A6e40926feB7C9cbd",
+    "contractAddress": "0x6a23Fc3bA8606ED6648D96C51D578cAB12eE127b",
+    "transactionIndex": 160,
+    "gasUsed": "695981",
+    "logsBloom": "0x00000000000000000000000000000000000000000000000000800000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000004000000000000000020000000000000000000800000000000000000000000000000000400000100000000000000000000000000000000000000000040000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000100000000000000000000000000000000000",
+    "blockHash": "0xe26808ad6eb51e9bab7313940eb7c43ce5bcb3b6c3ed99ac9bccb3412842a2a7",
+    "transactionHash": "0x67f4ad020b5596a565325e44cf2d920ea7b2d8dd0804cc7016eb59af667ccfab",
+    "logs": [
+      {
+        "transactionIndex": 160,
+        "blockNumber": 10686161,
+        "transactionHash": "0x67f4ad020b5596a565325e44cf2d920ea7b2d8dd0804cc7016eb59af667ccfab",
+        "address": "0x6a23Fc3bA8606ED6648D96C51D578cAB12eE127b",
+        "topics": [
+          "0x8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e0",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000008804a9117e087593f572764a6e40926feb7c9cbd"
+        ],
+        "data": "0x",
+        "logIndex": 938,
+        "blockHash": "0xe26808ad6eb51e9bab7313940eb7c43ce5bcb3b6c3ed99ac9bccb3412842a2a7"
+      }
+    ],
+    "blockNumber": 10686161,
+    "cumulativeGasUsed": "25829348",
+    "status": 1,
+    "byzantium": true
+  },
+  "args": [],
+  "numDeployments": 1,
+  "solcInputHash": "4343e8bfd2f65de26e8bef85a9014fcb",
+  "metadata": "{\"compiler\":{\"version\":\"0.8.26+commit.8a97fa7a\"},\"language\":\"Solidity\",\"output\":{\"abi\":[{\"inputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"constructor\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"}],\"name\":\"OwnableInvalidOwner\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"OwnableUnauthorizedAccount\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ReentrancyGuardReentrantCall\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"UW_AmountTooLarge\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint128\",\"name\":\"wouldSpend\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"limit\",\"type\":\"uint128\"}],\"name\":\"UW_DailyLimitExceeded\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"have\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"want\",\"type\":\"uint256\"}],\"name\":\"UW_InsufficientBalance\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint128\",\"name\":\"wouldSpend\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"limit\",\"type\":\"uint128\"}],\"name\":\"UW_MonthlyLimitExceeded\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"UW_OnlyMarketplace\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"msgValue\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"UW_ValueMismatch\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"UW_WithdrawFailed\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"UW_ZeroAddress\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"UW_ZeroAmount\",\"type\":\"error\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"previousOwner\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"newOwner\",\"type\":\"address\"}],\"name\":\"OwnershipTransferred\",\"type\":\"event\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"balance\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"credit\",\"outputs\":[],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"deposit\",\"outputs\":[],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"limits\",\"outputs\":[{\"internalType\":\"uint128\",\"name\":\"dailyLimit\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"monthlyLimit\",\"type\":\"uint128\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"marketplace\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"owner\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"}],\"name\":\"remainingDaily\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"}],\"name\":\"remainingMonthly\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"renounceOwnership\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint128\",\"name\":\"daily\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"monthly\",\"type\":\"uint128\"}],\"name\":\"setLimits\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"mp\",\"type\":\"address\"}],\"name\":\"setMarketplace\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"spendAndCheck\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"newOwner\",\"type\":\"address\"}],\"name\":\"transferOwnership\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"usage\",\"outputs\":[{\"internalType\":\"uint128\",\"name\":\"spentToday\",\"type\":\"uint128\"},{\"internalType\":\"uint128\",\"name\":\"spentThisMonth\",\"type\":\"uint128\"},{\"internalType\":\"uint32\",\"name\":\"lastDay\",\"type\":\"uint32\"},{\"internalType\":\"uint32\",\"name\":\"lastMonth\",\"type\":\"uint32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"withdraw\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"}],\"devdoc\":{\"details\":\"`debit` was removed in SCHEMA_VERSION 0.2.0 \\u2014 Marketplace never pulls ETH from here; spending is tracked via `spendAndCheck` against off-chain-escrowed ETH in the Marketplace.\",\"errors\":{\"OwnableInvalidOwner(address)\":[{\"details\":\"The owner is not a valid owner account. (eg. `address(0)`)\"}],\"OwnableUnauthorizedAccount(address)\":[{\"details\":\"The caller account is not authorized to perform an operation.\"}],\"ReentrancyGuardReentrantCall()\":[{\"details\":\"Unauthorized reentrant call.\"}]},\"kind\":\"dev\",\"methods\":{\"credit(address,uint256)\":{\"details\":\"msg.value MUST equal `amount` \\u2014 Marketplace forwards ETH 1:1.\"},\"owner()\":{\"details\":\"Returns the address of the current owner.\"},\"renounceOwnership()\":{\"details\":\"Leaves the contract without owner. It will not be possible to call `onlyOwner` functions. Can only be called by the current owner. NOTE: Renouncing ownership will leave the contract without an owner, thereby disabling any functionality that is only available to the owner.\"},\"setLimits(uint128,uint128)\":{\"details\":\"Does NOT reset existing window usage; otherwise limits could be cheese-reset.\"},\"transferOwnership(address)\":{\"details\":\"Transfers ownership of the contract to a new account (`newOwner`). Can only be called by the current owner.\"}},\"title\":\"UserWallet\",\"version\":1},\"userdoc\":{\"kind\":\"user\",\"methods\":{\"credit(address,uint256)\":{\"notice\":\"Marketplace credits overpayment refunds here (pull-payment from Marketplace's pov).\"},\"deposit()\":{\"notice\":\"User tops up their credit balance.\"},\"remainingDaily(address)\":{\"notice\":\"Remaining spend today. `type(uint256).max` means \\\"no limit set\\\".\"},\"remainingMonthly(address)\":{\"notice\":\"Remaining spend this month. `type(uint256).max` means \\\"no limit set\\\".\"},\"setLimits(uint128,uint128)\":{\"notice\":\"User sets their own spending limits. 0 == unlimited.\"},\"setMarketplace(address)\":{\"notice\":\"Wire Marketplace once after deployment.\"},\"spendAndCheck(address,uint256)\":{\"notice\":\"Marketplace records a spend against the user's daily/monthly windows. Reverts if it would exceed limits. Does NOT move ETH \\u2014 the spend is already escrowed in Marketplace.\"},\"withdraw(uint256)\":{\"notice\":\"User withdraws their credit. CEI; nonReentrant.\"}},\"notice\":\"Credit-only overpayment wallet + daily/monthly spend limits.\",\"version\":1}},\"settings\":{\"compilationTarget\":{\"contracts/UserWallet.sol\":\"UserWallet\"},\"evmVersion\":\"cancun\",\"libraries\":{},\"metadata\":{\"bytecodeHash\":\"ipfs\",\"useLiteralContent\":true},\"optimizer\":{\"enabled\":true,\"runs\":200},\"remappings\":[],\"viaIR\":true},\"sources\":{\"@openzeppelin/contracts/access/Ownable.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.0) (access/Ownable.sol)\\n\\npragma solidity ^0.8.20;\\n\\nimport {Context} from \\\"../utils/Context.sol\\\";\\n\\n/**\\n * @dev Contract module which provides a basic access control mechanism, where\\n * there is an account (an owner) that can be granted exclusive access to\\n * specific functions.\\n *\\n * The initial owner is set to the address provided by the deployer. This can\\n * later be changed with {transferOwnership}.\\n *\\n * This module is used through inheritance. It will make available the modifier\\n * `onlyOwner`, which can be applied to your functions to restrict their use to\\n * the owner.\\n */\\nabstract contract Ownable is Context {\\n    address private _owner;\\n\\n    /**\\n     * @dev The caller account is not authorized to perform an operation.\\n     */\\n    error OwnableUnauthorizedAccount(address account);\\n\\n    /**\\n     * @dev The owner is not a valid owner account. (eg. `address(0)`)\\n     */\\n    error OwnableInvalidOwner(address owner);\\n\\n    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);\\n\\n    /**\\n     * @dev Initializes the contract setting the address provided by the deployer as the initial owner.\\n     */\\n    constructor(address initialOwner) {\\n        if (initialOwner == address(0)) {\\n            revert OwnableInvalidOwner(address(0));\\n        }\\n        _transferOwnership(initialOwner);\\n    }\\n\\n    /**\\n     * @dev Throws if called by any account other than the owner.\\n     */\\n    modifier onlyOwner() {\\n        _checkOwner();\\n        _;\\n    }\\n\\n    /**\\n     * @dev Returns the address of the current owner.\\n     */\\n    function owner() public view virtual returns (address) {\\n        return _owner;\\n    }\\n\\n    /**\\n     * @dev Throws if the sender is not the owner.\\n     */\\n    function _checkOwner() internal view virtual {\\n        if (owner() != _msgSender()) {\\n            revert OwnableUnauthorizedAccount(_msgSender());\\n        }\\n    }\\n\\n    /**\\n     * @dev Leaves the contract without owner. It will not be possible to call\\n     * `onlyOwner` functions. Can only be called by the current owner.\\n     *\\n     * NOTE: Renouncing ownership will leave the contract without an owner,\\n     * thereby disabling any functionality that is only available to the owner.\\n     */\\n    function renounceOwnership() public virtual onlyOwner {\\n        _transferOwnership(address(0));\\n    }\\n\\n    /**\\n     * @dev Transfers ownership of the contract to a new account (`newOwner`).\\n     * Can only be called by the current owner.\\n     */\\n    function transferOwnership(address newOwner) public virtual onlyOwner {\\n        if (newOwner == address(0)) {\\n            revert OwnableInvalidOwner(address(0));\\n        }\\n        _transferOwnership(newOwner);\\n    }\\n\\n    /**\\n     * @dev Transfers ownership of the contract to a new account (`newOwner`).\\n     * Internal function without access restriction.\\n     */\\n    function _transferOwnership(address newOwner) internal virtual {\\n        address oldOwner = _owner;\\n        _owner = newOwner;\\n        emit OwnershipTransferred(oldOwner, newOwner);\\n    }\\n}\\n\",\"keccak256\":\"0xff6d0bb2e285473e5311d9d3caacb525ae3538a80758c10649a4d61029b017bb\",\"license\":\"MIT\"},\"@openzeppelin/contracts/utils/Context.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.1) (utils/Context.sol)\\n\\npragma solidity ^0.8.20;\\n\\n/**\\n * @dev Provides information about the current execution context, including the\\n * sender of the transaction and its data. While these are generally available\\n * via msg.sender and msg.data, they should not be accessed in such a direct\\n * manner, since when dealing with meta-transactions the account sending and\\n * paying for execution may not be the actual sender (as far as an application\\n * is concerned).\\n *\\n * This contract is only required for intermediate, library-like contracts.\\n */\\nabstract contract Context {\\n    function _msgSender() internal view virtual returns (address) {\\n        return msg.sender;\\n    }\\n\\n    function _msgData() internal view virtual returns (bytes calldata) {\\n        return msg.data;\\n    }\\n\\n    function _contextSuffixLength() internal view virtual returns (uint256) {\\n        return 0;\\n    }\\n}\\n\",\"keccak256\":\"0x493033a8d1b176a037b2cc6a04dad01a5c157722049bbecf632ca876224dd4b2\",\"license\":\"MIT\"},\"@openzeppelin/contracts/utils/ReentrancyGuardTransient.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.5.0) (utils/ReentrancyGuardTransient.sol)\\n\\npragma solidity ^0.8.24;\\n\\nimport {TransientSlot} from \\\"./TransientSlot.sol\\\";\\n\\n/**\\n * @dev Variant of {ReentrancyGuard} that uses transient storage.\\n *\\n * NOTE: This variant only works on networks where EIP-1153 is available.\\n *\\n * _Available since v5.1._\\n *\\n * @custom:stateless\\n */\\nabstract contract ReentrancyGuardTransient {\\n    using TransientSlot for *;\\n\\n    // keccak256(abi.encode(uint256(keccak256(\\\"openzeppelin.storage.ReentrancyGuard\\\")) - 1)) & ~bytes32(uint256(0xff))\\n    bytes32 private constant REENTRANCY_GUARD_STORAGE =\\n        0x9b779b17422d0df92223018b32b4d1fa46e071723d6817e2486d003becc55f00;\\n\\n    /**\\n     * @dev Unauthorized reentrant call.\\n     */\\n    error ReentrancyGuardReentrantCall();\\n\\n    /**\\n     * @dev Prevents a contract from calling itself, directly or indirectly.\\n     * Calling a `nonReentrant` function from another `nonReentrant`\\n     * function is not supported. It is possible to prevent this from happening\\n     * by making the `nonReentrant` function external, and making it call a\\n     * `private` function that does the actual work.\\n     */\\n    modifier nonReentrant() {\\n        _nonReentrantBefore();\\n        _;\\n        _nonReentrantAfter();\\n    }\\n\\n    /**\\n     * @dev A `view` only version of {nonReentrant}. Use to block view functions\\n     * from being called, preventing reading from inconsistent contract state.\\n     *\\n     * CAUTION: This is a \\\"view\\\" modifier and does not change the reentrancy\\n     * status. Use it only on view functions. For payable or non-payable functions,\\n     * use the standard {nonReentrant} modifier instead.\\n     */\\n    modifier nonReentrantView() {\\n        _nonReentrantBeforeView();\\n        _;\\n    }\\n\\n    function _nonReentrantBeforeView() private view {\\n        if (_reentrancyGuardEntered()) {\\n            revert ReentrancyGuardReentrantCall();\\n        }\\n    }\\n\\n    function _nonReentrantBefore() private {\\n        // On the first call to nonReentrant, REENTRANCY_GUARD_STORAGE.asBoolean().tload() will be false\\n        _nonReentrantBeforeView();\\n\\n        // Any calls to nonReentrant after this point will fail\\n        _reentrancyGuardStorageSlot().asBoolean().tstore(true);\\n    }\\n\\n    function _nonReentrantAfter() private {\\n        _reentrancyGuardStorageSlot().asBoolean().tstore(false);\\n    }\\n\\n    /**\\n     * @dev Returns true if the reentrancy guard is currently set to \\\"entered\\\", which indicates there is a\\n     * `nonReentrant` function in the call stack.\\n     */\\n    function _reentrancyGuardEntered() internal view returns (bool) {\\n        return _reentrancyGuardStorageSlot().asBoolean().tload();\\n    }\\n\\n    function _reentrancyGuardStorageSlot() internal pure virtual returns (bytes32) {\\n        return REENTRANCY_GUARD_STORAGE;\\n    }\\n}\\n\",\"keccak256\":\"0x8b95459390767d84c984d18faee298ce913e69cf0be8d2fe7785e2ad487ffed8\",\"license\":\"MIT\"},\"@openzeppelin/contracts/utils/TransientSlot.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.3.0) (utils/TransientSlot.sol)\\n// This file was procedurally generated from scripts/generate/templates/TransientSlot.js.\\n\\npragma solidity ^0.8.24;\\n\\n/**\\n * @dev Library for reading and writing value-types to specific transient storage slots.\\n *\\n * Transient slots are often used to store temporary values that are removed after the current transaction.\\n * This library helps with reading and writing to such slots without the need for inline assembly.\\n *\\n *  * Example reading and writing values using transient storage:\\n * ```solidity\\n * contract Lock {\\n *     using TransientSlot for *;\\n *\\n *     // Define the slot. Alternatively, use the SlotDerivation library to derive the slot.\\n *     bytes32 internal constant _LOCK_SLOT = 0xf4678858b2b588224636b8522b729e7722d32fc491da849ed75b3fdf3c84f542;\\n *\\n *     modifier locked() {\\n *         require(!_LOCK_SLOT.asBoolean().tload());\\n *\\n *         _LOCK_SLOT.asBoolean().tstore(true);\\n *         _;\\n *         _LOCK_SLOT.asBoolean().tstore(false);\\n *     }\\n * }\\n * ```\\n *\\n * TIP: Consider using this library along with {SlotDerivation}.\\n */\\nlibrary TransientSlot {\\n    /**\\n     * @dev UDVT that represents a slot holding an address.\\n     */\\n    type AddressSlot is bytes32;\\n\\n    /**\\n     * @dev Cast an arbitrary slot to a AddressSlot.\\n     */\\n    function asAddress(bytes32 slot) internal pure returns (AddressSlot) {\\n        return AddressSlot.wrap(slot);\\n    }\\n\\n    /**\\n     * @dev UDVT that represents a slot holding a bool.\\n     */\\n    type BooleanSlot is bytes32;\\n\\n    /**\\n     * @dev Cast an arbitrary slot to a BooleanSlot.\\n     */\\n    function asBoolean(bytes32 slot) internal pure returns (BooleanSlot) {\\n        return BooleanSlot.wrap(slot);\\n    }\\n\\n    /**\\n     * @dev UDVT that represents a slot holding a bytes32.\\n     */\\n    type Bytes32Slot is bytes32;\\n\\n    /**\\n     * @dev Cast an arbitrary slot to a Bytes32Slot.\\n     */\\n    function asBytes32(bytes32 slot) internal pure returns (Bytes32Slot) {\\n        return Bytes32Slot.wrap(slot);\\n    }\\n\\n    /**\\n     * @dev UDVT that represents a slot holding a uint256.\\n     */\\n    type Uint256Slot is bytes32;\\n\\n    /**\\n     * @dev Cast an arbitrary slot to a Uint256Slot.\\n     */\\n    function asUint256(bytes32 slot) internal pure returns (Uint256Slot) {\\n        return Uint256Slot.wrap(slot);\\n    }\\n\\n    /**\\n     * @dev UDVT that represents a slot holding a int256.\\n     */\\n    type Int256Slot is bytes32;\\n\\n    /**\\n     * @dev Cast an arbitrary slot to a Int256Slot.\\n     */\\n    function asInt256(bytes32 slot) internal pure returns (Int256Slot) {\\n        return Int256Slot.wrap(slot);\\n    }\\n\\n    /**\\n     * @dev Load the value held at location `slot` in transient storage.\\n     */\\n    function tload(AddressSlot slot) internal view returns (address value) {\\n        assembly (\\\"memory-safe\\\") {\\n            value := tload(slot)\\n        }\\n    }\\n\\n    /**\\n     * @dev Store `value` at location `slot` in transient storage.\\n     */\\n    function tstore(AddressSlot slot, address value) internal {\\n        assembly (\\\"memory-safe\\\") {\\n            tstore(slot, value)\\n        }\\n    }\\n\\n    /**\\n     * @dev Load the value held at location `slot` in transient storage.\\n     */\\n    function tload(BooleanSlot slot) internal view returns (bool value) {\\n        assembly (\\\"memory-safe\\\") {\\n            value := tload(slot)\\n        }\\n    }\\n\\n    /**\\n     * @dev Store `value` at location `slot` in transient storage.\\n     */\\n    function tstore(BooleanSlot slot, bool value) internal {\\n        assembly (\\\"memory-safe\\\") {\\n            tstore(slot, value)\\n        }\\n    }\\n\\n    /**\\n     * @dev Load the value held at location `slot` in transient storage.\\n     */\\n    function tload(Bytes32Slot slot) internal view returns (bytes32 value) {\\n        assembly (\\\"memory-safe\\\") {\\n            value := tload(slot)\\n        }\\n    }\\n\\n    /**\\n     * @dev Store `value` at location `slot` in transient storage.\\n     */\\n    function tstore(Bytes32Slot slot, bytes32 value) internal {\\n        assembly (\\\"memory-safe\\\") {\\n            tstore(slot, value)\\n        }\\n    }\\n\\n    /**\\n     * @dev Load the value held at location `slot` in transient storage.\\n     */\\n    function tload(Uint256Slot slot) internal view returns (uint256 value) {\\n        assembly (\\\"memory-safe\\\") {\\n            value := tload(slot)\\n        }\\n    }\\n\\n    /**\\n     * @dev Store `value` at location `slot` in transient storage.\\n     */\\n    function tstore(Uint256Slot slot, uint256 value) internal {\\n        assembly (\\\"memory-safe\\\") {\\n            tstore(slot, value)\\n        }\\n    }\\n\\n    /**\\n     * @dev Load the value held at location `slot` in transient storage.\\n     */\\n    function tload(Int256Slot slot) internal view returns (int256 value) {\\n        assembly (\\\"memory-safe\\\") {\\n            value := tload(slot)\\n        }\\n    }\\n\\n    /**\\n     * @dev Store `value` at location `slot` in transient storage.\\n     */\\n    function tstore(Int256Slot slot, int256 value) internal {\\n        assembly (\\\"memory-safe\\\") {\\n            tstore(slot, value)\\n        }\\n    }\\n}\\n\",\"keccak256\":\"0xac673fa1e374d9e6107504af363333e3e5f6344d2e83faf57d9bfd41d77cc946\",\"license\":\"MIT\"},\"contracts/UserWallet.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\npragma solidity 0.8.26;\\n\\nimport {Ownable} from \\\"@openzeppelin/contracts/access/Ownable.sol\\\";\\nimport {ReentrancyGuardTransient} from \\\"@openzeppelin/contracts/utils/ReentrancyGuardTransient.sol\\\";\\n\\n/// @title UserWallet\\n/// @notice Credit-only overpayment wallet + daily/monthly spend limits.\\n/// @dev `debit` was removed in SCHEMA_VERSION 0.2.0 \\u2014 Marketplace never pulls ETH from here;\\n/// spending is tracked via `spendAndCheck` against off-chain-escrowed ETH in the Marketplace.\\ncontract UserWallet is Ownable, ReentrancyGuardTransient {\\n    /// @dev 1 slot: uint128 + uint128 = 32B.\\n    struct Limits {\\n        uint128 dailyLimit;\\n        uint128 monthlyLimit;\\n    }\\n\\n    /// @dev 2 slots: (uint128 + uint128) | (uint32 + uint32 + 24B slack).\\n    struct Usage {\\n        uint128 spentToday;\\n        uint128 spentThisMonth;\\n        uint32  lastDay;\\n        uint32  lastMonth;\\n    }\\n\\n    // --- errors ---\\n    error UW_ZeroAddress();\\n    error UW_OnlyMarketplace();\\n    error UW_ZeroAmount();\\n    error UW_AmountTooLarge(uint256 amount);\\n    error UW_InsufficientBalance(uint256 have, uint256 want);\\n    error UW_WithdrawFailed();\\n    error UW_ValueMismatch(uint256 msgValue, uint256 amount);\\n    error UW_DailyLimitExceeded(uint128 wouldSpend, uint128 limit);\\n    error UW_MonthlyLimitExceeded(uint128 wouldSpend, uint128 limit);\\n\\n    // --- storage ---\\n    address public marketplace;\\n    mapping(address => uint256) public balance;\\n    mapping(address => Limits)  public limits;\\n    mapping(address => Usage)   public usage;\\n\\n    uint32 private constant DAY_SEC   = 1 days;\\n    uint32 private constant MONTH_SEC = 30 days;\\n\\n    modifier onlyMarketplace() {\\n        if (msg.sender != marketplace) revert UW_OnlyMarketplace();\\n        _;\\n    }\\n\\n    constructor() Ownable(msg.sender) {}\\n\\n    /// @notice User tops up their credit balance.\\n    function deposit() external payable {\\n        if (msg.value == 0) revert UW_ZeroAmount();\\n        balance[msg.sender] += msg.value;\\n    }\\n\\n    /// @notice User withdraws their credit. CEI; nonReentrant.\\n    function withdraw(uint256 amount) external nonReentrant {\\n        if (amount == 0) revert UW_ZeroAmount();\\n        uint256 bal = balance[msg.sender];\\n        if (amount > bal) revert UW_InsufficientBalance(bal, amount);\\n        unchecked { balance[msg.sender] = bal - amount; }\\n        (bool ok, ) = payable(msg.sender).call{value: amount}(\\\"\\\");\\n        if (!ok) revert UW_WithdrawFailed();\\n    }\\n\\n    /// @notice User sets their own spending limits. 0 == unlimited.\\n    /// @dev Does NOT reset existing window usage; otherwise limits could be cheese-reset.\\n    function setLimits(uint128 daily, uint128 monthly) external {\\n        limits[msg.sender] = Limits({ dailyLimit: daily, monthlyLimit: monthly });\\n    }\\n\\n    /// @notice Marketplace credits overpayment refunds here (pull-payment from Marketplace's pov).\\n    /// @dev msg.value MUST equal `amount` \\u2014 Marketplace forwards ETH 1:1.\\n    function credit(address user, uint256 amount) external payable onlyMarketplace {\\n        if (msg.value != amount) revert UW_ValueMismatch(msg.value, amount);\\n        balance[user] += amount;\\n    }\\n\\n    /// @notice Marketplace records a spend against the user's daily/monthly windows.\\n    /// Reverts if it would exceed limits. Does NOT move ETH \\u2014 the spend is already escrowed in Marketplace.\\n    function spendAndCheck(address user, uint256 amount) external onlyMarketplace {\\n        if (amount > type(uint128).max) revert UW_AmountTooLarge(amount);\\n        uint128 a = uint128(amount);\\n\\n        Limits memory lim = limits[user];\\n        Usage memory u = usage[user];\\n\\n        uint32 nowDay   = uint32(block.timestamp / DAY_SEC);\\n        uint32 nowMonth = uint32(block.timestamp / MONTH_SEC);\\n        if (u.lastDay != nowDay)     { u.spentToday = 0;     u.lastDay = nowDay; }\\n        if (u.lastMonth != nowMonth) { u.spentThisMonth = 0; u.lastMonth = nowMonth; }\\n\\n        // daily window \\u2014 only track when a limit is set (limit==0 means unlimited,\\n        // and remainingDaily() already returns uint256.max in that case).\\n        if (lim.dailyLimit > 0) {\\n            uint256 newToday = uint256(u.spentToday) + a;\\n            if (newToday > lim.dailyLimit) {\\n                // newToday <= uint128.max + uint128.max = uint129 worth; safe to downcast after cap.\\n                revert UW_DailyLimitExceeded(\\n                    newToday > type(uint128).max ? type(uint128).max : uint128(newToday),\\n                    lim.dailyLimit\\n                );\\n            }\\n            u.spentToday = uint128(newToday); // bounded by dailyLimit <= uint128.max\\n        }\\n\\n        // monthly window \\u2014 same policy.\\n        if (lim.monthlyLimit > 0) {\\n            uint256 newMonth = uint256(u.spentThisMonth) + a;\\n            if (newMonth > lim.monthlyLimit) {\\n                revert UW_MonthlyLimitExceeded(\\n                    newMonth > type(uint128).max ? type(uint128).max : uint128(newMonth),\\n                    lim.monthlyLimit\\n                );\\n            }\\n            u.spentThisMonth = uint128(newMonth);\\n        }\\n\\n        usage[user] = u;\\n    }\\n\\n    /// @notice Remaining spend today. `type(uint256).max` means \\\"no limit set\\\".\\n    function remainingDaily(address user) external view returns (uint256) {\\n        Limits memory lim = limits[user];\\n        if (lim.dailyLimit == 0) return type(uint256).max;\\n        Usage memory u = usage[user];\\n        uint32 nowDay = uint32(block.timestamp / DAY_SEC);\\n        uint128 spent = u.lastDay == nowDay ? u.spentToday : 0;\\n        return spent >= lim.dailyLimit ? 0 : uint256(lim.dailyLimit) - uint256(spent);\\n    }\\n\\n    /// @notice Remaining spend this month. `type(uint256).max` means \\\"no limit set\\\".\\n    function remainingMonthly(address user) external view returns (uint256) {\\n        Limits memory lim = limits[user];\\n        if (lim.monthlyLimit == 0) return type(uint256).max;\\n        Usage memory u = usage[user];\\n        uint32 nowMonth = uint32(block.timestamp / MONTH_SEC);\\n        uint128 spent = u.lastMonth == nowMonth ? u.spentThisMonth : 0;\\n        return spent >= lim.monthlyLimit ? 0 : uint256(lim.monthlyLimit) - uint256(spent);\\n    }\\n\\n    /// @notice Wire Marketplace once after deployment.\\n    function setMarketplace(address mp) external onlyOwner {\\n        if (mp == address(0)) revert UW_ZeroAddress();\\n        marketplace = mp;\\n    }\\n}\\n\",\"keccak256\":\"0xe6b11e962cfbc1a96876c78e5b7558e6f6245b685c3272eb889f4962817dc7f7\",\"license\":\"MIT\"}},\"version\":1}",
+  "bytecode": "0x608080604052346071573315605e575f8054336001600160a01b0319821681178355916001600160a01b03909116907f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e09080a3610b2890816100768239f35b631e4fbdf760e01b5f525f60045260245ffd5b5f80fdfe60806040526004361015610011575f80fd5b5f3560e01c80630cb1daad146108915780631a42d1391461082c57806320d7bec1146107e45780632e1a7d4d14610694578063715018a61461063d57806373ad6c2d146105e25780637f9876d1146105b75780638da5cb5b146105905780639f1c506914610501578063abc8c7af146104d9578063d0e30db0146104a2578063e3d670d71461046a578063ec00db2e146101c1578063ef6506db146101475763f2fde38b146100be575f80fd5b34610143576020366003190112610143576100d76108b4565b6100df610acc565b6001600160a01b03168015610130575f80546001600160a01b03198116831782556001600160a01b0316907f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e09080a3005b631e4fbdf760e01b5f525f60045260245ffd5b5f80fd5b60403660031901126101435761015b6108b4565b60015460243591906001600160a01b031633036101b25781340361019b5760018060a01b03165f52600260205261019760405f20918254610abf565b9055005b506394293bd960e01b5f523460045260245260445ffd5b63dd92505360e01b5f5260045ffd5b34610143576040366003190112610143576101da6108b4565b600154602435906001600160a01b031633036101b2576001600160801b038111610458576001600160a01b039091165f818152600360205260409020916001600160801b0316906102296108ca565b9254906001600160801b0382168452602084019160801c8252805f52600460205260405f20906102576108ea565b9260018354936001600160801b0385168652602086019460801c8552015494604085019663ffffffff8716885263ffffffff606087019760201c16875263ffffffff6201518042041663ffffffff62278d00420416908063ffffffff8b51160361044d575b508063ffffffff89511603610442575b506001600160801b038151166103d0575b506001600160801b03825116610359575b50505f9081526004602052604090209151905160801b6fffffffffffffffffffffffffffffffff19166001600160801b039190911617815563ffffffff906001905b0192511667ffffffff000000008354925160201b169167ffffffffffffffff1916171790555f80f35b61036e6001600160801b039182865116610abf565b91511680821161038f57506001600160801b039081168352610330906102ee565b906001600160801b038111156103c057506001600160801b03805b63d87d02a960e01b5f521660045260245260445ffd5b6001600160801b038091166103aa565b6001600160801b036103e58382895116610abf565b91511680821161040157506001600160801b03168552876102dd565b906001600160801b0381111561043257506001600160801b03805b63e2af7d4360e01b5f521660045260245260445ffd5b6001600160801b0380911661041c565b5f86528752886102cc565b5f88528952896102bc565b63193dffcf60e31b5f5260045260245ffd5b34610143576020366003190112610143576001600160a01b0361048b6108b4565b165f526002602052602060405f2054604051908152f35b5f3660031901126101435734156104ca57335f52600260205260405f20610197348254610abf565b63eb36ef2f60e01b5f5260045ffd5b34610143575f366003190112610143576001546040516001600160a01b039091168152602090f35b34610143576040366003190112610143576004356001600160801b03811680910361014357602435906001600160801b038216809203610143576001600160801b0361058e9261054f6108ca565b92835260208301908152335f526003602052818060405f2094511616821984541617835551166001600160801b0382549181199060801b169116179055565b005b34610143575f366003190112610143575f546040516001600160a01b039091168152602090f35b346101435760203660031901126101435760206105da6105d56108b4565b610a08565b604051908152f35b34610143576020366003190112610143576105fb6108b4565b610603610acc565b6001600160a01b0316801561062e576bffffffffffffffffffffffff60a01b60015416176001555f80f35b63359a077560e01b5f5260045ffd5b34610143575f36600319011261014357610655610acc565b5f80546001600160a01b0319811682556001600160a01b03167f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e08280a3005b34610143576020366003190112610143576004357f9b779b17422d0df92223018b32b4d1fa46e071723d6817e2486d003becc55f005c6107d55760017f9b779b17422d0df92223018b32b4d1fa46e071723d6817e2486d003becc55f005d80156104ca57335f52600260205260405f20548082116107c0575f8083819482943384526002602052036040832055335af13d156107bb573d67ffffffffffffffff81116107a75760405190601f8101601f19908116603f0116820167ffffffffffffffff8111838210176107a75760405281525f60203d92013e5b15610798575f7f9b779b17422d0df92223018b32b4d1fa46e071723d6817e2486d003becc55f005d005b63187d8a7b60e21b5f5260045ffd5b634e487b7160e01b5f52604160045260245ffd5b61076e565b6396a9f99360e01b5f5260045260245260445ffd5b633ee5aeb560e01b5f5260045ffd5b34610143576020366003190112610143576001600160a01b036108056108b4565b165f5260036020526040805f20548151906001600160801b038116825260801c6020820152f35b34610143576020366003190112610143576001600160a01b0361084d6108b4565b165f526004602052608060405f2063ffffffff60018254920154604051926001600160801b0381168452841c6020840152818116604084015260201c166060820152f35b346101435760203660031901126101435760206105da6108af6108b4565b61092b565b600435906001600160a01b038216820361014357565b604051906040820182811067ffffffffffffffff8211176107a757604052565b604051906080820182811067ffffffffffffffff8211176107a757604052565b9190820391821161091757565b634e487b7160e01b5f52601160045260245ffd5b6001600160a01b03165f8181526003602052604090209061094a6108ca565b91546001600160801b0381169081845260801c602084015215610a01575f52600460205260405f20600161097c6108ea565b9180546001600160801b038116845260801c6020840152015463ffffffff6040830191818116835260201c16606083015263ffffffff8062015180420416915116145f146109f0576001600160801b038080925116925b511691168181106109e45750505f90565b6109ed9161090a565b90565b506001600160801b03805f926109d3565b50505f1990565b60018060a01b0316805f52600360205260405f20906020610a276108ca565b92546001600160801b038116845260801c92019180835215610a01575f52600460205260405f20610a566108ea565b63ffffffff606060018454946001600160801b0386168552602085019560801c86520154928284166040820152019160201c16815263ffffffff8062278d00420416915116145f146109f0575190516001600160801b0390811691168181106109e45750505f90565b9190820180921161091757565b5f546001600160a01b03163303610adf57565b63118cdaa760e01b5f523360045260245ffdfea2646970667358221220e93b4fc5166b2a74544af7784f01ee85893214f6d865b06c75495adf9520c8d164736f6c634300081a0033",
+  "deployedBytecode": "0x60806040526004361015610011575f80fd5b5f3560e01c80630cb1daad146108915780631a42d1391461082c57806320d7bec1146107e45780632e1a7d4d14610694578063715018a61461063d57806373ad6c2d146105e25780637f9876d1146105b75780638da5cb5b146105905780639f1c506914610501578063abc8c7af146104d9578063d0e30db0146104a2578063e3d670d71461046a578063ec00db2e146101c1578063ef6506db146101475763f2fde38b146100be575f80fd5b34610143576020366003190112610143576100d76108b4565b6100df610acc565b6001600160a01b03168015610130575f80546001600160a01b03198116831782556001600160a01b0316907f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e09080a3005b631e4fbdf760e01b5f525f60045260245ffd5b5f80fd5b60403660031901126101435761015b6108b4565b60015460243591906001600160a01b031633036101b25781340361019b5760018060a01b03165f52600260205261019760405f20918254610abf565b9055005b506394293bd960e01b5f523460045260245260445ffd5b63dd92505360e01b5f5260045ffd5b34610143576040366003190112610143576101da6108b4565b600154602435906001600160a01b031633036101b2576001600160801b038111610458576001600160a01b039091165f818152600360205260409020916001600160801b0316906102296108ca565b9254906001600160801b0382168452602084019160801c8252805f52600460205260405f20906102576108ea565b9260018354936001600160801b0385168652602086019460801c8552015494604085019663ffffffff8716885263ffffffff606087019760201c16875263ffffffff6201518042041663ffffffff62278d00420416908063ffffffff8b51160361044d575b508063ffffffff89511603610442575b506001600160801b038151166103d0575b506001600160801b03825116610359575b50505f9081526004602052604090209151905160801b6fffffffffffffffffffffffffffffffff19166001600160801b039190911617815563ffffffff906001905b0192511667ffffffff000000008354925160201b169167ffffffffffffffff1916171790555f80f35b61036e6001600160801b039182865116610abf565b91511680821161038f57506001600160801b039081168352610330906102ee565b906001600160801b038111156103c057506001600160801b03805b63d87d02a960e01b5f521660045260245260445ffd5b6001600160801b038091166103aa565b6001600160801b036103e58382895116610abf565b91511680821161040157506001600160801b03168552876102dd565b906001600160801b0381111561043257506001600160801b03805b63e2af7d4360e01b5f521660045260245260445ffd5b6001600160801b0380911661041c565b5f86528752886102cc565b5f88528952896102bc565b63193dffcf60e31b5f5260045260245ffd5b34610143576020366003190112610143576001600160a01b0361048b6108b4565b165f526002602052602060405f2054604051908152f35b5f3660031901126101435734156104ca57335f52600260205260405f20610197348254610abf565b63eb36ef2f60e01b5f5260045ffd5b34610143575f366003190112610143576001546040516001600160a01b039091168152602090f35b34610143576040366003190112610143576004356001600160801b03811680910361014357602435906001600160801b038216809203610143576001600160801b0361058e9261054f6108ca565b92835260208301908152335f526003602052818060405f2094511616821984541617835551166001600160801b0382549181199060801b169116179055565b005b34610143575f366003190112610143575f546040516001600160a01b039091168152602090f35b346101435760203660031901126101435760206105da6105d56108b4565b610a08565b604051908152f35b34610143576020366003190112610143576105fb6108b4565b610603610acc565b6001600160a01b0316801561062e576bffffffffffffffffffffffff60a01b60015416176001555f80f35b63359a077560e01b5f5260045ffd5b34610143575f36600319011261014357610655610acc565b5f80546001600160a01b0319811682556001600160a01b03167f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e08280a3005b34610143576020366003190112610143576004357f9b779b17422d0df92223018b32b4d1fa46e071723d6817e2486d003becc55f005c6107d55760017f9b779b17422d0df92223018b32b4d1fa46e071723d6817e2486d003becc55f005d80156104ca57335f52600260205260405f20548082116107c0575f8083819482943384526002602052036040832055335af13d156107bb573d67ffffffffffffffff81116107a75760405190601f8101601f19908116603f0116820167ffffffffffffffff8111838210176107a75760405281525f60203d92013e5b15610798575f7f9b779b17422d0df92223018b32b4d1fa46e071723d6817e2486d003becc55f005d005b63187d8a7b60e21b5f5260045ffd5b634e487b7160e01b5f52604160045260245ffd5b61076e565b6396a9f99360e01b5f5260045260245260445ffd5b633ee5aeb560e01b5f5260045ffd5b34610143576020366003190112610143576001600160a01b036108056108b4565b165f5260036020526040805f20548151906001600160801b038116825260801c6020820152f35b34610143576020366003190112610143576001600160a01b0361084d6108b4565b165f526004602052608060405f2063ffffffff60018254920154604051926001600160801b0381168452841c6020840152818116604084015260201c166060820152f35b346101435760203660031901126101435760206105da6108af6108b4565b61092b565b600435906001600160a01b038216820361014357565b604051906040820182811067ffffffffffffffff8211176107a757604052565b604051906080820182811067ffffffffffffffff8211176107a757604052565b9190820391821161091757565b634e487b7160e01b5f52601160045260245ffd5b6001600160a01b03165f8181526003602052604090209061094a6108ca565b91546001600160801b0381169081845260801c602084015215610a01575f52600460205260405f20600161097c6108ea565b9180546001600160801b038116845260801c6020840152015463ffffffff6040830191818116835260201c16606083015263ffffffff8062015180420416915116145f146109f0576001600160801b038080925116925b511691168181106109e45750505f90565b6109ed9161090a565b90565b506001600160801b03805f926109d3565b50505f1990565b60018060a01b0316805f52600360205260405f20906020610a276108ca565b92546001600160801b038116845260801c92019180835215610a01575f52600460205260405f20610a566108ea565b63ffffffff606060018454946001600160801b0386168552602085019560801c86520154928284166040820152019160201c16815263ffffffff8062278d00420416915116145f146109f0575190516001600160801b0390811691168181106109e45750505f90565b9190820180921161091757565b5f546001600160a01b03163303610adf57565b63118cdaa760e01b5f523360045260245ffdfea2646970667358221220e93b4fc5166b2a74544af7784f01ee85893214f6d865b06c75495adf9520c8d164736f6c634300081a0033",
+  "devdoc": {
+    "details": "`debit` was removed in SCHEMA_VERSION 0.2.0 — Marketplace never pulls ETH from here; spending is tracked via `spendAndCheck` against off-chain-escrowed ETH in the Marketplace.",
+    "errors": {
+      "OwnableInvalidOwner(address)": [
+        {
+          "details": "The owner is not a valid owner account. (eg. `address(0)`)"
+        }
+      ],
+      "OwnableUnauthorizedAccount(address)": [
+        {
+          "details": "The caller account is not authorized to perform an operation."
+        }
+      ],
+      "ReentrancyGuardReentrantCall()": [
+        {
+          "details": "Unauthorized reentrant call."
+        }
+      ]
+    },
+    "kind": "dev",
+    "methods": {
+      "credit(address,uint256)": {
+        "details": "msg.value MUST equal `amount` — Marketplace forwards ETH 1:1."
+      },
+      "owner()": {
+        "details": "Returns the address of the current owner."
+      },
+      "renounceOwnership()": {
+        "details": "Leaves the contract without owner. It will not be possible to call `onlyOwner` functions. Can only be called by the current owner. NOTE: Renouncing ownership will leave the contract without an owner, thereby disabling any functionality that is only available to the owner."
+      },
+      "setLimits(uint128,uint128)": {
+        "details": "Does NOT reset existing window usage; otherwise limits could be cheese-reset."
+      },
+      "transferOwnership(address)": {
+        "details": "Transfers ownership of the contract to a new account (`newOwner`). Can only be called by the current owner."
+      }
+    },
+    "title": "UserWallet",
+    "version": 1
+  },
+  "userdoc": {
+    "kind": "user",
+    "methods": {
+      "credit(address,uint256)": {
+        "notice": "Marketplace credits overpayment refunds here (pull-payment from Marketplace's pov)."
+      },
+      "deposit()": {
+        "notice": "User tops up their credit balance."
+      },
+      "remainingDaily(address)": {
+        "notice": "Remaining spend today. `type(uint256).max` means \"no limit set\"."
+      },
+      "remainingMonthly(address)": {
+        "notice": "Remaining spend this month. `type(uint256).max` means \"no limit set\"."
+      },
+      "setLimits(uint128,uint128)": {
+        "notice": "User sets their own spending limits. 0 == unlimited."
+      },
+      "setMarketplace(address)": {
+        "notice": "Wire Marketplace once after deployment."
+      },
+      "spendAndCheck(address,uint256)": {
+        "notice": "Marketplace records a spend against the user's daily/monthly windows. Reverts if it would exceed limits. Does NOT move ETH — the spend is already escrowed in Marketplace."
+      },
+      "withdraw(uint256)": {
+        "notice": "User withdraws their credit. CEI; nonReentrant."
+      }
+    },
+    "notice": "Credit-only overpayment wallet + daily/monthly spend limits.",
+    "version": 1
+  },
+  "storageLayout": {
+    "storage": [
+      {
+        "astId": 8,
+        "contract": "contracts/UserWallet.sol:UserWallet",
+        "label": "_owner",
+        "offset": 0,
+        "slot": "0",
+        "type": "t_address"
+      },
+      {
+        "astId": 12798,
+        "contract": "contracts/UserWallet.sol:UserWallet",
+        "label": "marketplace",
+        "offset": 0,
+        "slot": "1",
+        "type": "t_address"
+      },
+      {
+        "astId": 12802,
+        "contract": "contracts/UserWallet.sol:UserWallet",
+        "label": "balance",
+        "offset": 0,
+        "slot": "2",
+        "type": "t_mapping(t_address,t_uint256)"
+      },
+      {
+        "astId": 12807,
+        "contract": "contracts/UserWallet.sol:UserWallet",
+        "label": "limits",
+        "offset": 0,
+        "slot": "3",
+        "type": "t_mapping(t_address,t_struct(Limits)12750_storage)"
+      },
+      {
+        "astId": 12812,
+        "contract": "contracts/UserWallet.sol:UserWallet",
+        "label": "usage",
+        "offset": 0,
+        "slot": "4",
+        "type": "t_mapping(t_address,t_struct(Usage)12760_storage)"
+      }
+    ],
+    "types": {
+      "t_address": {
+        "encoding": "inplace",
+        "label": "address",
+        "numberOfBytes": "20"
+      },
+      "t_mapping(t_address,t_struct(Limits)12750_storage)": {
+        "encoding": "mapping",
+        "key": "t_address",
+        "label": "mapping(address => struct UserWallet.Limits)",
+        "numberOfBytes": "32",
+        "value": "t_struct(Limits)12750_storage"
+      },
+      "t_mapping(t_address,t_struct(Usage)12760_storage)": {
+        "encoding": "mapping",
+        "key": "t_address",
+        "label": "mapping(address => struct UserWallet.Usage)",
+        "numberOfBytes": "32",
+        "value": "t_struct(Usage)12760_storage"
+      },
+      "t_mapping(t_address,t_uint256)": {
+        "encoding": "mapping",
+        "key": "t_address",
+        "label": "mapping(address => uint256)",
+        "numberOfBytes": "32",
+        "value": "t_uint256"
+      },
+      "t_struct(Limits)12750_storage": {
+        "encoding": "inplace",
+        "label": "struct UserWallet.Limits",
+        "members": [
+          {
+            "astId": 12747,
+            "contract": "contracts/UserWallet.sol:UserWallet",
+            "label": "dailyLimit",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_uint128"
+          },
+          {
+            "astId": 12749,
+            "contract": "contracts/UserWallet.sol:UserWallet",
+            "label": "monthlyLimit",
+            "offset": 16,
+            "slot": "0",
+            "type": "t_uint128"
+          }
+        ],
+        "numberOfBytes": "32"
+      },
+      "t_struct(Usage)12760_storage": {
+        "encoding": "inplace",
+        "label": "struct UserWallet.Usage",
+        "members": [
+          {
+            "astId": 12753,
+            "contract": "contracts/UserWallet.sol:UserWallet",
+            "label": "spentToday",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_uint128"
+          },
+          {
+            "astId": 12755,
+            "contract": "contracts/UserWallet.sol:UserWallet",
+            "label": "spentThisMonth",
+            "offset": 16,
+            "slot": "0",
+            "type": "t_uint128"
+          },
+          {
+            "astId": 12757,
+            "contract": "contracts/UserWallet.sol:UserWallet",
+            "label": "lastDay",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_uint32"
+          },
+          {
+            "astId": 12759,
+            "contract": "contracts/UserWallet.sol:UserWallet",
+            "label": "lastMonth",
+            "offset": 4,
+            "slot": "1",
+            "type": "t_uint32"
+          }
+        ],
+        "numberOfBytes": "64"
+      },
+      "t_uint128": {
+        "encoding": "inplace",
+        "label": "uint128",
+        "numberOfBytes": "16"
+      },
+      "t_uint256": {
+        "encoding": "inplace",
+        "label": "uint256",
+        "numberOfBytes": "32"
+      },
+      "t_uint32": {
+        "encoding": "inplace",
+        "label": "uint32",
+        "numberOfBytes": "4"
+      }
+    }
+  }
+}

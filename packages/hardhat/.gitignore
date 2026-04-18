@@ -1,0 +1,13 @@
+node_modules
+artifacts
+cache
+typechain-types
+coverage
+coverage.json
+*.tsbuildinfo
+dist
+.env
+.env.local
+
+# Slither
+crytic-export

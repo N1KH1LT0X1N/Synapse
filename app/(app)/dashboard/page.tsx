@@ -5,6 +5,8 @@ import { TrendingUp, Wallet, Users, Layers } from "lucide-react";
 import { listModels, recentInferences, platformStats, topModels } from "@/lib/mock";
 import { Panel, SectionTitle, StatCard, AddressChip, Pill } from "@/components/app-shell/ui";
 import { ConnectGate } from "@/components/app-shell/ConnectGate";
+import { BackendStatus } from "@/components/app-shell/BackendStatus";
+import { SiwePanel } from "@/components/app-shell/SiwePanel";
 import { useWallet } from "@/lib/wallet";
 
 export default function DashboardPage() {
@@ -148,6 +150,8 @@ function Inner() {
         </div>
 
         <aside className="space-y-5">
+          <BackendStatus />
+          <SiwePanel />
           <Panel>
             <SectionTitle title="Withdrawals" />
             <div className="rounded-lg border border-white/10 bg-black/40 p-4 text-sm">
