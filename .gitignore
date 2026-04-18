@@ -35,10 +35,33 @@ next-env.d.ts
 .env.test.local
 .env.production.local
 .env.*.local
+backend/.env
+backend/.env.node1
+backend/.env.node2
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.hf-cache/
+.hf-cache-test/
+.hf-cache-*
+backend/.hf-cache/
 
 # --- Temporary files ---
 *.tmp
 *.temp
+*.log
+*.log.*
+node1.log
+node2.log
+orchestrator.log
 
 # --- Hardhat artifacts (packages/hardhat) — regenerated on compile, never commit ---
 packages/hardhat/artifacts
@@ -55,3 +78,8 @@ packages/hardhat/deployments/hardhat
 # truth for contract ABIs. Regenerate via `npm run export-abis:local` (from
 # packages/hardhat) whenever contracts change. Per-network address files
 # (addresses.<network>.json) are committed too so Person B can pin config.
+# Docs
+
+docs/
+.venv-backend/
+

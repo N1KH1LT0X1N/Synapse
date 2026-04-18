@@ -1,0 +1,62 @@
+{
+  "contractName": "BadgeSBT",
+  "abi": [
+    {
+      "type": "function",
+      "name": "has",
+      "stateMutability": "view",
+      "inputs": [
+        { "name": "user", "type": "address" },
+        { "name": "kind", "type": "uint8" }
+      ],
+      "outputs": [{ "name": "", "type": "bool" }]
+    },
+    {
+      "type": "function",
+      "name": "kindOf",
+      "stateMutability": "view",
+      "inputs": [{ "name": "tokenId", "type": "uint256" }],
+      "outputs": [{ "name": "", "type": "uint8" }]
+    },
+    {
+      "type": "function",
+      "name": "locked",
+      "stateMutability": "pure",
+      "inputs": [{ "name": "", "type": "uint256" }],
+      "outputs": [{ "name": "", "type": "bool" }]
+    },
+    {
+      "type": "function",
+      "name": "checkAndAward",
+      "stateMutability": "nonpayable",
+      "inputs": [
+        { "name": "user", "type": "address" },
+        { "name": "tokenId", "type": "uint256" }
+      ],
+      "outputs": []
+    },
+    {
+      "type": "function",
+      "name": "awardEarlyAdopter",
+      "stateMutability": "nonpayable",
+      "inputs": [{ "name": "user", "type": "address" }],
+      "outputs": []
+    },
+    {
+      "type": "event",
+      "name": "BadgeAwarded",
+      "anonymous": false,
+      "inputs": [
+        { "name": "user", "type": "address", "indexed": true },
+        { "name": "kind", "type": "uint8", "indexed": false },
+        { "name": "tokenId", "type": "uint256", "indexed": false }
+      ]
+    },
+    {
+      "type": "event",
+      "name": "Locked",
+      "anonymous": false,
+      "inputs": [{ "name": "tokenId", "type": "uint256", "indexed": false }]
+    }
+  ]
+}

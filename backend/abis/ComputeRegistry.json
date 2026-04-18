@@ -1,0 +1,95 @@
+{
+  "contractName": "ComputeRegistry",
+  "abi": [
+    {
+      "type": "function",
+      "name": "node",
+      "stateMutability": "view",
+      "inputs": [{ "name": "a", "type": "address" }],
+      "outputs": [
+        {
+          "name": "",
+          "type": "tuple",
+          "components": [
+            { "name": "endpoint", "type": "string" },
+            { "name": "supportedTasks", "type": "bytes32[]" },
+            { "name": "stake", "type": "uint128" },
+            { "name": "totalCalls", "type": "uint64" },
+            { "name": "successfulCalls", "type": "uint64" },
+            { "name": "medianLatencyMs", "type": "uint32" },
+            { "name": "active", "type": "bool" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "isActiveNode",
+      "stateMutability": "view",
+      "inputs": [{ "name": "a", "type": "address" }],
+      "outputs": [{ "name": "", "type": "bool" }]
+    },
+    {
+      "type": "function",
+      "name": "selectNode",
+      "stateMutability": "view",
+      "inputs": [{ "name": "pipelineTag", "type": "bytes32" }],
+      "outputs": [{ "name": "", "type": "address" }]
+    },
+    {
+      "type": "function",
+      "name": "registerNode",
+      "stateMutability": "payable",
+      "inputs": [
+        { "name": "endpoint", "type": "string" },
+        { "name": "tasks", "type": "bytes32[]" }
+      ],
+      "outputs": []
+    },
+    {
+      "type": "function",
+      "name": "deregister",
+      "stateMutability": "nonpayable",
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "type": "function",
+      "name": "recordCall",
+      "stateMutability": "nonpayable",
+      "inputs": [
+        { "name": "node", "type": "address" },
+        { "name": "success", "type": "bool" },
+        { "name": "latencyMs", "type": "uint32" }
+      ],
+      "outputs": []
+    },
+    {
+      "type": "event",
+      "name": "NodeRegistered",
+      "anonymous": false,
+      "inputs": [
+        { "name": "node", "type": "address", "indexed": true },
+        { "name": "endpoint", "type": "string", "indexed": false },
+        { "name": "tasks", "type": "bytes32[]", "indexed": false },
+        { "name": "stake", "type": "uint128", "indexed": false }
+      ]
+    },
+    {
+      "type": "event",
+      "name": "NodeDeregistered",
+      "anonymous": false,
+      "inputs": [{ "name": "node", "type": "address", "indexed": true }]
+    },
+    {
+      "type": "event",
+      "name": "CallRecorded",
+      "anonymous": false,
+      "inputs": [
+        { "name": "node", "type": "address", "indexed": true },
+        { "name": "success", "type": "bool", "indexed": false },
+        { "name": "latencyMs", "type": "uint32", "indexed": false }
+      ]
+    }
+  ]
+}

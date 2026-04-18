@@ -1,0 +1,11 @@
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.hf-cache
+.hf-cache-test
+.env
+.env.node1
+.env.node2
+tests

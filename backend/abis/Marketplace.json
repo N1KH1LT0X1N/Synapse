@@ -1,0 +1,215 @@
+{
+  "contractName": "Marketplace",
+  "abi": [
+    {
+      "type": "function",
+      "name": "sessions",
+      "stateMutability": "view",
+      "inputs": [{ "name": "sessionId", "type": "bytes32" }],
+      "outputs": [
+        { "name": "tokenId", "type": "uint256" },
+        { "name": "user", "type": "address" },
+        { "name": "node", "type": "address" },
+        { "name": "escrow", "type": "uint128" },
+        { "name": "maxTokens", "type": "uint32" },
+        { "name": "inputTokens", "type": "uint32" },
+        { "name": "outputTokens", "type": "uint32" },
+        { "name": "createdAt", "type": "uint32" },
+        { "name": "settled", "type": "bool" }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "hasAccess",
+      "stateMutability": "view",
+      "inputs": [
+        { "name": "tokenId", "type": "uint256" },
+        { "name": "user", "type": "address" }
+      ],
+      "outputs": [{ "name": "", "type": "bool" }]
+    },
+    {
+      "type": "function",
+      "name": "quote",
+      "stateMutability": "view",
+      "inputs": [
+        { "name": "tokenId", "type": "uint256" },
+        { "name": "maxTokens", "type": "uint32" }
+      ],
+      "outputs": [{ "name": "", "type": "uint256" }]
+    },
+    {
+      "type": "function",
+      "name": "pricing",
+      "stateMutability": "view",
+      "inputs": [{ "name": "tokenId", "type": "uint256" }],
+      "outputs": [
+        { "name": "pricePerInputToken", "type": "uint96" },
+        { "name": "pricePerOutputToken", "type": "uint96" },
+        { "name": "subscriptionPricePerDay", "type": "uint96" },
+        { "name": "listed", "type": "bool" }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "pendingWithdrawals",
+      "stateMutability": "view",
+      "inputs": [{ "name": "payee", "type": "address" }],
+      "outputs": [{ "name": "", "type": "uint256" }]
+    },
+    {
+      "type": "function",
+      "name": "purchaseInference",
+      "stateMutability": "payable",
+      "inputs": [
+        { "name": "tokenId", "type": "uint256" },
+        { "name": "maxTokens", "type": "uint32" }
+      ],
+      "outputs": [{ "name": "sessionId", "type": "bytes32" }]
+    },
+    {
+      "type": "function",
+      "name": "settleInference",
+      "stateMutability": "nonpayable",
+      "inputs": [
+        { "name": "sessionId", "type": "bytes32" },
+        { "name": "inputTokens", "type": "uint32" },
+        { "name": "outputTokens", "type": "uint32" },
+        { "name": "latencyMs", "type": "uint32" },
+        { "name": "resultHash", "type": "bytes32" }
+      ],
+      "outputs": []
+    },
+    {
+      "type": "function",
+      "name": "reclaimExpiredSession",
+      "stateMutability": "nonpayable",
+      "inputs": [{ "name": "sessionId", "type": "bytes32" }],
+      "outputs": []
+    },
+    {
+      "type": "function",
+      "name": "subscribe",
+      "stateMutability": "payable",
+      "inputs": [
+        { "name": "tokenId", "type": "uint256" },
+        { "name": "durationDays", "type": "uint32" }
+      ],
+      "outputs": []
+    },
+    {
+      "type": "function",
+      "name": "hasActiveSubscription",
+      "stateMutability": "view",
+      "inputs": [
+        { "name": "tokenId", "type": "uint256" },
+        { "name": "user", "type": "address" }
+      ],
+      "outputs": [{ "name": "", "type": "bool" }]
+    },
+    {
+      "type": "function",
+      "name": "list",
+      "stateMutability": "nonpayable",
+      "inputs": [
+        { "name": "tokenId", "type": "uint256" },
+        { "name": "ppIn", "type": "uint96" },
+        { "name": "ppOut", "type": "uint96" },
+        { "name": "subDay", "type": "uint96" }
+      ],
+      "outputs": []
+    },
+    {
+      "type": "function",
+      "name": "unlist",
+      "stateMutability": "nonpayable",
+      "inputs": [{ "name": "tokenId", "type": "uint256" }],
+      "outputs": []
+    },
+    {
+      "type": "function",
+      "name": "withdraw",
+      "stateMutability": "nonpayable",
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "type": "event",
+      "name": "ModelListed",
+      "anonymous": false,
+      "inputs": [
+        { "name": "tokenId", "type": "uint256", "indexed": true },
+        { "name": "ppIn", "type": "uint96", "indexed": false },
+        { "name": "ppOut", "type": "uint96", "indexed": false },
+        { "name": "subDay", "type": "uint96", "indexed": false }
+      ]
+    },
+    {
+      "type": "event",
+      "name": "CollaboratorsSet",
+      "anonymous": false,
+      "inputs": [
+        { "name": "tokenId", "type": "uint256", "indexed": true },
+        { "name": "payees", "type": "address[]", "indexed": false },
+        { "name": "bps", "type": "uint16[]", "indexed": false }
+      ]
+    },
+    {
+      "type": "event",
+      "name": "Subscribed",
+      "anonymous": false,
+      "inputs": [
+        { "name": "user", "type": "address", "indexed": true },
+        { "name": "tokenId", "type": "uint256", "indexed": true },
+        { "name": "expiry", "type": "uint32", "indexed": false },
+        { "name": "paid", "type": "uint256", "indexed": false }
+      ]
+    },
+    {
+      "type": "event",
+      "name": "InferenceRequested",
+      "anonymous": false,
+      "inputs": [
+        { "name": "sessionId", "type": "bytes32", "indexed": true },
+        { "name": "tokenId", "type": "uint256", "indexed": true },
+        { "name": "user", "type": "address", "indexed": true },
+        { "name": "node", "type": "address", "indexed": false },
+        { "name": "maxTokens", "type": "uint32", "indexed": false },
+        { "name": "escrow", "type": "uint128", "indexed": false }
+      ]
+    },
+    {
+      "type": "event",
+      "name": "InferenceSettled",
+      "anonymous": false,
+      "inputs": [
+        { "name": "sessionId", "type": "bytes32", "indexed": true },
+        { "name": "inputTokens", "type": "uint32", "indexed": false },
+        { "name": "outputTokens", "type": "uint32", "indexed": false },
+        { "name": "charged", "type": "uint256", "indexed": false },
+        { "name": "refunded", "type": "uint256", "indexed": false },
+        { "name": "resultHash", "type": "bytes32", "indexed": false }
+      ]
+    },
+    {
+      "type": "event",
+      "name": "Distributed",
+      "anonymous": false,
+      "inputs": [
+        { "name": "tokenId", "type": "uint256", "indexed": true },
+        { "name": "payee", "type": "address", "indexed": true },
+        { "name": "amount", "type": "uint256", "indexed": false },
+        { "name": "kind", "type": "uint8", "indexed": false }
+      ]
+    },
+    {
+      "type": "event",
+      "name": "Withdrawable",
+      "anonymous": false,
+      "inputs": [
+        { "name": "payee", "type": "address", "indexed": true },
+        { "name": "amount", "type": "uint256", "indexed": false }
+      ]
+    }
+  ]
+}

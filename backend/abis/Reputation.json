@@ -1,0 +1,76 @@
+{
+  "contractName": "Reputation",
+  "abi": [
+    {
+      "type": "function",
+      "name": "hasUsed",
+      "stateMutability": "view",
+      "inputs": [
+        { "name": "tokenId", "type": "uint256" },
+        { "name": "user", "type": "address" }
+      ],
+      "outputs": [{ "name": "", "type": "bool" }]
+    },
+    {
+      "type": "function",
+      "name": "hasRated",
+      "stateMutability": "view",
+      "inputs": [
+        { "name": "tokenId", "type": "uint256" },
+        { "name": "user", "type": "address" }
+      ],
+      "outputs": [{ "name": "", "type": "bool" }]
+    },
+    {
+      "type": "function",
+      "name": "averageRating",
+      "stateMutability": "view",
+      "inputs": [{ "name": "tokenId", "type": "uint256" }],
+      "outputs": [{ "name": "", "type": "uint256" }]
+    },
+    {
+      "type": "function",
+      "name": "totalRatings",
+      "stateMutability": "view",
+      "inputs": [{ "name": "tokenId", "type": "uint256" }],
+      "outputs": [{ "name": "", "type": "uint32" }]
+    },
+    {
+      "type": "function",
+      "name": "usageCount",
+      "stateMutability": "view",
+      "inputs": [{ "name": "tokenId", "type": "uint256" }],
+      "outputs": [{ "name": "", "type": "uint64" }]
+    },
+    {
+      "type": "function",
+      "name": "onInferenceServed",
+      "stateMutability": "nonpayable",
+      "inputs": [
+        { "name": "tokenId", "type": "uint256" },
+        { "name": "user", "type": "address" }
+      ],
+      "outputs": []
+    },
+    {
+      "type": "function",
+      "name": "rateModel",
+      "stateMutability": "nonpayable",
+      "inputs": [
+        { "name": "tokenId", "type": "uint256" },
+        { "name": "score", "type": "uint8" }
+      ],
+      "outputs": []
+    },
+    {
+      "type": "event",
+      "name": "ModelRated",
+      "anonymous": false,
+      "inputs": [
+        { "name": "tokenId", "type": "uint256", "indexed": true },
+        { "name": "user", "type": "address", "indexed": true },
+        { "name": "score", "type": "uint8", "indexed": false }
+      ]
+    }
+  ]
+}

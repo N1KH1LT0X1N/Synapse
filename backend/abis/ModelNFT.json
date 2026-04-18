@@ -1,0 +1,82 @@
+{
+  "contractName": "ModelNFT",
+  "abi": [
+    {
+      "type": "function",
+      "name": "totalSupply",
+      "stateMutability": "view",
+      "inputs": [],
+      "outputs": [{ "name": "", "type": "uint256" }]
+    },
+    {
+      "type": "function",
+      "name": "ownerOf",
+      "stateMutability": "view",
+      "inputs": [{ "name": "tokenId", "type": "uint256" }],
+      "outputs": [{ "name": "", "type": "address" }]
+    },
+    {
+      "type": "function",
+      "name": "model",
+      "stateMutability": "view",
+      "inputs": [{ "name": "tokenId", "type": "uint256" }],
+      "outputs": [
+        {
+          "name": "",
+          "type": "tuple",
+          "components": [
+            { "name": "modelCID", "type": "string" },
+            { "name": "metadataCID", "type": "string" },
+            { "name": "creator", "type": "address" },
+            { "name": "createdAt", "type": "uint32" },
+            { "name": "framework", "type": "bytes32" },
+            { "name": "pipelineTag", "type": "bytes32" },
+            { "name": "license", "type": "bytes32" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "latestMetadataCID",
+      "stateMutability": "view",
+      "inputs": [{ "name": "tokenId", "type": "uint256" }],
+      "outputs": [{ "name": "", "type": "string" }]
+    },
+    {
+      "type": "event",
+      "name": "ModelMinted",
+      "anonymous": false,
+      "inputs": [
+        { "name": "tokenId", "type": "uint256", "indexed": true },
+        { "name": "creator", "type": "address", "indexed": true },
+        { "name": "modelCID", "type": "string", "indexed": false },
+        { "name": "metadataCID", "type": "string", "indexed": false },
+        { "name": "pipelineTag", "type": "bytes32", "indexed": true },
+        { "name": "framework", "type": "bytes32", "indexed": false },
+        { "name": "license", "type": "bytes32", "indexed": false }
+      ]
+    },
+    {
+      "type": "event",
+      "name": "VersionAdded",
+      "anonymous": false,
+      "inputs": [
+        { "name": "tokenId", "type": "uint256", "indexed": true },
+        { "name": "versionIndex", "type": "uint256", "indexed": false },
+        { "name": "modelCID", "type": "string", "indexed": false },
+        { "name": "metadataCID", "type": "string", "indexed": false },
+        { "name": "changelog", "type": "string", "indexed": false }
+      ]
+    },
+    {
+      "type": "event",
+      "name": "ModelTagged",
+      "anonymous": false,
+      "inputs": [
+        { "name": "tokenId", "type": "uint256", "indexed": true },
+        { "name": "tag", "type": "bytes32", "indexed": true }
+      ]
+    }
+  ]
+}

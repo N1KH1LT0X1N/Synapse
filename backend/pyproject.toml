@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "synapse-backend"
+version = "0.4.1"
+description = "Synapse orchestrator + compute node (FastAPI)."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = [".."]
+filterwarnings = [
+  "ignore::DeprecationWarning:pkg_resources.*",
+  "ignore::DeprecationWarning:google.*",
+]
+addopts = "-ra --strict-markers"
+markers = [
+  "live_pinata: requires PINATA_JWT env + network",
+  "live_chain: requires ALCHEMY_SEPOLIA_RPC + deployed contracts",
+  "live_hf: downloads HuggingFace models on first run (~250MB)",
+]

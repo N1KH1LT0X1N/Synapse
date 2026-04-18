@@ -1,0 +1,80 @@
+{
+  "contractName": "UserWallet",
+  "abi": [
+    {
+      "type": "function",
+      "name": "balance",
+      "stateMutability": "view",
+      "inputs": [{ "name": "user", "type": "address" }],
+      "outputs": [{ "name": "", "type": "uint256" }]
+    },
+    {
+      "type": "function",
+      "name": "limits",
+      "stateMutability": "view",
+      "inputs": [{ "name": "user", "type": "address" }],
+      "outputs": [
+        { "name": "dailyLimit", "type": "uint128" },
+        { "name": "monthlyLimit", "type": "uint128" }
+      ]
+    },
+    {
+      "type": "function",
+      "name": "remainingDaily",
+      "stateMutability": "view",
+      "inputs": [{ "name": "user", "type": "address" }],
+      "outputs": [{ "name": "", "type": "uint256" }]
+    },
+    {
+      "type": "function",
+      "name": "remainingMonthly",
+      "stateMutability": "view",
+      "inputs": [{ "name": "user", "type": "address" }],
+      "outputs": [{ "name": "", "type": "uint256" }]
+    },
+    {
+      "type": "function",
+      "name": "deposit",
+      "stateMutability": "payable",
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "type": "function",
+      "name": "withdraw",
+      "stateMutability": "nonpayable",
+      "inputs": [{ "name": "amount", "type": "uint256" }],
+      "outputs": []
+    },
+    {
+      "type": "function",
+      "name": "setLimits",
+      "stateMutability": "nonpayable",
+      "inputs": [
+        { "name": "daily", "type": "uint128" },
+        { "name": "monthly", "type": "uint128" }
+      ],
+      "outputs": []
+    },
+    {
+      "type": "function",
+      "name": "credit",
+      "stateMutability": "payable",
+      "inputs": [
+        { "name": "user", "type": "address" },
+        { "name": "amount", "type": "uint256" }
+      ],
+      "outputs": []
+    },
+    {
+      "type": "function",
+      "name": "spendAndCheck",
+      "stateMutability": "nonpayable",
+      "inputs": [
+        { "name": "user", "type": "address" },
+        { "name": "amount", "type": "uint256" }
+      ],
+      "outputs": []
+    }
+  ]
+}
