@@ -8,9 +8,11 @@ stays in the routes themselves.
 from __future__ import annotations
 
 import asyncio
+import base64
+import binascii
 import time
 from collections import defaultdict, deque
-from typing import Deque
+from typing import Deque, NamedTuple
 
 from fastapi import HTTPException, Request
 
@@ -23,24 +25,76 @@ from ..shared.siwe import SiweVerificationError, verify_siwe
 # ---------------------------------------------------------------------------
 
 
-def require_siwe(request: Request) -> str:
-    """Parse + verify the canonical SIWE header pair.
+class SiweAuth(NamedTuple):
+    """Result of parsing + verifying the canonical SIWE auth header.
 
-    Transport (SCHEMAS §3.4 + §4):
-        Authorization: Bearer <EIP-4361 message>
-        X-Siwe-Signature: 0x<signature>
-
-    Returns the checksummed signer address. Raises HTTP 401 on any failure.
+    ``message`` and ``signature`` are returned alongside ``signer`` so callers
+    that need to relay them downstream (e.g. ``download`` → Lit sidecar) don't
+    have to re-parse the header.
     """
-    auth = request.headers.get("Authorization", "")
-    sig = request.headers.get("X-Siwe-Signature", "")
-    if not auth.startswith("Bearer ") or not sig.startswith("0x"):
-        raise HTTPException(401, "missing SIWE Authorization / X-Siwe-Signature headers")
-    message = auth[len("Bearer ") :].strip()
+
+    signer: str
+    message: str
+    signature: str
+
+
+def _parse_siwe_header(auth_header: str) -> tuple[str, str]:
+    """Decode the canonical ``Authorization: SIWE <base64(message)>.<signature>``
+    header into ``(message, signature)``.
+
+    Per docs/SCHEMAS.md §3.2 + §3.4 (v0.5.0):
+      - Single header, scheme is the literal ``SIWE`` (NOT ``Bearer``).
+      - Body is ``<base64(message)>.<signature>`` — standard base64 (not url-safe);
+        ``.`` is the literal separator. ``<signature>`` is a 0x-prefixed hex secp256k1.
+    Raises ``HTTPException(401)`` on any parse failure so callers always see a single
+    auth-failure code.
+    """
+    if not auth_header.startswith("SIWE "):
+        raise HTTPException(
+            401,
+            "missing or malformed Authorization header (want 'Authorization: SIWE <base64(message)>.<signature>')",
+        )
+    body = auth_header[len("SIWE ") :].strip()
+    # rsplit so a ``.`` inside the base64 alphabet (it can't, but defensive) doesn't
+    # split the wrong way.
+    if "." not in body:
+        raise HTTPException(401, "SIWE auth header missing '.' separator")
+    msg_b64, _, signature = body.rpartition(".")
+    if not msg_b64 or not signature:
+        raise HTTPException(401, "SIWE auth header has empty message or signature")
+    if not signature.startswith("0x"):
+        raise HTTPException(401, "SIWE signature must be 0x-prefixed hex")
     try:
-        return verify_siwe(message, sig)
+        message = base64.b64decode(msg_b64, validate=True).decode("utf-8")
+    except (binascii.Error, UnicodeDecodeError) as exc:
+        raise HTTPException(401, f"SIWE message base64 decode failed: {exc}") from exc
+    return message, signature
+
+
+def require_siwe_full(request: Request) -> SiweAuth:
+    """Parse + verify the SIWE header. Returns ``(signer, message, signature)``.
+
+    Use this when you need to forward the SIWE assertion downstream (e.g. to the
+    Lit sidecar's ``/decrypt``). For routes that only need the signer, use
+    :func:`require_siwe`.
+    """
+    message, signature = _parse_siwe_header(request.headers.get("Authorization", ""))
+    try:
+        signer = verify_siwe(message, signature)
     except SiweVerificationError as exc:
         raise HTTPException(401, f"invalid SIWE: {exc}") from exc
+    return SiweAuth(signer=signer, message=message, signature=signature)
+
+
+def require_siwe(request: Request) -> str:
+    """Parse + verify the canonical SIWE auth header. Returns checksummed signer.
+
+    Transport (SCHEMAS §3.2 + §3.4 + §4 — v0.5.0):
+        Authorization: SIWE <base64(message)>.<signature>
+
+    Raises HTTP 401 on any failure.
+    """
+    return require_siwe_full(request).signer
 
 
 # ---------------------------------------------------------------------------

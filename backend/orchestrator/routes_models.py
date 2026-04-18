@@ -18,7 +18,7 @@ from ..shared.chain import marketplace, modelnft
 from ..shared.ipfs import fetch_cid, fetch_json, pin_file, pin_json
 from ..shared.lit_client import LitSidecarError, decrypt, encrypt_for_token
 from ..shared.schemas import UploadResponse, VersionResponse
-from .deps import require_siwe
+from .deps import require_siwe, require_siwe_full
 
 router = APIRouter()
 log = logging.getLogger("synapse.orchestrator.models")
@@ -181,8 +181,11 @@ async def upload_model(  # noqa: PLR0913 - multipart form has many fields by des
             # sidecar reverses the encoding on /decrypt.
             ciphertext_bytes = enc["ciphertext"].encode("utf-8")
             lit_data_hash = enc["dataToEncryptHash"]
+            # Sidecar returns the ACL under `evmContractConditions` (Lit v7 custom-contract-call
+            # shape, see docs/SCHEMAS.md §7). Pin the JSON wrapper exactly so anyone reading
+            # `lit_access_control_conditions_cid` from IPFS can reverse it 1:1.
             lit_acl_cid = await pin_json(
-                {"accessControlConditions": enc["accessControlConditions"]},
+                {"evmContractConditions": enc["evmContractConditions"]},
                 f"acl-token-{predicted_token_id}",
             )
             syn["encrypted"] = True
@@ -232,9 +235,8 @@ async def create_new_version(  # noqa: PLR0913
 ) -> VersionResponse:
     """Owner-signed version bump. Frontend submits ``ModelNFT.addVersion(...)`` after.
 
-    SIWE transport (SCHEMAS §3.2 + §4):
-        Authorization: Bearer <EIP-4361 message>
-        X-Siwe-Signature: 0x<signature>
+    SIWE transport (SCHEMAS §3.2 + §4 — v0.5.0):
+        Authorization: SIWE <base64(message)>.<signature>
     Action field MUST be ``update version for model <token_id>``.
     """
     signer = require_siwe(request)
@@ -282,7 +284,7 @@ async def create_new_version(  # noqa: PLR0913
             syn["encrypted"] = True
             syn["lit_data_hash"] = lit_data_hash
             syn["lit_access_control_conditions_cid"] = await pin_json(
-                {"accessControlConditions": enc["accessControlConditions"]},
+                {"evmContractConditions": enc["evmContractConditions"]},
                 f"acl-token-{token_id}-v",
             )
         except LitSidecarError as exc:
@@ -323,11 +325,15 @@ async def create_new_version(  # noqa: PLR0913
 async def download(token_id: int, request: Request) -> StreamingResponse:
     """Stream (decrypted) weights to the SIWE-authenticated owner/subscriber.
 
-    SIWE transport: same as version. ACL mirrors Lit's ``hasAccess OR isActiveNode``,
-    but this route only honours ``hasAccess`` — nodes have a separate internal path
-    for warming weights (``model_cache.ensure_model_local``).
+    SIWE transport (SCHEMAS §3.4 — v0.5.0):
+        Authorization: SIWE <base64(message)>.<signature>
+
+    ACL mirrors Lit's ``hasAccess OR isActiveNode``, but this route only honours
+    ``hasAccess`` — nodes have a separate internal path for warming weights
+    (``model_cache.ensure_model_local`` → sidecar with empty user_* fields).
     """
-    user = require_siwe(request)
+    siwe = require_siwe_full(request)
+    user = siwe.signer
 
     import anyio
     allowed = await anyio.to_thread.run_sync(
@@ -355,13 +361,17 @@ async def download(token_id: int, request: Request) -> StreamingResponse:
         if not acl_cid:
             raise HTTPException(500, "encrypted model missing lit_access_control_conditions_cid")
         acl_obj = await fetch_json(acl_cid)
+        # Pinned ACL JSON shape (see upload_model above): {"evmContractConditions": [...]}.
+        # Tolerate legacy {"accessControlConditions": ...} blobs from pre-v0.5.0 metadata
+        # so older models pinned before the fix can still decrypt.
+        evm_acl = acl_obj.get("evmContractConditions") or acl_obj.get("accessControlConditions") or []
         raw = await decrypt(
             raw,
             syn["lit_data_hash"],
-            acl_obj["accessControlConditions"],
+            evm_acl,
             user_address=user,
-            user_signature=request.headers.get("X-Siwe-Signature", ""),
-            user_message=request.headers.get("Authorization", "")[len("Bearer ") :].strip(),
+            user_signature=siwe.signature,
+            user_message=siwe.message,
         )
 
     is_tar = bool(syn.get("is_tar_archive"))

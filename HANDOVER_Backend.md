@@ -1,7 +1,33 @@
 # Synapse Backend Handover
 
-**Date:** 2026-04-18  
-**Status:** Backend complete and production-ready. Waiting on external dependencies (contracts + node funding + Lit sidecar).
+**Date:** 2026-04-18 (v0.5.0 reconciliation)  
+**Status:** Backend complete + spec-compliant with `docs/SCHEMAS(1).md` v0.5.0.
+Waiting on external dependencies (contracts + node funding + Lit sidecar).
+
+## v0.5.0 reconciliation — backend changes since the last handover
+
+- **SIWE auth header (B2)** — canonical format is now
+  `Authorization: SIWE <base64(message)>.<signature>` (single header). The
+  legacy `Authorization: Bearer <msg>` + `X-Siwe-Signature: 0x...` form is
+  rejected. New helper `require_siwe_full()` returns the verified message
+  + signature so the download route can forward them to the Lit sidecar
+  without re-parsing.
+- **SIWE_EXPECTED_DOMAIN env (B3)** — the env var was renamed from
+  `SIWE_DOMAIN` and now has **no default**. Orchestrator refuses to verify
+  if unset. Set to `localhost:3000` in dev, the Vercel host in demo.
+- **Lit ACL field name (B1)** — backend now reads + writes
+  `evmContractConditions` everywhere (lit_client, routes_models upload +
+  version + download, node/model_cache). Pinned ACL JSON shape is
+  `{"evmContractConditions": [...]}`. Backward-compat fallback to
+  `accessControlConditions` is in place for any legacy ACL JSON.
+- **resultHash separator (B4)** — NUL byte (`\x00`) between the three
+  fields, not `||`. Locked by `tests/test_result_hash.py` with a
+  regression test against the legacy form.
+- **LIT_KILL_SWITCH (B6)** — mirrors the sidecar's parsing rules: `1`,
+  `true`, `yes`, `on` are all truthy (case-insensitive). Backend
+  pydantic-settings already accepts these.
+- **Test suite — 47 / 47 passing** (siwe, result_hash, schemas, health,
+  chain_helpers, rate_limiter, tokens, ipfs).
 
 ---
 
@@ -274,6 +300,8 @@ See [`backend/.env.example`](backend/.env.example) for the full matrix. Key vari
 | `BADGE_SBT_ADDRESS` | Yes (after deploy) | — | Deployed BadgeSBT contract |
 | `PINATA_JWT` | Yes | — | Pinata v3 JWT (network=public required) |
 | `IPFS_GATEWAY_URLS` | No | See example | CSV gateway list (dedicated Pinata first) |
+| `SIWE_EXPECTED_DOMAIN` | Yes (orchestrator) | — (fail-loud) | Must equal frontend `window.location.host` at signing time. Dev: `localhost:3000`. Demo: deployed Vercel host. v0.5.0 |
+| `SIWE_MAX_AGE_SECONDS` | No | 300 | Belt-and-braces age cap beyond library expiration check |
 
 ### Node-Specific
 
@@ -289,7 +317,7 @@ See [`backend/.env.example`](backend/.env.example) for the full matrix. Key vari
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
 | `LIT_SIDECAR` | No | http://localhost:7777 | Lit sidecar HTTP endpoint |
-| `LIT_KILL_SWITCH` | No | false | If true, skip encryption (use plaintext) |
+| `LIT_KILL_SWITCH` | No | false | Truthy values: `1`, `true`, `yes`, `on` (case-insensitive). Mirror this in `services/lit-agent/.env` so both sides agree. If true, skip encryption (use plaintext). |
 
 ---
 

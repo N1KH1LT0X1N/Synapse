@@ -158,9 +158,12 @@ async def execute(req: ExecuteRequest) -> ExecuteResponse:
     )
     latency_ms = int((time.time() - t0) * 1000)
 
-    # keccak256( utf8(prompt) || utf8(outputStr) || utf8(metadataCID) )  — SCHEMAS §6.
-    # Literal `||` separator — two ASCII pipe chars. No null-byte separators.
-    h = keccak(text=f"{req.prompt}||{output_str}||{req.metadataCID}")
+    # keccak256( utf8(prompt) || 0x00 || utf8(outputStr) || 0x00 || utf8(metadataCID) ) — SCHEMAS §6 v0.5.0.
+    # Single NUL byte separator: NUL never occurs in valid UTF-8 text, so field
+    # boundaries are unambiguous and concatenation ambiguity is eliminated without
+    # a length prefix. A third party can reproduce this hash from the three string
+    # inputs alone.
+    h = keccak(text=f"{req.prompt}\x00{output_str}\x00{req.metadataCID}")
     result_hash = "0x" + h.hex()
 
     # -- 5. Settle on-chain. Serialised by _tx_lock (one signer, one nonce stream).

@@ -2,10 +2,11 @@
 
 We build a real EIP-4361 message, sign it with a deterministic local key, and
 run it through :func:`verify_siwe`. This exercises:
-    - domain enforcement (``synapse.hackathon``)
+    - domain enforcement (``settings.siwe_expected_domain``)
     - expiration check
     - nonce LRU (replay prevention)
     - signer address recovery + checksum normalization
+    - fail-loud when SIWE_EXPECTED_DOMAIN is unset (v0.5.0)
 """
 
 from __future__ import annotations
@@ -21,6 +22,16 @@ from eth_utils import to_checksum_address
 from backend.settings import settings
 from backend.shared.siwe import SiweVerificationError, verify_siwe
 
+# Tests assume SIWE_EXPECTED_DOMAIN is configured. The empty default in
+# settings.py is the production-safety net; tests force a known value so the
+# message we build below matches what verify() expects.
+_TEST_DOMAIN = "localhost:3000"
+
+
+@pytest.fixture(autouse=True)
+def _siwe_domain_set(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(settings, "siwe_expected_domain", _TEST_DOMAIN)
+
 
 def _siwe_message(
     address: str,
@@ -33,13 +44,14 @@ def _siwe_message(
     issued_at = issued_at or datetime.now(timezone.utc)
     expiration = issued_at + expiration_delta
     # siwe-py is strict about the exact field order + blank line placement.
+    # URI scheme must match the domain's scheme (http for localhost in dev).
     return (
-        f"{settings.siwe_domain} wants you to sign in with your Ethereum account:\n"
+        f"{settings.siwe_expected_domain} wants you to sign in with your Ethereum account:\n"
         f"{address}\n"
         "\n"
         f"Authorize Synapse action: {action}\n"
         "\n"
-        "URI: https://synapse.hackathon\n"
+        f"URI: http://{settings.siwe_expected_domain}\n"
         "Version: 1\n"
         f"Chain ID: {settings.chain_id}\n"
         f"Nonce: {nonce}\n"
@@ -87,13 +99,26 @@ def test_verify_siwe_rejects_wrong_domain() -> None:
     nonce = _fresh_nonce()
     # Substitute a bogus domain in the message body.
     message = _siwe_message(addr, nonce=nonce).replace(
-        settings.siwe_domain, "evil.example"
+        settings.siwe_expected_domain, "evil.example"
     )
     # Re-sign the tampered message (attacker controls the key).
     _, sig = _sign(message, privkey)
 
     with pytest.raises(SiweVerificationError):
         verify_siwe(message, sig)
+
+
+def test_verify_siwe_fails_loud_when_expected_domain_unset(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """v0.5.0: missing SIWE_EXPECTED_DOMAIN must raise rather than silently pass.
+
+    The fail-loud check is the FIRST validation in `verify_siwe`, so any
+    well-formed-looking message + signature pair is enough to trigger it.
+    """
+    monkeypatch.setattr(settings, "siwe_expected_domain", "")
+    with pytest.raises(SiweVerificationError, match="SIWE_EXPECTED_DOMAIN"):
+        verify_siwe("placeholder message", "0x" + "00" * 65)
 
 
 def test_verify_siwe_rejects_expired_message() -> None:

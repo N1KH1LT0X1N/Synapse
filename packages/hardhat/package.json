@@ -13,11 +13,11 @@
     "size": "hardhat size-contracts",
     "node": "hardhat node",
     "deploy:local": "hardhat deploy --network localhost",
-    "deploy:mantle-sepolia": "hardhat deploy --network mantleSepolia",
+    "deploy:sepolia": "hardhat deploy --network sepolia",
     "seed:local": "hardhat run scripts/seed.ts --network localhost",
     "export-abis:local": "hardhat run scripts/export-abis.ts --network localhost",
-    "export-abis:mantle-sepolia": "hardhat run scripts/export-abis.ts --network mantleSepolia",
-    "verify:mantle-sepolia": "hardhat run scripts/verify.ts --network mantleSepolia"
+    "export-abis:sepolia": "hardhat run scripts/export-abis.ts --network sepolia",
+    "verify:sepolia": "hardhat run scripts/verify.ts --network sepolia"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",

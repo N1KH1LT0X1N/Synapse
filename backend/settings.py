@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     port: int = 8000
     frontend_url: str = "http://localhost:3000"
     # Optional: advertised via /health.version. Bumped when SCHEMA_VERSION changes.
-    version: str = "0.4.1"
+    version: str = "0.5.0"
 
     # --- chain ---
     alchemy_sepolia_rpc: str = ""
@@ -83,7 +83,11 @@ class Settings(BaseSettings):
     hf_hub_cache: str = "./.hf-cache"
 
     # --- auth ---
-    siwe_domain: str = "synapse.hackathon"
+    # SIWE domain MUST equal the frontend's `window.location.host` at signing time
+    # (e.g. "localhost:3000" in dev, "synapse.vercel.app" in demo). No default — if
+    # this isn't set the backend should refuse to verify, not silently use a stale
+    # placeholder that will mismatch every signed message. See docs/SCHEMAS.md §4 + §10.
+    siwe_expected_domain: str = ""
     # Max SIWE message age before we refuse it even if the library would accept.
     # Libraries enforce Expiration Time; this is a belt-and-braces cap.
     siwe_max_age_seconds: int = 300

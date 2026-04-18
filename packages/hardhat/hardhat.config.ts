@@ -17,14 +17,31 @@ import "solidity-coverage";
 
 // Named accounts resolved by hardhat-deploy. `deployer` receives all deployments;
 // `treasury` is the protocol-fee receiver injected into ModelNFT / Marketplace constructors.
+// `treasury` defaults to the deployer so live networks (which only ship a single
+// DEPLOYER_PRIVATE_KEY) don't fail with `_treasury=undefined`. Override per-network
+// by setting TREASURY_ADDRESS in the env, or by adding a named override below.
+const TREASURY_ADDRESS = process.env.TREASURY_ADDRESS;
+const treasuryEntry: { [network: string]: string | number } = {
+  default: 0,
+  hardhat: 1,
+  localhost: 1,
+};
+if (TREASURY_ADDRESS) treasuryEntry.sepolia = TREASURY_ADDRESS;
 const namedAccounts = {
   deployer: { default: 0 },
-  treasury: { default: 1 },
+  treasury: treasuryEntry,
 };
 
 const PK = process.env.DEPLOYER_PRIVATE_KEY;
-const MANTLE_SEPOLIA_RPC =
-  process.env.MANTLE_SEPOLIA_RPC ?? "https://rpc.sepolia.mantle.xyz";
+// Sepolia ETH (the canonical demo target — see docs/03_INFRA(1).md, backend/.env.example,
+// packages/ponder/.env.example). Resolved in priority order:
+//   1. SEPOLIA_RPC_URL — Hardhat 3 docs convention.
+//   2. ALCHEMY_SEPOLIA_RPC — what the rest of the monorepo (backend, scripts) already use.
+//   3. https://rpc.sepolia.org — public fallback (rate-limited; fine for `chain:deploy` once).
+const SEPOLIA_RPC =
+  process.env.SEPOLIA_RPC_URL ??
+  process.env.ALCHEMY_SEPOLIA_RPC ??
+  "https://rpc.sepolia.org";
 const ETHERSCAN_API_KEY = process.env.ETHERSCAN_API_KEY ?? "";
 
 const config: HardhatUserConfig = {
@@ -46,9 +63,11 @@ const config: HardhatUserConfig = {
     localhost: {
       url: "http://127.0.0.1:8545",
     },
-    mantleSepolia: {
-      url: MANTLE_SEPOLIA_RPC,
-      chainId: 5003,
+    // Sepolia ETH — primary demo target. Deployments land in deployments/sepolia/
+    // which is what scripts/sync-env.ts reads.
+    sepolia: {
+      url: SEPOLIA_RPC,
+      chainId: 11155111,
       accounts: PK ? [PK] : [],
     },
   },
@@ -65,27 +84,14 @@ const config: HardhatUserConfig = {
     runOnCompile: false,
     disambiguatePaths: false,
   },
-  // `@nomicfoundation/hardhat-verify` is loaded via hardhat-toolbox. The V2 Etherscan
-  // unified API covers Mantlescan; one key works across all supported chains.
+  // `@nomicfoundation/hardhat-verify` is loaded via hardhat-toolbox.
   // Reference: https://docs.etherscan.io/etherscan-v2
   etherscan: {
     apiKey: {
-      mantleSepolia: ETHERSCAN_API_KEY,
+      sepolia: ETHERSCAN_API_KEY,
     },
-    customChains: [
-      {
-        network: "mantleSepolia",
-        chainId: 5003,
-        urls: {
-          apiURL: "https://api-sepolia.mantlescan.xyz/api",
-          browserURL: "https://sepolia.mantlescan.xyz",
-        },
-      },
-    ],
   },
   sourcify: {
-    // Disabled by default because Mantle Sepolia is not in the public Sourcify
-    // registry yet; Etherscan verification alone is sufficient for the demo.
     enabled: false,
   },
 };

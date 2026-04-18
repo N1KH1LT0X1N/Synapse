@@ -1,0 +1,1790 @@
+{
+  "address": "0xd34d266772Fd9BCEb5C6d72fE4dd52611D2e9d75",
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "contract IModelNFT",
+          "name": "_modelNFT",
+          "type": "address"
+        },
+        {
+          "internalType": "contract IComputeRegistry",
+          "name": "_registry",
+          "type": "address"
+        },
+        {
+          "internalType": "contract IReputation",
+          "name": "_reputation",
+          "type": "address"
+        },
+        {
+          "internalType": "contract IBadgeSBT",
+          "name": "_badges",
+          "type": "address"
+        },
+        {
+          "internalType": "contract IUserWallet",
+          "name": "_wallet",
+          "type": "address"
+        },
+        {
+          "internalType": "address payable",
+          "name": "_treasury",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [],
+      "name": "EnforcedPause",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "ExpectedPause",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "sum",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "want",
+          "type": "uint256"
+        }
+      ],
+      "name": "MP_BpsMismatch",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "MP_CeilingOverflow",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint32",
+          "name": "given",
+          "type": "uint32"
+        },
+        {
+          "internalType": "uint32",
+          "name": "max",
+          "type": "uint32"
+        }
+      ],
+      "name": "MP_DurationTooLong",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "MP_DurationZero",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint16",
+          "name": "prev",
+          "type": "uint16"
+        },
+        {
+          "internalType": "uint16",
+          "name": "attempted",
+          "type": "uint16"
+        },
+        {
+          "internalType": "uint16",
+          "name": "maxDelta",
+          "type": "uint16"
+        }
+      ],
+      "name": "MP_FeeJumpTooLarge",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint16",
+          "name": "protocol",
+          "type": "uint16"
+        },
+        {
+          "internalType": "uint16",
+          "name": "node",
+          "type": "uint16"
+        },
+        {
+          "internalType": "uint16",
+          "name": "maxSum",
+          "type": "uint16"
+        }
+      ],
+      "name": "MP_FeeTooHigh",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "addrs",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "bps",
+          "type": "uint256"
+        }
+      ],
+      "name": "MP_LengthMismatch",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "MP_MaxTokensZero",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "tokenId",
+          "type": "uint256"
+        }
+      ],
+      "name": "MP_NotListed",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "caller",
+          "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "expected",
+          "type": "address"
+        }
+      ],
+      "name": "MP_NotSessionNode",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "MP_NotTokenOwner",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "MP_NothingToWithdraw",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "id",
+          "type": "bytes32"
+        }
+      ],
+      "name": "MP_SessionAlreadySettled",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint32",
+          "name": "createdAt",
+          "type": "uint32"
+        },
+        {
+          "internalType": "uint32",
+          "name": "nowTs",
+          "type": "uint32"
+        }
+      ],
+      "name": "MP_SessionNotExpired",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "id",
+          "type": "bytes32"
+        }
+      ],
+      "name": "MP_SessionNotFound",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "tokenId",
+          "type": "uint256"
+        }
+      ],
+      "name": "MP_SubNotOffered",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "sent",
+          "type": "uint256"
+        }
+      ],
+      "name": "MP_SubscriberMustPayZero",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "given",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "max",
+          "type": "uint256"
+        }
+      ],
+      "name": "MP_TooManyCollaborators",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "sent",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "need",
+          "type": "uint256"
+        }
+      ],
+      "name": "MP_Underpaid",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "MP_WithdrawFailed",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "MP_ZeroAddress",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "MP_ZeroPriceNotAllowed",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "owner",
+          "type": "address"
+        }
+      ],
+      "name": "OwnableInvalidOwner",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        }
+      ],
+      "name": "OwnableUnauthorizedAccount",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "ReentrancyGuardReentrantCall",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "tokenId",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "address[]",
+          "name": "payees",
+          "type": "address[]"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint16[]",
+          "name": "bps",
+          "type": "uint16[]"
+        }
+      ],
+      "name": "CollaboratorsSet",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "tokenId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "payee",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint8",
+          "name": "kind",
+          "type": "uint8"
+        }
+      ],
+      "name": "Distributed",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": false,
+          "internalType": "uint16",
+          "name": "prevProtocolBps",
+          "type": "uint16"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint16",
+          "name": "prevNodeBps",
+          "type": "uint16"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint16",
+          "name": "newProtocolBps",
+          "type": "uint16"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint16",
+          "name": "newNodeBps",
+          "type": "uint16"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "admin",
+          "type": "address"
+        }
+      ],
+      "name": "FeesChanged",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "sessionId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "tokenId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "user",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "address",
+          "name": "node",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint32",
+          "name": "maxTokens",
+          "type": "uint32"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint128",
+          "name": "escrow",
+          "type": "uint128"
+        }
+      ],
+      "name": "InferenceRequested",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "sessionId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint32",
+          "name": "inputTokens",
+          "type": "uint32"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint32",
+          "name": "outputTokens",
+          "type": "uint32"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "charged",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "refunded",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "bytes32",
+          "name": "resultHash",
+          "type": "bytes32"
+        }
+      ],
+      "name": "InferenceSettled",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "tokenId",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint96",
+          "name": "ppIn",
+          "type": "uint96"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint96",
+          "name": "ppOut",
+          "type": "uint96"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint96",
+          "name": "subDay",
+          "type": "uint96"
+        }
+      ],
+      "name": "ModelListed",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "previousOwner",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "newOwner",
+          "type": "address"
+        }
+      ],
+      "name": "OwnershipTransferred",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": false,
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        }
+      ],
+      "name": "Paused",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "user",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "tokenId",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint32",
+          "name": "expiry",
+          "type": "uint32"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "paid",
+          "type": "uint256"
+        }
+      ],
+      "name": "Subscribed",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": false,
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        }
+      ],
+      "name": "Unpaused",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "payee",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        }
+      ],
+      "name": "Withdrawable",
+      "type": "event"
+    },
+    {
+      "inputs": [],
+      "name": "BPS_DENOM",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "MAX_COLLABORATORS",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "MAX_FEE_DELTA_BPS",
+      "outputs": [
+        {
+          "internalType": "uint16",
+          "name": "",
+          "type": "uint16"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "MAX_FEE_SUM_BPS",
+      "outputs": [
+        {
+          "internalType": "uint16",
+          "name": "",
+          "type": "uint16"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "MAX_SUB_DAYS",
+      "outputs": [
+        {
+          "internalType": "uint32",
+          "name": "",
+          "type": "uint32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "SESSION_TIMEOUT",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "badges",
+      "outputs": [
+        {
+          "internalType": "contract IBadgeSBT",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "tokenId",
+          "type": "uint256"
+        }
+      ],
+      "name": "collaboratorsOf",
+      "outputs": [
+        {
+          "internalType": "address[]",
+          "name": "",
+          "type": "address[]"
+        },
+        {
+          "internalType": "uint16[]",
+          "name": "",
+          "type": "uint16[]"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "tokenId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "user",
+          "type": "address"
+        }
+      ],
+      "name": "hasAccess",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "tokenId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "user",
+          "type": "address"
+        }
+      ],
+      "name": "hasActiveSubscription",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "tokenId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint96",
+          "name": "ppIn",
+          "type": "uint96"
+        },
+        {
+          "internalType": "uint96",
+          "name": "ppOut",
+          "type": "uint96"
+        },
+        {
+          "internalType": "uint96",
+          "name": "subDay",
+          "type": "uint96"
+        }
+      ],
+      "name": "list",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "modelNFT",
+      "outputs": [
+        {
+          "internalType": "contract IModelNFT",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "nodeFeeBps",
+      "outputs": [
+        {
+          "internalType": "uint16",
+          "name": "",
+          "type": "uint16"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "owner",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "pause",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "paused",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "pendingWithdrawals",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "pricing",
+      "outputs": [
+        {
+          "internalType": "uint96",
+          "name": "pricePerInputToken",
+          "type": "uint96"
+        },
+        {
+          "internalType": "uint96",
+          "name": "pricePerOutputToken",
+          "type": "uint96"
+        },
+        {
+          "internalType": "bool",
+          "name": "listed",
+          "type": "bool"
+        },
+        {
+          "internalType": "uint96",
+          "name": "subscriptionPricePerDay",
+          "type": "uint96"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "protocolFeeBps",
+      "outputs": [
+        {
+          "internalType": "uint16",
+          "name": "",
+          "type": "uint16"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "tokenId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint32",
+          "name": "maxTokens",
+          "type": "uint32"
+        }
+      ],
+      "name": "purchaseInference",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "sessionId",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "payable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "tokenId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint32",
+          "name": "maxTokens",
+          "type": "uint32"
+        }
+      ],
+      "name": "quote",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "sessionId",
+          "type": "bytes32"
+        }
+      ],
+      "name": "reclaimExpiredSession",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "registry",
+      "outputs": [
+        {
+          "internalType": "contract IComputeRegistry",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "renounceOwnership",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "reputation",
+      "outputs": [
+        {
+          "internalType": "contract IReputation",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "sessions",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "tokenId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "user",
+          "type": "address"
+        },
+        {
+          "internalType": "uint32",
+          "name": "maxTokens",
+          "type": "uint32"
+        },
+        {
+          "internalType": "uint32",
+          "name": "inputTokens",
+          "type": "uint32"
+        },
+        {
+          "internalType": "uint32",
+          "name": "outputTokens",
+          "type": "uint32"
+        },
+        {
+          "internalType": "address",
+          "name": "node",
+          "type": "address"
+        },
+        {
+          "internalType": "uint32",
+          "name": "createdAt",
+          "type": "uint32"
+        },
+        {
+          "internalType": "bool",
+          "name": "settled",
+          "type": "bool"
+        },
+        {
+          "internalType": "uint128",
+          "name": "escrow",
+          "type": "uint128"
+        },
+        {
+          "internalType": "uint96",
+          "name": "ppInSnap",
+          "type": "uint96"
+        },
+        {
+          "internalType": "uint96",
+          "name": "ppOutSnap",
+          "type": "uint96"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "tokenId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address[]",
+          "name": "payees",
+          "type": "address[]"
+        },
+        {
+          "internalType": "uint16[]",
+          "name": "bps",
+          "type": "uint16[]"
+        }
+      ],
+      "name": "setCollaborators",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint16",
+          "name": "_protocolFeeBps",
+          "type": "uint16"
+        },
+        {
+          "internalType": "uint16",
+          "name": "_nodeFeeBps",
+          "type": "uint16"
+        }
+      ],
+      "name": "setFees",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address payable",
+          "name": "t",
+          "type": "address"
+        }
+      ],
+      "name": "setTreasury",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "sessionId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint32",
+          "name": "inputTokens",
+          "type": "uint32"
+        },
+        {
+          "internalType": "uint32",
+          "name": "outputTokens",
+          "type": "uint32"
+        },
+        {
+          "internalType": "uint32",
+          "name": "latencyMs",
+          "type": "uint32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "resultHash",
+          "type": "bytes32"
+        }
+      ],
+      "name": "settleInference",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "tokenId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint32",
+          "name": "daysCount",
+          "type": "uint32"
+        }
+      ],
+      "name": "subscribe",
+      "outputs": [],
+      "stateMutability": "payable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "subscriptionExpiry",
+      "outputs": [
+        {
+          "internalType": "uint32",
+          "name": "",
+          "type": "uint32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "newOwner",
+          "type": "address"
+        }
+      ],
+      "name": "transferOwnership",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "treasury",
+      "outputs": [
+        {
+          "internalType": "address payable",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "tokenId",
+          "type": "uint256"
+        }
+      ],
+      "name": "unlist",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "unpause",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "wallet",
+      "outputs": [
+        {
+          "internalType": "contract IUserWallet",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "withdraw",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    }
+  ],
+  "transactionHash": "0x0db43bb35f35d3d14b46d832f01655a79ece79f9678875f360ca8bf055db3652",
+  "receipt": {
+    "to": null,
+    "from": "0x8804A9117E087593F572764A6e40926feB7C9cbd",
+    "contractAddress": "0xd34d266772Fd9BCEb5C6d72fE4dd52611D2e9d75",
+    "transactionIndex": 145,
+    "gasUsed": "2855047",
+    "logsBloom": "0x00000000000100000000000000000000000000000000000000800000000000200000000000000000000000000000000000000000000000000000400040000000000000000000000000000000000000000001000000000000000000000000000000000000020000000000000000000800000000000000000000000000000000400000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000100000000000000000000000000000000000",
+    "blockHash": "0xf8a0f8c9c442834cce5c4232f247a301b20c2a6daaffb72c7f0c45778a1a1216",
+    "transactionHash": "0x0db43bb35f35d3d14b46d832f01655a79ece79f9678875f360ca8bf055db3652",
+    "logs": [
+      {
+        "transactionIndex": 145,
+        "blockNumber": 10686165,
+        "transactionHash": "0x0db43bb35f35d3d14b46d832f01655a79ece79f9678875f360ca8bf055db3652",
+        "address": "0xd34d266772Fd9BCEb5C6d72fE4dd52611D2e9d75",
+        "topics": [
+          "0x8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e0",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000008804a9117e087593f572764a6e40926feb7c9cbd"
+        ],
+        "data": "0x",
+        "logIndex": 551,
+        "blockHash": "0xf8a0f8c9c442834cce5c4232f247a301b20c2a6daaffb72c7f0c45778a1a1216"
+      }
+    ],
+    "blockNumber": 10686165,
+    "cumulativeGasUsed": "28573341",
+    "status": 1,
+    "byzantium": true
+  },
+  "args": [
+    "0x61EfC372b40a7E9883113A2f821B6ED222Bf1132",
+    "0x9D2496c6C3Ff1087098FfeBF9EcF766687DA470d",
+    "0xf60252CB400A381DBe230cb6CA69c05290FeD52E",
+    "0xE786a3fe8f1EDf5989065b17685608477daE5d93",
+    "0x6a23Fc3bA8606ED6648D96C51D578cAB12eE127b",
+    "0x8804A9117E087593F572764A6e40926feB7C9cbd"
+  ],
+  "numDeployments": 1,
+  "solcInputHash": "4343e8bfd2f65de26e8bef85a9014fcb",
+  "metadata": "{\"compiler\":{\"version\":\"0.8.26+commit.8a97fa7a\"},\"language\":\"Solidity\",\"output\":{\"abi\":[{\"inputs\":[{\"internalType\":\"contract IModelNFT\",\"name\":\"_modelNFT\",\"type\":\"address\"},{\"internalType\":\"contract IComputeRegistry\",\"name\":\"_registry\",\"type\":\"address\"},{\"internalType\":\"contract IReputation\",\"name\":\"_reputation\",\"type\":\"address\"},{\"internalType\":\"contract IBadgeSBT\",\"name\":\"_badges\",\"type\":\"address\"},{\"internalType\":\"contract IUserWallet\",\"name\":\"_wallet\",\"type\":\"address\"},{\"internalType\":\"address payable\",\"name\":\"_treasury\",\"type\":\"address\"}],\"stateMutability\":\"nonpayable\",\"type\":\"constructor\"},{\"inputs\":[],\"name\":\"EnforcedPause\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ExpectedPause\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"sum\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"want\",\"type\":\"uint256\"}],\"name\":\"MP_BpsMismatch\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MP_CeilingOverflow\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"given\",\"type\":\"uint32\"},{\"internalType\":\"uint32\",\"name\":\"max\",\"type\":\"uint32\"}],\"name\":\"MP_DurationTooLong\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MP_DurationZero\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint16\",\"name\":\"prev\",\"type\":\"uint16\"},{\"internalType\":\"uint16\",\"name\":\"attempted\",\"type\":\"uint16\"},{\"internalType\":\"uint16\",\"name\":\"maxDelta\",\"type\":\"uint16\"}],\"name\":\"MP_FeeJumpTooLarge\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint16\",\"name\":\"protocol\",\"type\":\"uint16\"},{\"internalType\":\"uint16\",\"name\":\"node\",\"type\":\"uint16\"},{\"internalType\":\"uint16\",\"name\":\"maxSum\",\"type\":\"uint16\"}],\"name\":\"MP_FeeTooHigh\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"addrs\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"bps\",\"type\":\"uint256\"}],\"name\":\"MP_LengthMismatch\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MP_MaxTokensZero\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"}],\"name\":\"MP_NotListed\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"caller\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"expected\",\"type\":\"address\"}],\"name\":\"MP_NotSessionNode\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MP_NotTokenOwner\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MP_NothingToWithdraw\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"id\",\"type\":\"bytes32\"}],\"name\":\"MP_SessionAlreadySettled\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"createdAt\",\"type\":\"uint32\"},{\"internalType\":\"uint32\",\"name\":\"nowTs\",\"type\":\"uint32\"}],\"name\":\"MP_SessionNotExpired\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"id\",\"type\":\"bytes32\"}],\"name\":\"MP_SessionNotFound\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"}],\"name\":\"MP_SubNotOffered\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"sent\",\"type\":\"uint256\"}],\"name\":\"MP_SubscriberMustPayZero\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"given\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"max\",\"type\":\"uint256\"}],\"name\":\"MP_TooManyCollaborators\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"sent\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"need\",\"type\":\"uint256\"}],\"name\":\"MP_Underpaid\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MP_WithdrawFailed\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MP_ZeroAddress\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MP_ZeroPriceNotAllowed\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"}],\"name\":\"OwnableInvalidOwner\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"OwnableUnauthorizedAccount\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ReentrancyGuardReentrantCall\",\"type\":\"error\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"address[]\",\"name\":\"payees\",\"type\":\"address[]\"},{\"indexed\":false,\"internalType\":\"uint16[]\",\"name\":\"bps\",\"type\":\"uint16[]\"}],\"name\":\"CollaboratorsSet\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"payee\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint8\",\"name\":\"kind\",\"type\":\"uint8\"}],\"name\":\"Distributed\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint16\",\"name\":\"prevProtocolBps\",\"type\":\"uint16\"},{\"indexed\":false,\"internalType\":\"uint16\",\"name\":\"prevNodeBps\",\"type\":\"uint16\"},{\"indexed\":false,\"internalType\":\"uint16\",\"name\":\"newProtocolBps\",\"type\":\"uint16\"},{\"indexed\":false,\"internalType\":\"uint16\",\"name\":\"newNodeBps\",\"type\":\"uint16\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"admin\",\"type\":\"address\"}],\"name\":\"FeesChanged\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"bytes32\",\"name\":\"sessionId\",\"type\":\"bytes32\"},{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"node\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint32\",\"name\":\"maxTokens\",\"type\":\"uint32\"},{\"indexed\":false,\"internalType\":\"uint128\",\"name\":\"escrow\",\"type\":\"uint128\"}],\"name\":\"InferenceRequested\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"bytes32\",\"name\":\"sessionId\",\"type\":\"bytes32\"},{\"indexed\":false,\"internalType\":\"uint32\",\"name\":\"inputTokens\",\"type\":\"uint32\"},{\"indexed\":false,\"internalType\":\"uint32\",\"name\":\"outputTokens\",\"type\":\"uint32\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"charged\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"refunded\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"bytes32\",\"name\":\"resultHash\",\"type\":\"bytes32\"}],\"name\":\"InferenceSettled\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint96\",\"name\":\"ppIn\",\"type\":\"uint96\"},{\"indexed\":false,\"internalType\":\"uint96\",\"name\":\"ppOut\",\"type\":\"uint96\"},{\"indexed\":false,\"internalType\":\"uint96\",\"name\":\"subDay\",\"type\":\"uint96\"}],\"name\":\"ModelListed\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"previousOwner\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"newOwner\",\"type\":\"address\"}],\"name\":\"OwnershipTransferred\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"Paused\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint32\",\"name\":\"expiry\",\"type\":\"uint32\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"paid\",\"type\":\"uint256\"}],\"name\":\"Subscribed\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"Unpaused\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"payee\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"Withdrawable\",\"type\":\"event\"},{\"inputs\":[],\"name\":\"BPS_DENOM\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"MAX_COLLABORATORS\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"MAX_FEE_DELTA_BPS\",\"outputs\":[{\"internalType\":\"uint16\",\"name\":\"\",\"type\":\"uint16\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"MAX_FEE_SUM_BPS\",\"outputs\":[{\"internalType\":\"uint16\",\"name\":\"\",\"type\":\"uint16\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"MAX_SUB_DAYS\",\"outputs\":[{\"internalType\":\"uint32\",\"name\":\"\",\"type\":\"uint32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"SESSION_TIMEOUT\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"badges\",\"outputs\":[{\"internalType\":\"contract IBadgeSBT\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"}],\"name\":\"collaboratorsOf\",\"outputs\":[{\"internalType\":\"address[]\",\"name\":\"\",\"type\":\"address[]\"},{\"internalType\":\"uint16[]\",\"name\":\"\",\"type\":\"uint16[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"}],\"name\":\"hasAccess\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"}],\"name\":\"hasActiveSubscription\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"},{\"internalType\":\"uint96\",\"name\":\"ppIn\",\"type\":\"uint96\"},{\"internalType\":\"uint96\",\"name\":\"ppOut\",\"type\":\"uint96\"},{\"internalType\":\"uint96\",\"name\":\"subDay\",\"type\":\"uint96\"}],\"name\":\"list\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"modelNFT\",\"outputs\":[{\"internalType\":\"contract IModelNFT\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"nodeFeeBps\",\"outputs\":[{\"internalType\":\"uint16\",\"name\":\"\",\"type\":\"uint16\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"owner\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"pause\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"paused\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"pendingWithdrawals\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"name\":\"pricing\",\"outputs\":[{\"internalType\":\"uint96\",\"name\":\"pricePerInputToken\",\"type\":\"uint96\"},{\"internalType\":\"uint96\",\"name\":\"pricePerOutputToken\",\"type\":\"uint96\"},{\"internalType\":\"bool\",\"name\":\"listed\",\"type\":\"bool\"},{\"internalType\":\"uint96\",\"name\":\"subscriptionPricePerDay\",\"type\":\"uint96\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"protocolFeeBps\",\"outputs\":[{\"internalType\":\"uint16\",\"name\":\"\",\"type\":\"uint16\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"},{\"internalType\":\"uint32\",\"name\":\"maxTokens\",\"type\":\"uint32\"}],\"name\":\"purchaseInference\",\"outputs\":[{\"internalType\":\"bytes32\",\"name\":\"sessionId\",\"type\":\"bytes32\"}],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"},{\"internalType\":\"uint32\",\"name\":\"maxTokens\",\"type\":\"uint32\"}],\"name\":\"quote\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"sessionId\",\"type\":\"bytes32\"}],\"name\":\"reclaimExpiredSession\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"registry\",\"outputs\":[{\"internalType\":\"contract IComputeRegistry\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"renounceOwnership\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"reputation\",\"outputs\":[{\"internalType\":\"contract IReputation\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"\",\"type\":\"bytes32\"}],\"name\":\"sessions\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"},{\"internalType\":\"uint32\",\"name\":\"maxTokens\",\"type\":\"uint32\"},{\"internalType\":\"uint32\",\"name\":\"inputTokens\",\"type\":\"uint32\"},{\"internalType\":\"uint32\",\"name\":\"outputTokens\",\"type\":\"uint32\"},{\"internalType\":\"address\",\"name\":\"node\",\"type\":\"address\"},{\"internalType\":\"uint32\",\"name\":\"createdAt\",\"type\":\"uint32\"},{\"internalType\":\"bool\",\"name\":\"settled\",\"type\":\"bool\"},{\"internalType\":\"uint128\",\"name\":\"escrow\",\"type\":\"uint128\"},{\"internalType\":\"uint96\",\"name\":\"ppInSnap\",\"type\":\"uint96\"},{\"internalType\":\"uint96\",\"name\":\"ppOutSnap\",\"type\":\"uint96\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"},{\"internalType\":\"address[]\",\"name\":\"payees\",\"type\":\"address[]\"},{\"internalType\":\"uint16[]\",\"name\":\"bps\",\"type\":\"uint16[]\"}],\"name\":\"setCollaborators\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint16\",\"name\":\"_protocolFeeBps\",\"type\":\"uint16\"},{\"internalType\":\"uint16\",\"name\":\"_nodeFeeBps\",\"type\":\"uint16\"}],\"name\":\"setFees\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address payable\",\"name\":\"t\",\"type\":\"address\"}],\"name\":\"setTreasury\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"sessionId\",\"type\":\"bytes32\"},{\"internalType\":\"uint32\",\"name\":\"inputTokens\",\"type\":\"uint32\"},{\"internalType\":\"uint32\",\"name\":\"outputTokens\",\"type\":\"uint32\"},{\"internalType\":\"uint32\",\"name\":\"latencyMs\",\"type\":\"uint32\"},{\"internalType\":\"bytes32\",\"name\":\"resultHash\",\"type\":\"bytes32\"}],\"name\":\"settleInference\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"},{\"internalType\":\"uint32\",\"name\":\"daysCount\",\"type\":\"uint32\"}],\"name\":\"subscribe\",\"outputs\":[],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"subscriptionExpiry\",\"outputs\":[{\"internalType\":\"uint32\",\"name\":\"\",\"type\":\"uint32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"newOwner\",\"type\":\"address\"}],\"name\":\"transferOwnership\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"treasury\",\"outputs\":[{\"internalType\":\"address payable\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"}],\"name\":\"unlist\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"unpause\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"wallet\",\"outputs\":[{\"internalType\":\"contract IUserWallet\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"withdraw\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"}],\"devdoc\":{\"errors\":{\"EnforcedPause()\":[{\"details\":\"The operation failed because the contract is paused.\"}],\"ExpectedPause()\":[{\"details\":\"The operation failed because the contract is not paused.\"}],\"OwnableInvalidOwner(address)\":[{\"details\":\"The owner is not a valid owner account. (eg. `address(0)`)\"}],\"OwnableUnauthorizedAccount(address)\":[{\"details\":\"The caller account is not authorized to perform an operation.\"}],\"ReentrancyGuardReentrantCall()\":[{\"details\":\"Unauthorized reentrant call.\"}]},\"events\":{\"Paused(address)\":{\"details\":\"Emitted when the pause is triggered by `account`.\"},\"Unpaused(address)\":{\"details\":\"Emitted when the pause is lifted by `account`.\"}},\"kind\":\"dev\",\"methods\":{\"owner()\":{\"details\":\"Returns the address of the current owner.\"},\"paused()\":{\"details\":\"Returns true if the contract is paused, and false otherwise.\"},\"renounceOwnership()\":{\"details\":\"Leaves the contract without owner. It will not be possible to call `onlyOwner` functions. Can only be called by the current owner. NOTE: Renouncing ownership will leave the contract without an owner, thereby disabling any functionality that is only available to the owner.\"},\"setFees(uint16,uint16)\":{\"details\":\"Caps:  - Absolute: `_protocol + _node <= MAX_FEE_SUM_BPS` (30%) \\u2014 hard ceiling.  - Per-call delta: each component can rise by at most `MAX_FEE_DELTA_BPS` (+1pp)    per call. Lowering fees is unconstrained (only increases are rate-limited). To raise protocol fee 2.5% \\u2192 5%, owner must call 3 times across 3 blocks \\u2014 a soft timelock giving subscribers warning via the `FeesChanged` event.\"},\"settleInference(bytes32,uint32,uint32,uint32,bytes32)\":{\"details\":\"ESCROW_CAP invariant: `charged <= escrow` always \\u2014 integer-cap before distribute.\"},\"subscribe(uint256,uint32)\":{\"details\":\"Pre-pays one node via `_distribute` \\u2014 that node is selected at subscribe time. Future inferences within the sub window are 0-cost (see `purchaseInference`).\"},\"transferOwnership(address)\":{\"details\":\"Transfers ownership of the contract to a new account (`newOwner`). Can only be called by the current owner.\"}},\"stateVariables\":{\"MAX_FEE_DELTA_BPS\":{\"details\":\"Per-call ceiling on fee INCREASES. Lowering fees is unconstrained. With this cap, 2.5% \\u2192 5% requires 3 separate txs across 3 blocks \\u2014 a soft timelock giving active subscribers a visible warning trail (see `FeesChanged`). Docs \\u00a74.6.\"}},\"title\":\"Marketplace \\u2014 Synapse hub: list, subscribe, per-call inference, settle, reclaim.\",\"version\":1},\"userdoc\":{\"events\":{\"FeesChanged(uint16,uint16,uint16,uint16,address)\":{\"notice\":\"Emitted whenever the owner modifies protocol/node fees. Frontends MUST subscribe and surface the diff to active subscribers before their next renewal.\"}},\"kind\":\"user\",\"methods\":{\"list(uint256,uint96,uint96,uint96)\":{\"notice\":\"List a model. Zero-price tuple is reserved as unlist signal \\u2192 reverts.\"},\"purchaseInference(uint256,uint32)\":{\"notice\":\"Escrow up to the ceiling cost; open a session; return sessionId.\"},\"reclaimExpiredSession(bytes32)\":{\"notice\":\"Anyone can reclaim a stuck session after SESSION_TIMEOUT. Credits ALL escrow back to the original user and slashes the node's successRate via `recordCall(_, false, 0)`.\"},\"setFees(uint16,uint16)\":{\"notice\":\"Owner-only fee update with anti-rug rate-limiting.\"},\"settleInference(bytes32,uint32,uint32,uint32,bytes32)\":{\"notice\":\"Node reports actual token usage; settles escrow, distributes, refunds excess.\"},\"subscribe(uint256,uint32)\":{\"notice\":\"Subscribe for `daysCount` days. Extends any existing sub (monotonic).\"}},\"notice\":\"All fund movement uses pull-payment (`pendingWithdrawals` + `withdraw()`). Pause gates new spending only; unwinds (`settleInference`, `reclaimExpiredSession`, `withdraw`) are always open so funds cannot strand.\",\"version\":1}},\"settings\":{\"compilationTarget\":{\"contracts/Marketplace.sol\":\"Marketplace\"},\"evmVersion\":\"cancun\",\"libraries\":{},\"metadata\":{\"bytecodeHash\":\"ipfs\",\"useLiteralContent\":true},\"optimizer\":{\"enabled\":true,\"runs\":200},\"remappings\":[],\"viaIR\":true},\"sources\":{\"@openzeppelin/contracts/access/Ownable.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.0) (access/Ownable.sol)\\n\\npragma solidity ^0.8.20;\\n\\nimport {Context} from \\\"../utils/Context.sol\\\";\\n\\n/**\\n * @dev Contract module which provides a basic access control mechanism, where\\n * there is an account (an owner) that can be granted exclusive access to\\n * specific functions.\\n *\\n * The initial owner is set to the address provided by the deployer. This can\\n * later be changed with {transferOwnership}.\\n *\\n * This module is used through inheritance. It will make available the modifier\\n * `onlyOwner`, which can be applied to your functions to restrict their use to\\n * the owner.\\n */\\nabstract contract Ownable is Context {\\n    address private _owner;\\n\\n    /**\\n     * @dev The caller account is not authorized to perform an operation.\\n     */\\n    error OwnableUnauthorizedAccount(address account);\\n\\n    /**\\n     * @dev The owner is not a valid owner account. (eg. `address(0)`)\\n     */\\n    error OwnableInvalidOwner(address owner);\\n\\n    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);\\n\\n    /**\\n     * @dev Initializes the contract setting the address provided by the deployer as the initial owner.\\n     */\\n    constructor(address initialOwner) {\\n        if (initialOwner == address(0)) {\\n            revert OwnableInvalidOwner(address(0));\\n        }\\n        _transferOwnership(initialOwner);\\n    }\\n\\n    /**\\n     * @dev Throws if called by any account other than the owner.\\n     */\\n    modifier onlyOwner() {\\n        _checkOwner();\\n        _;\\n    }\\n\\n    /**\\n     * @dev Returns the address of the current owner.\\n     */\\n    function owner() public view virtual returns (address) {\\n        return _owner;\\n    }\\n\\n    /**\\n     * @dev Throws if the sender is not the owner.\\n     */\\n    function _checkOwner() internal view virtual {\\n        if (owner() != _msgSender()) {\\n            revert OwnableUnauthorizedAccount(_msgSender());\\n        }\\n    }\\n\\n    /**\\n     * @dev Leaves the contract without owner. It will not be possible to call\\n     * `onlyOwner` functions. Can only be called by the current owner.\\n     *\\n     * NOTE: Renouncing ownership will leave the contract without an owner,\\n     * thereby disabling any functionality that is only available to the owner.\\n     */\\n    function renounceOwnership() public virtual onlyOwner {\\n        _transferOwnership(address(0));\\n    }\\n\\n    /**\\n     * @dev Transfers ownership of the contract to a new account (`newOwner`).\\n     * Can only be called by the current owner.\\n     */\\n    function transferOwnership(address newOwner) public virtual onlyOwner {\\n        if (newOwner == address(0)) {\\n            revert OwnableInvalidOwner(address(0));\\n        }\\n        _transferOwnership(newOwner);\\n    }\\n\\n    /**\\n     * @dev Transfers ownership of the contract to a new account (`newOwner`).\\n     * Internal function without access restriction.\\n     */\\n    function _transferOwnership(address newOwner) internal virtual {\\n        address oldOwner = _owner;\\n        _owner = newOwner;\\n        emit OwnershipTransferred(oldOwner, newOwner);\\n    }\\n}\\n\",\"keccak256\":\"0xff6d0bb2e285473e5311d9d3caacb525ae3538a80758c10649a4d61029b017bb\",\"license\":\"MIT\"},\"@openzeppelin/contracts/utils/Context.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.1) (utils/Context.sol)\\n\\npragma solidity ^0.8.20;\\n\\n/**\\n * @dev Provides information about the current execution context, including the\\n * sender of the transaction and its data. While these are generally available\\n * via msg.sender and msg.data, they should not be accessed in such a direct\\n * manner, since when dealing with meta-transactions the account sending and\\n * paying for execution may not be the actual sender (as far as an application\\n * is concerned).\\n *\\n * This contract is only required for intermediate, library-like contracts.\\n */\\nabstract contract Context {\\n    function _msgSender() internal view virtual returns (address) {\\n        return msg.sender;\\n    }\\n\\n    function _msgData() internal view virtual returns (bytes calldata) {\\n        return msg.data;\\n    }\\n\\n    function _contextSuffixLength() internal view virtual returns (uint256) {\\n        return 0;\\n    }\\n}\\n\",\"keccak256\":\"0x493033a8d1b176a037b2cc6a04dad01a5c157722049bbecf632ca876224dd4b2\",\"license\":\"MIT\"},\"@openzeppelin/contracts/utils/Pausable.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.3.0) (utils/Pausable.sol)\\n\\npragma solidity ^0.8.20;\\n\\nimport {Context} from \\\"../utils/Context.sol\\\";\\n\\n/**\\n * @dev Contract module which allows children to implement an emergency stop\\n * mechanism that can be triggered by an authorized account.\\n *\\n * This module is used through inheritance. It will make available the\\n * modifiers `whenNotPaused` and `whenPaused`, which can be applied to\\n * the functions of your contract. Note that they will not be pausable by\\n * simply including this module, only once the modifiers are put in place.\\n */\\nabstract contract Pausable is Context {\\n    bool private _paused;\\n\\n    /**\\n     * @dev Emitted when the pause is triggered by `account`.\\n     */\\n    event Paused(address account);\\n\\n    /**\\n     * @dev Emitted when the pause is lifted by `account`.\\n     */\\n    event Unpaused(address account);\\n\\n    /**\\n     * @dev The operation failed because the contract is paused.\\n     */\\n    error EnforcedPause();\\n\\n    /**\\n     * @dev The operation failed because the contract is not paused.\\n     */\\n    error ExpectedPause();\\n\\n    /**\\n     * @dev Modifier to make a function callable only when the contract is not paused.\\n     *\\n     * Requirements:\\n     *\\n     * - The contract must not be paused.\\n     */\\n    modifier whenNotPaused() {\\n        _requireNotPaused();\\n        _;\\n    }\\n\\n    /**\\n     * @dev Modifier to make a function callable only when the contract is paused.\\n     *\\n     * Requirements:\\n     *\\n     * - The contract must be paused.\\n     */\\n    modifier whenPaused() {\\n        _requirePaused();\\n        _;\\n    }\\n\\n    /**\\n     * @dev Returns true if the contract is paused, and false otherwise.\\n     */\\n    function paused() public view virtual returns (bool) {\\n        return _paused;\\n    }\\n\\n    /**\\n     * @dev Throws if the contract is paused.\\n     */\\n    function _requireNotPaused() internal view virtual {\\n        if (paused()) {\\n            revert EnforcedPause();\\n        }\\n    }\\n\\n    /**\\n     * @dev Throws if the contract is not paused.\\n     */\\n    function _requirePaused() internal view virtual {\\n        if (!paused()) {\\n            revert ExpectedPause();\\n        }\\n    }\\n\\n    /**\\n     * @dev Triggers stopped state.\\n     *\\n     * Requirements:\\n     *\\n     * - The contract must not be paused.\\n     */\\n    function _pause() internal virtual whenNotPaused {\\n        _paused = true;\\n        emit Paused(_msgSender());\\n    }\\n\\n    /**\\n     * @dev Returns to normal state.\\n     *\\n     * Requirements:\\n     *\\n     * - The contract must be paused.\\n     */\\n    function _unpause() internal virtual whenPaused {\\n        _paused = false;\\n        emit Unpaused(_msgSender());\\n    }\\n}\\n\",\"keccak256\":\"0xdb484371dfbb848cb6f5d70464e9ac9b2900e4164ead76bbce4fef0b44bcc68f\",\"license\":\"MIT\"},\"@openzeppelin/contracts/utils/ReentrancyGuardTransient.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.5.0) (utils/ReentrancyGuardTransient.sol)\\n\\npragma solidity ^0.8.24;\\n\\nimport {TransientSlot} from \\\"./TransientSlot.sol\\\";\\n\\n/**\\n * @dev Variant of {ReentrancyGuard} that uses transient storage.\\n *\\n * NOTE: This variant only works on networks where EIP-1153 is available.\\n *\\n * _Available since v5.1._\\n *\\n * @custom:stateless\\n */\\nabstract contract ReentrancyGuardTransient {\\n    using TransientSlot for *;\\n\\n    // keccak256(abi.encode(uint256(keccak256(\\\"openzeppelin.storage.ReentrancyGuard\\\")) - 1)) & ~bytes32(uint256(0xff))\\n    bytes32 private constant REENTRANCY_GUARD_STORAGE =\\n        0x9b779b17422d0df92223018b32b4d1fa46e071723d6817e2486d003becc55f00;\\n\\n    /**\\n     * @dev Unauthorized reentrant call.\\n     */\\n    error ReentrancyGuardReentrantCall();\\n\\n    /**\\n     * @dev Prevents a contract from calling itself, directly or indirectly.\\n     * Calling a `nonReentrant` function from another `nonReentrant`\\n     * function is not supported. It is possible to prevent this from happening\\n     * by making the `nonReentrant` function external, and making it call a\\n     * `private` function that does the actual work.\\n     */\\n    modifier nonReentrant() {\\n        _nonReentrantBefore();\\n        _;\\n        _nonReentrantAfter();\\n    }\\n\\n    /**\\n     * @dev A `view` only version of {nonReentrant}. Use to block view functions\\n     * from being called, preventing reading from inconsistent contract state.\\n     *\\n     * CAUTION: This is a \\\"view\\\" modifier and does not change the reentrancy\\n     * status. Use it only on view functions. For payable or non-payable functions,\\n     * use the standard {nonReentrant} modifier instead.\\n     */\\n    modifier nonReentrantView() {\\n        _nonReentrantBeforeView();\\n        _;\\n    }\\n\\n    function _nonReentrantBeforeView() private view {\\n        if (_reentrancyGuardEntered()) {\\n            revert ReentrancyGuardReentrantCall();\\n        }\\n    }\\n\\n    function _nonReentrantBefore() private {\\n        // On the first call to nonReentrant, REENTRANCY_GUARD_STORAGE.asBoolean().tload() will be false\\n        _nonReentrantBeforeView();\\n\\n        // Any calls to nonReentrant after this point will fail\\n        _reentrancyGuardStorageSlot().asBoolean().tstore(true);\\n    }\\n\\n    function _nonReentrantAfter() private {\\n        _reentrancyGuardStorageSlot().asBoolean().tstore(false);\\n    }\\n\\n    /**\\n     * @dev Returns true if the reentrancy guard is currently set to \\\"entered\\\", which indicates there is a\\n     * `nonReentrant` function in the call stack.\\n     */\\n    function _reentrancyGuardEntered() internal view returns (bool) {\\n        return _reentrancyGuardStorageSlot().asBoolean().tload();\\n    }\\n\\n    function _reentrancyGuardStorageSlot() internal pure virtual returns (bytes32) {\\n        return REENTRANCY_GUARD_STORAGE;\\n    }\\n}\\n\",\"keccak256\":\"0x8b95459390767d84c984d18faee298ce913e69cf0be8d2fe7785e2ad487ffed8\",\"license\":\"MIT\"},\"@openzeppelin/contracts/utils/TransientSlot.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.3.0) (utils/TransientSlot.sol)\\n// This file was procedurally generated from scripts/generate/templates/TransientSlot.js.\\n\\npragma solidity ^0.8.24;\\n\\n/**\\n * @dev Library for reading and writing value-types to specific transient storage slots.\\n *\\n * Transient slots are often used to store temporary values that are removed after the current transaction.\\n * This library helps with reading and writing to such slots without the need for inline assembly.\\n *\\n *  * Example reading and writing values using transient storage:\\n * ```solidity\\n * contract Lock {\\n *     using TransientSlot for *;\\n *\\n *     // Define the slot. Alternatively, use the SlotDerivation library to derive the slot.\\n *     bytes32 internal constant _LOCK_SLOT = 0xf4678858b2b588224636b8522b729e7722d32fc491da849ed75b3fdf3c84f542;\\n *\\n *     modifier locked() {\\n *         require(!_LOCK_SLOT.asBoolean().tload());\\n *\\n *         _LOCK_SLOT.asBoolean().tstore(true);\\n *         _;\\n *         _LOCK_SLOT.asBoolean().tstore(false);\\n *     }\\n * }\\n * ```\\n *\\n * TIP: Consider using this library along with {SlotDerivation}.\\n */\\nlibrary TransientSlot {\\n    /**\\n     * @dev UDVT that represents a slot holding an address.\\n     */\\n    type AddressSlot is bytes32;\\n\\n    /**\\n     * @dev Cast an arbitrary slot to a AddressSlot.\\n     */\\n    function asAddress(bytes32 slot) internal pure returns (AddressSlot) {\\n        return AddressSlot.wrap(slot);\\n    }\\n\\n    /**\\n     * @dev UDVT that represents a slot holding a bool.\\n     */\\n    type BooleanSlot is bytes32;\\n\\n    /**\\n     * @dev Cast an arbitrary slot to a BooleanSlot.\\n     */\\n    function asBoolean(bytes32 slot) internal pure returns (BooleanSlot) {\\n        return BooleanSlot.wrap(slot);\\n    }\\n\\n    /**\\n     * @dev UDVT that represents a slot holding a bytes32.\\n     */\\n    type Bytes32Slot is bytes32;\\n\\n    /**\\n     * @dev Cast an arbitrary slot to a Bytes32Slot.\\n     */\\n    function asBytes32(bytes32 slot) internal pure returns (Bytes32Slot) {\\n        return Bytes32Slot.wrap(slot);\\n    }\\n\\n    /**\\n     * @dev UDVT that represents a slot holding a uint256.\\n     */\\n    type Uint256Slot is bytes32;\\n\\n    /**\\n     * @dev Cast an arbitrary slot to a Uint256Slot.\\n     */\\n    function asUint256(bytes32 slot) internal pure returns (Uint256Slot) {\\n        return Uint256Slot.wrap(slot);\\n    }\\n\\n    /**\\n     * @dev UDVT that represents a slot holding a int256.\\n     */\\n    type Int256Slot is bytes32;\\n\\n    /**\\n     * @dev Cast an arbitrary slot to a Int256Slot.\\n     */\\n    function asInt256(bytes32 slot) internal pure returns (Int256Slot) {\\n        return Int256Slot.wrap(slot);\\n    }\\n\\n    /**\\n     * @dev Load the value held at location `slot` in transient storage.\\n     */\\n    function tload(AddressSlot slot) internal view returns (address value) {\\n        assembly (\\\"memory-safe\\\") {\\n            value := tload(slot)\\n        }\\n    }\\n\\n    /**\\n     * @dev Store `value` at location `slot` in transient storage.\\n     */\\n    function tstore(AddressSlot slot, address value) internal {\\n        assembly (\\\"memory-safe\\\") {\\n            tstore(slot, value)\\n        }\\n    }\\n\\n    /**\\n     * @dev Load the value held at location `slot` in transient storage.\\n     */\\n    function tload(BooleanSlot slot) internal view returns (bool value) {\\n        assembly (\\\"memory-safe\\\") {\\n            value := tload(slot)\\n        }\\n    }\\n\\n    /**\\n     * @dev Store `value` at location `slot` in transient storage.\\n     */\\n    function tstore(BooleanSlot slot, bool value) internal {\\n        assembly (\\\"memory-safe\\\") {\\n            tstore(slot, value)\\n        }\\n    }\\n\\n    /**\\n     * @dev Load the value held at location `slot` in transient storage.\\n     */\\n    function tload(Bytes32Slot slot) internal view returns (bytes32 value) {\\n        assembly (\\\"memory-safe\\\") {\\n            value := tload(slot)\\n        }\\n    }\\n\\n    /**\\n     * @dev Store `value` at location `slot` in transient storage.\\n     */\\n    function tstore(Bytes32Slot slot, bytes32 value) internal {\\n        assembly (\\\"memory-safe\\\") {\\n            tstore(slot, value)\\n        }\\n    }\\n\\n    /**\\n     * @dev Load the value held at location `slot` in transient storage.\\n     */\\n    function tload(Uint256Slot slot) internal view returns (uint256 value) {\\n        assembly (\\\"memory-safe\\\") {\\n            value := tload(slot)\\n        }\\n    }\\n\\n    /**\\n     * @dev Store `value` at location `slot` in transient storage.\\n     */\\n    function tstore(Uint256Slot slot, uint256 value) internal {\\n        assembly (\\\"memory-safe\\\") {\\n            tstore(slot, value)\\n        }\\n    }\\n\\n    /**\\n     * @dev Load the value held at location `slot` in transient storage.\\n     */\\n    function tload(Int256Slot slot) internal view returns (int256 value) {\\n        assembly (\\\"memory-safe\\\") {\\n            value := tload(slot)\\n        }\\n    }\\n\\n    /**\\n     * @dev Store `value` at location `slot` in transient storage.\\n     */\\n    function tstore(Int256Slot slot, int256 value) internal {\\n        assembly (\\\"memory-safe\\\") {\\n            tstore(slot, value)\\n        }\\n    }\\n}\\n\",\"keccak256\":\"0xac673fa1e374d9e6107504af363333e3e5f6344d2e83faf57d9bfd41d77cc946\",\"license\":\"MIT\"},\"contracts/Marketplace.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\npragma solidity 0.8.26;\\n\\nimport {Ownable} from \\\"@openzeppelin/contracts/access/Ownable.sol\\\";\\nimport {Pausable} from \\\"@openzeppelin/contracts/utils/Pausable.sol\\\";\\nimport {ReentrancyGuardTransient} from \\\"@openzeppelin/contracts/utils/ReentrancyGuardTransient.sol\\\";\\n\\nimport {IModelNFT} from \\\"./interfaces/IModelNFT.sol\\\";\\nimport {IComputeRegistry} from \\\"./interfaces/IComputeRegistry.sol\\\";\\nimport {IReputation} from \\\"./interfaces/IReputation.sol\\\";\\nimport {IBadgeSBT} from \\\"./interfaces/IBadgeSBT.sol\\\";\\nimport {IUserWallet} from \\\"./interfaces/IUserWallet.sol\\\";\\n\\n/// @title Marketplace \\u2014 Synapse hub: list, subscribe, per-call inference, settle, reclaim.\\n/// @notice All fund movement uses pull-payment (`pendingWithdrawals` + `withdraw()`). Pause\\n/// gates new spending only; unwinds (`settleInference`, `reclaimExpiredSession`, `withdraw`)\\n/// are always open so funds cannot strand.\\ncontract Marketplace is Ownable, Pausable, ReentrancyGuardTransient {\\n    uint256 public constant MAX_COLLABORATORS = 10;\\n    uint256 public constant SESSION_TIMEOUT   = 1 hours;\\n    uint256 public constant BPS_DENOM         = 10_000;\\n    uint16  public constant MAX_FEE_SUM_BPS   = 3_000;\\n    uint32  public constant MAX_SUB_DAYS      = 3650; // 10y fat-finger cap (F14)\\n    /// @dev Per-call ceiling on fee INCREASES. Lowering fees is unconstrained.\\n    /// With this cap, 2.5% \\u2192 5% requires 3 separate txs across 3 blocks \\u2014 a soft timelock\\n    /// giving active subscribers a visible warning trail (see `FeesChanged`). Docs \\u00a74.6.\\n    uint16  public constant MAX_FEE_DELTA_BPS = 100;\\n\\n    /// @dev 2 slots: (ppIn|ppOut|listed) | (subDay)\\n    struct Pricing {\\n        uint96 pricePerInputToken;\\n        uint96 pricePerOutputToken;\\n        bool   listed;\\n        uint96 subscriptionPricePerDay;\\n    }\\n\\n    /// @dev 5 slots:\\n    ///   slot 0: uint256 tokenId\\n    ///   slot 1: address user (20B) | uint32 maxTokens (4B) | uint32 inputTokens (4B) | uint32 outputTokens (4B) = 32B\\n    ///   slot 2: address node (20B) | uint32 createdAt (4B) | bool settled (1B) | 7B slack\\n    ///   slot 3: uint128 escrow (16B) | uint96 ppInSnap (12B) | 4B slack\\n    ///   slot 4: uint96 ppOutSnap (12B) | 20B slack\\n    /// @dev `ppInSnap` / `ppOutSnap` SNAPSHOT the per-token prices at purchase time so an\\n    /// NFT owner cannot grief a user by raising prices mid-session (F12 / docs \\u00a74.6\\n    /// \\\"Pricing snapshot rule\\\"). For subscriber sessions these are 0 (no per-call charge).\\n    struct Session {\\n        uint256 tokenId;\\n        address user;\\n        uint32  maxTokens;\\n        uint32  inputTokens;\\n        uint32  outputTokens;\\n        address node;\\n        uint32  createdAt;\\n        bool    settled;\\n        uint128 escrow;\\n        uint96  ppInSnap;\\n        uint96  ppOutSnap;\\n    }\\n\\n    // events (frozen per docs/00_OVERVIEW.md \\u00a75.2)\\n    event ModelListed(uint256 indexed tokenId, uint96 ppIn, uint96 ppOut, uint96 subDay);\\n    event CollaboratorsSet(uint256 indexed tokenId, address[] payees, uint16[] bps);\\n    event Subscribed(address indexed user, uint256 indexed tokenId, uint32 expiry, uint256 paid);\\n    event InferenceRequested(bytes32 indexed sessionId, uint256 indexed tokenId, address indexed user, address node, uint32 maxTokens, uint128 escrow);\\n    event InferenceSettled(bytes32 indexed sessionId, uint32 inputTokens, uint32 outputTokens, uint256 charged, uint256 refunded, bytes32 resultHash);\\n    event Distributed(uint256 indexed tokenId, address indexed payee, uint256 amount, uint8 kind);\\n    event Withdrawable(address indexed payee, uint256 amount);\\n    /// @notice Emitted whenever the owner modifies protocol/node fees. Frontends MUST\\n    /// subscribe and surface the diff to active subscribers before their next renewal.\\n    event FeesChanged(\\n        uint16 prevProtocolBps,\\n        uint16 prevNodeBps,\\n        uint16 newProtocolBps,\\n        uint16 newNodeBps,\\n        address indexed admin\\n    );\\n\\n    error MP_ZeroAddress();\\n    error MP_NotTokenOwner();\\n    error MP_NotListed(uint256 tokenId);\\n    error MP_ZeroPriceNotAllowed();\\n    error MP_LengthMismatch(uint256 addrs, uint256 bps);\\n    error MP_TooManyCollaborators(uint256 given, uint256 max);\\n    error MP_BpsMismatch(uint256 sum, uint256 want);\\n    error MP_SubNotOffered(uint256 tokenId);\\n    error MP_DurationZero();\\n    error MP_DurationTooLong(uint32 given, uint32 max);\\n    error MP_Underpaid(uint256 sent, uint256 need);\\n    error MP_SubscriberMustPayZero(uint256 sent);\\n    error MP_MaxTokensZero();\\n    error MP_CeilingOverflow();\\n    error MP_SessionNotFound(bytes32 id);\\n    error MP_SessionAlreadySettled(bytes32 id);\\n    error MP_SessionNotExpired(uint32 createdAt, uint32 nowTs);\\n    error MP_NotSessionNode(address caller, address expected);\\n    error MP_FeeTooHigh(uint16 protocol, uint16 node, uint16 maxSum);\\n    error MP_FeeJumpTooLarge(uint16 prev, uint16 attempted, uint16 maxDelta);\\n    error MP_NothingToWithdraw();\\n    error MP_WithdrawFailed();\\n\\n    IModelNFT        public immutable modelNFT;\\n    IComputeRegistry public immutable registry;\\n    IReputation      public immutable reputation;\\n    IBadgeSBT        public immutable badges;\\n    IUserWallet      public immutable wallet;\\n\\n    address payable public treasury;\\n    uint16 public protocolFeeBps;\\n    uint16 public nodeFeeBps;\\n    uint256 private _nonce;\\n\\n    mapping(uint256 => Pricing) public pricing;\\n    mapping(uint256 => address[]) private _collaborators;\\n    mapping(uint256 => uint16[])  private _splitBps;\\n    mapping(uint256 => mapping(address => uint32)) public subscriptionExpiry;\\n    mapping(bytes32 => Session) public sessions;\\n    mapping(address => uint256) public pendingWithdrawals;\\n\\n    constructor(\\n        IModelNFT _modelNFT,\\n        IComputeRegistry _registry,\\n        IReputation _reputation,\\n        IBadgeSBT _badges,\\n        IUserWallet _wallet,\\n        address payable _treasury\\n    ) Ownable(msg.sender) {\\n        if (address(_modelNFT) == address(0) || address(_registry) == address(0)\\n            || address(_reputation) == address(0) || address(_badges) == address(0)\\n            || address(_wallet) == address(0) || _treasury == address(0)) revert MP_ZeroAddress();\\n        modelNFT = _modelNFT; registry = _registry; reputation = _reputation;\\n        badges = _badges; wallet = _wallet; treasury = _treasury;\\n        protocolFeeBps = 250; nodeFeeBps = 1500;\\n    }\\n\\n    // --- Listing ---\\n\\n    /// @notice List a model. Zero-price tuple is reserved as unlist signal \\u2192 reverts.\\n    function list(uint256 tokenId, uint96 ppIn, uint96 ppOut, uint96 subDay)\\n        external whenNotPaused\\n    {\\n        if (modelNFT.ownerOf(tokenId) != msg.sender) revert MP_NotTokenOwner();\\n        if (ppIn == 0 && ppOut == 0 && subDay == 0) revert MP_ZeroPriceNotAllowed();\\n        Pricing storage p = pricing[tokenId];\\n        p.pricePerInputToken = ppIn;\\n        p.pricePerOutputToken = ppOut;\\n        p.subscriptionPricePerDay = subDay;\\n        p.listed = true;\\n        emit ModelListed(tokenId, ppIn, ppOut, subDay);\\n    }\\n\\n    function unlist(uint256 tokenId) external {\\n        if (modelNFT.ownerOf(tokenId) != msg.sender) revert MP_NotTokenOwner();\\n        Pricing storage p = pricing[tokenId];\\n        if (!p.listed) revert MP_NotListed(tokenId);\\n        p.listed = false;\\n        emit ModelListed(tokenId, 0, 0, 0);\\n    }\\n\\n    function setCollaborators(uint256 tokenId, address[] calldata payees, uint16[] calldata bps)\\n        external whenNotPaused\\n    {\\n        if (modelNFT.ownerOf(tokenId) != msg.sender) revert MP_NotTokenOwner();\\n        uint256 len = payees.length;\\n        if (len != bps.length) revert MP_LengthMismatch(len, bps.length);\\n        if (len > MAX_COLLABORATORS) revert MP_TooManyCollaborators(len, MAX_COLLABORATORS);\\n        uint256 sum;\\n        for (uint256 i; i < len; ) {\\n            if (payees[i] == address(0)) revert MP_ZeroAddress();\\n            sum += bps[i];\\n            unchecked { ++i; }\\n        }\\n        if (sum != BPS_DENOM) revert MP_BpsMismatch(sum, BPS_DENOM);\\n        _collaborators[tokenId] = payees;\\n        _splitBps[tokenId] = bps;\\n        emit CollaboratorsSet(tokenId, payees, bps);\\n    }\\n\\n    function collaboratorsOf(uint256 tokenId) external view returns (address[] memory, uint16[] memory) {\\n        return (_collaborators[tokenId], _splitBps[tokenId]);\\n    }\\n\\n    // --- Subscriptions ---\\n\\n    /// @notice Subscribe for `daysCount` days. Extends any existing sub (monotonic).\\n    /// @dev Pre-pays one node via `_distribute` \\u2014 that node is selected at subscribe time.\\n    /// Future inferences within the sub window are 0-cost (see `purchaseInference`).\\n    function subscribe(uint256 tokenId, uint32 daysCount)\\n        external payable whenNotPaused nonReentrant\\n    {\\n        Pricing memory p = pricing[tokenId];\\n        if (!p.listed) revert MP_NotListed(tokenId);\\n        if (p.subscriptionPricePerDay == 0) revert MP_SubNotOffered(tokenId);\\n        if (daysCount == 0) revert MP_DurationZero();\\n        if (daysCount > MAX_SUB_DAYS) revert MP_DurationTooLong(daysCount, MAX_SUB_DAYS);\\n        uint256 cost = uint256(daysCount) * uint256(p.subscriptionPricePerDay);\\n        if (msg.value < cost) revert MP_Underpaid(msg.value, cost);\\n\\n        uint256 base = uint256(subscriptionExpiry[tokenId][msg.sender]);\\n        if (base < block.timestamp) base = block.timestamp;\\n        uint256 newExpiry = base + uint256(daysCount) * 1 days;\\n        if (newExpiry > type(uint32).max) newExpiry = type(uint32).max;\\n        uint32 expiry = uint32(newExpiry);\\n        subscriptionExpiry[tokenId][msg.sender] = expiry;\\n\\n        if (msg.value > cost) {\\n            uint256 excess = msg.value - cost;\\n            wallet.credit{value: excess}(msg.sender, excess);\\n        }\\n\\n        bytes32 pipelineTag = modelNFT.model(tokenId).pipelineTag;\\n        address node = registry.selectNode(pipelineTag);\\n        _distribute(tokenId, cost, node);\\n\\n        emit Subscribed(msg.sender, tokenId, expiry, cost);\\n    }\\n\\n    function hasActiveSubscription(uint256 tokenId, address user) public view returns (bool) {\\n        return subscriptionExpiry[tokenId][user] >= block.timestamp;\\n    }\\n\\n    // --- Per-call inference ---\\n\\n    function quote(uint256 tokenId, uint32 maxTokens) external view returns (uint256) {\\n        Pricing memory p = pricing[tokenId];\\n        if (!p.listed) revert MP_NotListed(tokenId);\\n        if (maxTokens == 0) revert MP_MaxTokensZero();\\n        uint256 c = uint256(maxTokens) * (uint256(p.pricePerInputToken) + uint256(p.pricePerOutputToken));\\n        if (c > type(uint128).max) revert MP_CeilingOverflow();\\n        return c;\\n    }\\n\\n    /// @notice Escrow up to the ceiling cost; open a session; return sessionId.\\n    function purchaseInference(uint256 tokenId, uint32 maxTokens)\\n        external payable whenNotPaused nonReentrant returns (bytes32 sessionId)\\n    {\\n        Pricing memory p = pricing[tokenId];\\n        if (!p.listed) revert MP_NotListed(tokenId);\\n        if (maxTokens == 0) revert MP_MaxTokensZero();\\n\\n        uint256 ceilingCost;\\n        if (hasActiveSubscription(tokenId, msg.sender)) {\\n            if (msg.value != 0) revert MP_SubscriberMustPayZero(msg.value);\\n        } else {\\n            ceilingCost = uint256(maxTokens) * (uint256(p.pricePerInputToken) + uint256(p.pricePerOutputToken));\\n            if (ceilingCost > type(uint128).max) revert MP_CeilingOverflow();\\n            if (msg.value < ceilingCost) revert MP_Underpaid(msg.value, ceilingCost);\\n            wallet.spendAndCheck(msg.sender, ceilingCost);\\n            if (msg.value > ceilingCost) {\\n                uint256 excess = msg.value - ceilingCost;\\n                wallet.credit{value: excess}(msg.sender, excess);\\n            }\\n        }\\n\\n        bytes32 pipelineTag = modelNFT.model(tokenId).pipelineTag;\\n        address node = registry.selectNode(pipelineTag);\\n\\n        unchecked { _nonce += 1; }\\n        sessionId = keccak256(abi.encodePacked(_nonce, msg.sender, block.timestamp, tokenId));\\n        // Snapshot prices at purchase-time so a mid-session `list` re-price cannot grief\\n        // the user (F12 / docs \\u00a74.6 \\\"Pricing snapshot rule\\\"). Subscriber sessions set 0/0;\\n        // `settleInference` computes `actualCost = 0` naturally for subscribers.\\n        uint96 inSnap  = hasActiveSubscription(tokenId, msg.sender) ? uint96(0) : p.pricePerInputToken;\\n        uint96 outSnap = hasActiveSubscription(tokenId, msg.sender) ? uint96(0) : p.pricePerOutputToken;\\n        sessions[sessionId] = Session({\\n            tokenId:      tokenId,\\n            user:         msg.sender,\\n            maxTokens:    maxTokens,\\n            inputTokens:  0,\\n            outputTokens: 0,\\n            node:         node,\\n            createdAt:    uint32(block.timestamp),\\n            settled:      false,\\n            escrow:       uint128(ceilingCost),\\n            ppInSnap:     inSnap,\\n            ppOutSnap:    outSnap\\n        });\\n\\n        // Pin the node to this session: it cannot deregister and walk away with stake\\n        // until this session is either settled or reclaimed (anti-dip, docs \\u00a74.2).\\n        registry.bumpOpenSessions(node, true);\\n\\n        emit InferenceRequested(sessionId, tokenId, msg.sender, node, maxTokens, uint128(ceilingCost));\\n    }\\n\\n    /// @notice Node reports actual token usage; settles escrow, distributes, refunds excess.\\n    /// @dev ESCROW_CAP invariant: `charged <= escrow` always \\u2014 integer-cap before distribute.\\n    function settleInference(\\n        bytes32 sessionId,\\n        uint32 inputTokens,\\n        uint32 outputTokens,\\n        uint32 latencyMs,\\n        bytes32 resultHash\\n    ) external nonReentrant {\\n        Session storage s = sessions[sessionId];\\n        if (s.createdAt == 0) revert MP_SessionNotFound(sessionId);\\n        if (s.settled) revert MP_SessionAlreadySettled(sessionId);\\n        if (msg.sender != s.node) revert MP_NotSessionNode(msg.sender, s.node);\\n\\n        s.settled = true;\\n        s.inputTokens = inputTokens;\\n        s.outputTokens = outputTokens;\\n\\n        // Use SNAPSHOTTED prices (s.ppInSnap / s.ppOutSnap) \\u2014 NOT live pricing[tokenId].\\n        // Locks the user's economic deal at request time; owner re-pricing is no-op for\\n        // in-flight sessions (F12 / docs \\u00a74.6 \\\"Pricing snapshot rule\\\"). Subscriber snaps\\n        // are 0/0 so actualCost naturally resolves to 0 \\u2014 node was pre-paid in `subscribe`.\\n        uint256 actualCost = uint256(inputTokens) * uint256(s.ppInSnap)\\n                           + uint256(outputTokens) * uint256(s.ppOutSnap);\\n        uint256 esc = uint256(s.escrow);\\n        if (actualCost > esc) actualCost = esc; // ESCROW_CAP\\n        uint256 refund = esc - actualCost;\\n\\n        if (refund > 0) wallet.credit{value: refund}(s.user, refund);\\n        if (actualCost > 0) _distribute(s.tokenId, actualCost, s.node);\\n\\n        reputation.onInferenceServed(s.tokenId, s.user);\\n        registry.recordCall(s.node, true, latencyMs);\\n        // Release node's open-session counter; it can now deregister if this was its last one.\\n        registry.bumpOpenSessions(s.node, false);\\n\\n        // Badge hooks \\u2014 wrapped in try/catch so a broken SBT cannot brick settlement.\\n        // ModelNFT is non-burnable, so `ownerOf` is safe to call here.\\n        try badges.checkAndAward(s.user, s.tokenId) {} catch {}\\n        try badges.checkAndAward(modelNFT.ownerOf(s.tokenId), s.tokenId) {} catch {}\\n\\n        emit InferenceSettled(sessionId, inputTokens, outputTokens, actualCost, refund, resultHash);\\n    }\\n\\n    /// @notice Anyone can reclaim a stuck session after SESSION_TIMEOUT. Credits ALL escrow\\n    /// back to the original user and slashes the node's successRate via `recordCall(_, false, 0)`.\\n    function reclaimExpiredSession(bytes32 sessionId) external nonReentrant {\\n        Session storage s = sessions[sessionId];\\n        if (s.createdAt == 0) revert MP_SessionNotFound(sessionId);\\n        if (s.settled) revert MP_SessionAlreadySettled(sessionId);\\n        uint32 nowTs = uint32(block.timestamp);\\n        if (nowTs < s.createdAt + SESSION_TIMEOUT) revert MP_SessionNotExpired(s.createdAt, nowTs);\\n\\n        s.settled = true;\\n        uint128 esc = s.escrow;\\n        if (esc > 0) wallet.credit{value: esc}(s.user, esc);\\n        registry.recordCall(s.node, false, 0);\\n        // Release node's open-session counter even though we slash its successRate \\u2014\\n        // the session is resolved on-chain, so deregister can proceed.\\n        registry.bumpOpenSessions(s.node, false);\\n\\n        emit InferenceSettled(sessionId, 0, 0, 0, esc, bytes32(0));\\n    }\\n\\n    // --- Distribution (pull-payment) ---\\n\\n    /// @notice Split `amount` among protocol, node, collaborators (or NFT owner if unset).\\n    /// Integer-division dust is routed to the NFT owner \\u2192 invariant `DISTRIBUTE_EXACT`.\\n    function _distribute(uint256 tokenId, uint256 amount, address node) internal {\\n        uint256 protocolCut = (amount * protocolFeeBps) / BPS_DENOM;\\n        uint256 nodeCut     = (amount * nodeFeeBps) / BPS_DENOM;\\n        uint256 revenueShare = amount - protocolCut - nodeCut;\\n\\n        if (protocolCut > 0) _credit(tokenId, treasury, protocolCut, 0);\\n        if (nodeCut > 0)     _credit(tokenId, node,     nodeCut,     1);\\n\\n        if (revenueShare == 0) return;\\n\\n        address[] memory payees = _collaborators[tokenId];\\n        if (payees.length == 0) {\\n            _credit(tokenId, modelNFT.ownerOf(tokenId), revenueShare, 2);\\n            return;\\n        }\\n\\n        uint16[] memory bps = _splitBps[tokenId];\\n        uint256 distributed;\\n        for (uint256 i; i < payees.length; ) {\\n            uint256 share = (revenueShare * bps[i]) / BPS_DENOM;\\n            if (share > 0) {\\n                _credit(tokenId, payees[i], share, 2);\\n                distributed += share;\\n            }\\n            unchecked { ++i; }\\n        }\\n        uint256 dust = revenueShare - distributed;\\n        if (dust > 0) _credit(tokenId, modelNFT.ownerOf(tokenId), dust, 2);\\n    }\\n\\n    function _credit(uint256 tokenId, address payee, uint256 amount, uint8 kind) internal {\\n        uint256 newBal = pendingWithdrawals[payee] + amount;\\n        pendingWithdrawals[payee] = newBal;\\n        emit Distributed(tokenId, payee, amount, kind);\\n        emit Withdrawable(payee, newBal);\\n    }\\n\\n    function withdraw() external nonReentrant {\\n        uint256 amt = pendingWithdrawals[msg.sender];\\n        if (amt == 0) revert MP_NothingToWithdraw();\\n        pendingWithdrawals[msg.sender] = 0;\\n        (bool ok, ) = payable(msg.sender).call{value: amt}(\\\"\\\");\\n        if (!ok) revert MP_WithdrawFailed();\\n    }\\n\\n    // --- Views / Lit ACL ---\\n\\n    function hasAccess(uint256 tokenId, address user) external view returns (bool) {\\n        return modelNFT.ownerOf(tokenId) == user || hasActiveSubscription(tokenId, user);\\n    }\\n\\n    // --- Owner knobs ---\\n\\n    /// @notice Owner-only fee update with anti-rug rate-limiting.\\n    /// @dev Caps:\\n    ///  - Absolute: `_protocol + _node <= MAX_FEE_SUM_BPS` (30%) \\u2014 hard ceiling.\\n    ///  - Per-call delta: each component can rise by at most `MAX_FEE_DELTA_BPS` (+1pp)\\n    ///    per call. Lowering fees is unconstrained (only increases are rate-limited).\\n    /// To raise protocol fee 2.5% \\u2192 5%, owner must call 3 times across 3 blocks \\u2014 a soft\\n    /// timelock giving subscribers warning via the `FeesChanged` event.\\n    function setFees(uint16 _protocolFeeBps, uint16 _nodeFeeBps) external onlyOwner {\\n        if (uint256(_protocolFeeBps) + uint256(_nodeFeeBps) > MAX_FEE_SUM_BPS) {\\n            revert MP_FeeTooHigh(_protocolFeeBps, _nodeFeeBps, MAX_FEE_SUM_BPS);\\n        }\\n        uint16 prevP = protocolFeeBps;\\n        uint16 prevN = nodeFeeBps;\\n        // Delta-cap ONLY on increase; lowering is fine at any magnitude.\\n        if (_protocolFeeBps > prevP && _protocolFeeBps - prevP > MAX_FEE_DELTA_BPS) {\\n            revert MP_FeeJumpTooLarge(prevP, _protocolFeeBps, MAX_FEE_DELTA_BPS);\\n        }\\n        if (_nodeFeeBps > prevN && _nodeFeeBps - prevN > MAX_FEE_DELTA_BPS) {\\n            revert MP_FeeJumpTooLarge(prevN, _nodeFeeBps, MAX_FEE_DELTA_BPS);\\n        }\\n        protocolFeeBps = _protocolFeeBps;\\n        nodeFeeBps = _nodeFeeBps;\\n        emit FeesChanged(prevP, prevN, _protocolFeeBps, _nodeFeeBps, msg.sender);\\n    }\\n\\n    function setTreasury(address payable t) external onlyOwner {\\n        if (t == address(0)) revert MP_ZeroAddress();\\n        treasury = t;\\n    }\\n\\n    function pause() external onlyOwner { _pause(); }\\n    function unpause() external onlyOwner { _unpause(); }\\n}\\n\",\"keccak256\":\"0x856bdb1f2b9b42b1567675c71c010f3fbd6e4bc7c71472b2581ed3275ea65a6a\",\"license\":\"MIT\"},\"contracts/interfaces/IBadgeSBT.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\npragma solidity 0.8.26;\\n\\n/// @title IBadgeSBT \\u2014 surface used by Marketplace and ModelNFT.\\n/// @dev Marketplace wraps calls in try/catch so a broken BadgeSBT cannot brick settlement.\\ninterface IBadgeSBT {\\n    function checkAndAward(address user, uint256 tokenId) external;\\n}\\n\",\"keccak256\":\"0xe0c07e96bf1e8ba191545027907aacf53028266674f4402ec8c38a7f14d4bf59\",\"license\":\"MIT\"},\"contracts/interfaces/IComputeRegistry.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\npragma solidity 0.8.26;\\n\\n/// @title IComputeRegistry \\u2014 surface used by Marketplace.\\n/// @dev `bumpOpenSessions` pairs every `purchaseInference` (inc=true) with a matching\\n/// `settleInference` OR `reclaimExpiredSession` (inc=false). It prevents a node from\\n/// deregistering mid-session and walking away with stake while leaving an escrow stranded.\\ninterface IComputeRegistry {\\n    function selectNode(bytes32 pipelineTag) external view returns (address);\\n    function recordCall(address node, bool success, uint32 latencyMs) external;\\n    function bumpOpenSessions(address node, bool inc) external;\\n    function isActiveNode(address a) external view returns (bool);\\n}\\n\",\"keccak256\":\"0x27f887e02c30269689d2385e0df66b48b72a79eec5354bea355b4c1e3fe70edc\",\"license\":\"MIT\"},\"contracts/interfaces/IModelNFT.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\npragma solidity 0.8.26;\\n\\n/// @title IModelNFT \\u2014 surface used by peripheral contracts (BadgeSBT, Marketplace).\\ninterface IModelNFT {\\n    struct ModelMetadata {\\n        string  modelCID;\\n        string  metadataCID;\\n        address creator;\\n        uint32  createdAt;\\n        bytes32 framework;\\n        bytes32 pipelineTag;\\n        bytes32 license;\\n    }\\n\\n    function ownerOf(uint256 tokenId) external view returns (address);\\n    function totalSupply() external view returns (uint256);\\n    function model(uint256 tokenId) external view returns (ModelMetadata memory);\\n}\\n\",\"keccak256\":\"0x13daea4dfce74bec6f9184042c17e831f6b830013f2cbe84c209add8548152a8\",\"license\":\"MIT\"},\"contracts/interfaces/IReputation.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\npragma solidity 0.8.26;\\n\\n/// @title IReputation \\u2014 surface used by Marketplace and BadgeSBT.\\ninterface IReputation {\\n    function onInferenceServed(uint256 tokenId, address user) external;\\n    function hasUsed(uint256 tokenId, address user) external view returns (bool);\\n    function usageCount(uint256 tokenId) external view returns (uint64);\\n    function totalRatings(uint256 tokenId) external view returns (uint32);\\n    function averageRating(uint256 tokenId) external view returns (uint256);\\n}\\n\",\"keccak256\":\"0x1e2928e6178b00afcf004280cb2d0c8de1063ee01865b4cdfc6c5ba1ac74a561\",\"license\":\"MIT\"},\"contracts/interfaces/IUserWallet.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\npragma solidity 0.8.26;\\n\\n/// @title IUserWallet \\u2014 surface used by Marketplace.\\n/// @dev `debit` is intentionally absent \\u2014 removed in SCHEMA_VERSION 0.2.0.\\ninterface IUserWallet {\\n    function credit(address user, uint256 amount) external payable;\\n    function spendAndCheck(address user, uint256 amount) external;\\n}\\n\",\"keccak256\":\"0x501f56e118a34790177847344fd06d228c96c29668625856dffa4d25513fd56b\",\"license\":\"MIT\"}},\"version\":1}",
+  "bytecode": "0x6101203461028d57601f61345738819003918201601f19168301916001600160401b038311848410176102915780849260c09460405283398101031261028d5780516001600160a01b0381169182820361028d5760208101516001600160a01b0381169081810361028d5760408301516001600160a01b0381169490919085830361028d5760608501516001600160a01b0381169590949086860361028d576080810151966001600160a01b0388169182890361028d5760a001516001600160a01b03811699908a900361028d57331561027a575f8054336001600160a01b03198216811783556040519d9290916001600160a01b0316907f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e09080a315938415610271575b508315610268575b50821561025f575b508115610256575b50801561024e575b61023f5760805260a05260c05260e05261010052600180546001600160b01b031916909117607d60a11b1761ffff60b01b191661017760b21b1790556131b190816102a682396080518181816102a001528181610ae701528181610c5f015281816110b00152818161131e01528181611a0601528181611d5b015281816122d601528181612ed30152612f73015260a0518181816102f601528181611378015281816118cf01528181611f95015261205e015260c051818181610bb60152611865015260e05181818161198701526126be01526101005181818161072b0152818161146101528181611bbb0152818161219501526124050152f35b63c5c8595d60e01b5f5260045ffd5b508515610144565b9050155f61013c565b1591505f610134565b1592505f61012c565b1593505f610124565b631e4fbdf760e01b5f525f60045260245ffd5b5f80fd5b634e487b7160e01b5f52604160045260245ffdfe6080806040526004361015610012575f80fd5b5f905f3560e01c9081631a646240146126ac575080631d91d852146125e1578063288503ba146125975780632dbbd8831461256757806335659fb8146125435780633ccfd60b146124a05780633f4ba83a14612434578063521eb273146123f05780635c975abb146123cc57806361d027b3146123a4578063638cc7bd146123885780636637e38c1461236c5780636945d800146123055780636efc1650146122c1578063715018a61461226a57806379e0889814611fc45780637b10399914611f7f5780637dbd283214611eb3578063844e57e814611ce55780638456cb5914611c845780638babc1bc146117085780638da5cb5b146116e15780639ef833d41461157f5780639fb67a1514611563578063a33087cd146111be578063bf5a4dd31461107e578063c083ad9914611061578063c4b2d08214610be5578063c52164c614610ba0578063ced1419814610aad578063d5ca280a146109ba578063ddf584f214610995578063eb892b1014610979578063f0f442601461091b578063f2fde38b14610895578063f3f437031461085c578063fa08dc07146101df5763faa127d9146101c0575f80fd5b346101dc57806003193601126101dc576020604051610bb88152f35b80fd5b5060403660031901126101dc576004356101f7612719565b6101ff612d73565b610207612d18565b81835260036020526040832092604051916102218361275c565b8454946001600160601b03861684526001600160601b03600160ff6020870198838160601c168a5260c01c1615928315604088015201541660608501526108485763ffffffff16928315610839578161027a3383612b0a565b156106eb57346106d8575b604051634c5770d960e01b81526004810183905283816024817f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03165afa9081156106cd579060a09185916106ab575b5001516040516301f2971360e71b815260048101919091527f00000000000000000000000000000000000000000000000000000000000000006001600160a01b031690602081602481855afa908115610625578591610671575b5060016002540180600255604051602081019182523360601b60408201524260548201528560748201526074815261036f60948261278b565b5190209561037d3386612b0a565b15610661575084975b6103903386612b0a565b1561064857506001600160801b0385935b16926040519161016083018381106001600160401b03821117610634579985918a9b60409b999a9b528785528a8a60208701338152604088019b8c5260608801828152608089019083825260a08a0195600160a01b60019003169d8e875260c08b01944263ffffffff16865260e08c01968188526101008d019a8b526101208d01996001600160601b03168a526101408d019b6001600160601b03168c5281526007602052604090209a518b5560018b0193600160a01b6001900390600160a01b60019003905116166001600160601b0360a01b8554161784555163ffffffff166104a890849081549063ffffffff60a01b9060a01b169063ffffffff60a01b1916179055565b51825491516001600160e01b031960e09190911b81166001600160c01b0390931663ffffffff60c01b60c093841b1617929092179092559351600289018054935194516001600160c81b03199094166001600160a01b039092169190911760a09490941b63ffffffff60a01b1693909317911515901b60ff60c01b1617905591516003850180549251929093166001600160801b039091161760809190911b6bffffffffffffffffffffffff60801b1617905551600490910180546bffffffffffffffffffffffff19166001600160601b0392909216919091179055803b15610630578480916044604051809481936343f4599f60e01b8352896004840152600160248401525af180156106255761060c575b50602095604051938452868401526040830152837ff0afe939964f5050a34416f4e82d18f9148c139000ec1707270ca63e0a6555ff60603394a45f8051602061315c8339815191525d604051908152f35b61061785809261278b565b610621575f6105bb565b8380fd5b6040513d87823e3d90fd5b8480fd5b634e487b7160e01b88526041600452602488fd5b6001600160601b036001600160801b03915116936103a1565b516001600160601b031697610386565b90506020813d6020116106a3575b8161068c6020938361278b565b810103126106305761069d90612b5c565b5f610336565b3d915061067f565b6106c791503d8087833e6106bf818361278b565b810190612bec565b5f6102dc565b6040513d86823e3d90fd5b636e1b891760e11b835234600452602483fd5b5061071461070e6001600160601b038551166001600160601b0388511690612b4f565b85612b70565b6001600160801b03811161082a57803410610814577f00000000000000000000000000000000000000000000000000000000000000006001600160a01b0316803b15610621576040516376006d9760e11b815233600482015260248101839052848160448183865af18015610625579085916107ff575b505081341161079b575b50610285565b6107a58234612b83565b813b156106305760405163ef6506db60e01b815233600482015260248101829052918591839160449183915af180156106cd579084916107e6575b50610795565b816107f09161278b565b6107fb57825f6107e0565b8280fd5b816108099161278b565b61062157835f61078b565b63112615b560e11b835234600452602452604482fd5b6314f8bdd360e11b8352600483fd5b634541a7e560e11b8252600482fd5b6346dabf2960e01b82526004849052602482fd5b50346101dc5760203660031901126101dc576020906040906001600160a01b03610884612703565b168152600883522054604051908152f35b50346101dc5760203660031901126101dc576108af612703565b6108b7612d4d565b6001600160a01b031680156109075781546001600160a01b03198116821783556001600160a01b03167f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e08380a380f35b631e4fbdf760e01b82526004829052602482fd5b50346101dc5760203660031901126101dc576004356001600160a01b038116908190036109755761094a612d4d565b8015610966576001600160601b0360a01b600154161760015580f35b63c5c8595d60e01b8252600482fd5b5080fd5b50346101dc57806003193601126101dc576020604051600a8152f35b50346101dc57806003193601126101dc57602061ffff60015460b01c16604051908152f35b50346101dc5760403660031901126101dc576004356109d7612719565b81835260036020526040832090604051926109f18461275c565b8254926001600160601b03841685526001600160601b03600160ff6020880196838160601c16885260c01c161592831560408901520154166060860152610a9b575063ffffffff16918215610a8c57610a6392916001600160601b0380610a5d93511691511690612b4f565b90612b70565b906001600160801b038211610a7d57602082604051908152f35b6314f8bdd360e11b8152600490fd5b634541a7e560e11b8452600484fd5b6346dabf2960e01b8552600452602484fd5b50346101dc5760403660031901126101dc57600435610aca6126ed565b6040516331a9108f60e11b815260048101839052926020846024817f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03165afa908115610b94578091610b57575b50602093506001600160a01b03828116911614918215610b46575b50506040519015158152f35b610b509250612b0a565b5f80610b3a565b90506020843d602011610b8c575b81610b726020938361278b565b810103126101dc5750610b86602093612b5c565b5f610b1f565b3d9150610b65565b604051903d90823e3d90fd5b50346101dc57806003193601126101dc576040517f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03168152602090f35b50346101dc5760603660031901126101dc576004356024356001600160401b0381116107fb57610c1990369060040161272c565b906044356001600160401b03811161063057610c3990369060040161272c565b9091610c43612d73565b6040516331a9108f60e11b8152600481018690526020816024817f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03165afa908115611056578791611018575b50336001600160a01b039091160361100957818403610ff257600a8411610fd95785865b858110610f7e57506127108103610f6657508486526004602052604086206001600160401b038511610f1c57600160401b8511610f1c578054858255808610610f4b575b5086526020862081875b868110610f30575050508486526005602052604086206001600160401b038311610f1c57600160401b8311610f1c578054838255808410610ecc575b5083908752602087208360041c90885b828110610e805750600f198516850380610e30575b5050505092604051938160408601604087525260608501909187905b808210610e01575050602091508481038286015282815201919085905b808210610dd75750505090807fb5b747ea0bfd4340b1b98e3b85bce84223a6f586fa5b996869044f2220866840920390a280f35b90919283359061ffff8216809203610dfd57602081600193829352019401920190610da3565b8780fd5b909183356001600160a01b0381169190829003610e2c57908152602093840193019160010190610d86565b8980fd5b9289938a5b818110610e4a5750505001555f808080610d6a565b9091946020610e76600192610e5e89612cf3565b9085851b61ffff809160031b9316831b921b19161790565b9601929101610e35565b898a5b60108110610e98575082820155600101610d55565b94906020610ec3600192610eab85612cf3565b9089851b61ffff809160031b9316831b921b19161790565b92019501610e83565b610efb9082895260208920600f80870160041c820192601e8860011b1680610f01575b500160041c0190612d02565b5f610d45565b5f198501908154905f199060200360031b1c1690555f610eef565b634e487b7160e01b87526041600452602487fd5b6001906020610f3e84612cdf565b9301928185015501610d09565b81885260208820610f60918101908701612d02565b5f610cff565b636428664960e01b8752600452612710602452604486fd5b906001600160a01b03610f9a610f95848987612cbb565b612cdf565b1615610fca57610fc360019161ffff610fbc610fb786898b612cbb565b612cf3565b1690612b4f565b9101610cbb565b63c5c8595d60e01b8852600488fd5b632ca414b560e21b86526004849052600a602452604486fd5b60448683866312e3f14f60e31b8352600452602452fd5b63246f13b960e21b8652600486fd5b90506020813d60201161104e575b816110336020938361278b565b8101031261104a5761104490612b5c565b5f610c97565b8680fd5b3d9150611026565b6040513d89823e3d90fd5b50346101dc57806003193601126101dc576020604051610e108152f35b50346101dc5760203660031901126101dc576040516331a9108f60e11b815260048035908201819052906020816024817f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03165afa9081156111b3578391611179575b50336001600160a01b039091160361116a57808252600360205260408220805460ff8160c01c16156111565760ff60c01b191690557fc6ce5c2a89c793fc58e0f11d403c351e3e3d1aa09429e1e4e239add2f46c50076060604051848152846020820152846040820152a280f35b6346dabf2960e01b84526004839052602484fd5b63246f13b960e21b8252600482fd5b90506020813d6020116111ab575b816111946020938361278b565b810103126107fb576111a590612b5c565b5f6110e8565b3d9150611187565b6040513d85823e3d90fd5b5060403660031901126101dc576004356111d6612719565b6111de612d73565b6111e6612d18565b81835260036020526040832090604051916112008361275c565b60606001600160601b03600160ff845483811688528381861c16602089015260c01c161593841560408801520154169301928352611156576001600160601b03825116156115505763ffffffff1690811561154157610e428211611527576001600160601b0361127291511682612b70565b9081341061150f57828452600660209081526040808620335f908152925290205463ffffffff16428110611508575b62015180820291820462015180036114f457906112bd91612b4f565b63ffffffff81116114e9575b63ffffffff169082845260066020526040842060018060a01b0333165f5260205260405f208263ffffffff19825416179055803411611454575b604051634c5770d960e01b81526004810184905284816024817f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03165afa80156106255760a091869161143a575b5001516040516301f2971360e71b815260048101919091526020816024817f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03165afa80156106255785906113ff575b6113bb91508285612da4565b60405191825260208201527ff68f59ad64ec93a3a87e11985e4a06e39143d35fad436e88d5ee380a40f4f8a560403392a3805f8051602061315c8339815191525d80f35b506020813d602011611432575b816114196020938361278b565b810103126106305761142d6113bb91612b5c565b6113af565b3d915061140c565b61144e91503d8088833e6106bf818361278b565b5f611358565b8361145f8234612b83565b7f00000000000000000000000000000000000000000000000000000000000000006001600160a01b031690813b156107fb5760405163ef6506db60e01b815233600482015260248101829052918391839160449183915af180156114de576114c9575b5050611303565b816114d39161278b565b61062157835f6114c2565b6040513d84823e3d90fd5b5063ffffffff6112c9565b634e487b7160e01b85526011600452602485fd5b50426112a1565b63112615b560e11b8452346004526024829052604484fd5b63ea632be760e01b84526004829052610e42602452604484fd5b63928b5aed60e01b8452600484fd5b62d8941960e11b84526004839052602484fd5b50346101dc57806003193601126101dc57602060405160648152f35b50346101dc5760403660031901126101dc5760043561ffff81168082036107fb576024359061ffff821691828103610630576115b9612d4d565b610bb86115c68484612b4f565b116116c4576001549361ffff8560a01c169461ffff8160b01c1692868511806116ad575b611692578386118061167b575b6116605761ffff60b01b9060b01b169161ffff60a01b9060a01b169063ffffffff60a01b191617176001556040519384526020840152604083015260608201527f70ff84c4b6e0398607172d0d34bcbf59391e74fd9d0ce6a12525378a2546f64360803392a280f35b606488878663635e349160e11b835260045260245281604452fd5b50606461ffff61168b8684612b90565b16116115f7565b606488868963635e349160e11b835260045260245281604452fd5b50606461ffff6116bd8986612b90565b16116115ea565b6064858484633f0cb58160e21b8352600452602452610bb8604452fd5b50346101dc57806003193601126101dc57546040516001600160a01b039091168152602090f35b50346101dc5760a03660031901126101dc57600435611725612719565b60443563ffffffff811691828203610630576064359263ffffffff8416809403611af157611751612d18565b848652600760205260408620926002840192835463ffffffff8160a01c1615611c705760ff8160c01c16611c5c576001600160a01b03811633819003611c46575060ff60c01b1916600160c01b17845560018501805463ffffffff60c01b191660c083901b63ffffffff60c01b161781558892909163ffffffff916117f09084546001600160e01b031660e09190911b6001600160e01b031916178455565b16946003810154966001600160801b036118366118196001600160601b038b60801c168a612b70565b6118306001600160601b0360048701541689612b70565b90612b4f565b9816808911611c3e575b8861184a91612b83565b9586611bab575b88611b90575b825484546001600160a01b037f00000000000000000000000000000000000000000000000000000000000000008116929116823b15610dfd57604488928360405195869485936346f76d2b60e11b8552600485015260248401525af1908115611b70578691611b7b575b505080546001600160a01b037f0000000000000000000000000000000000000000000000000000000000000000811693911690833b1561104a5760405191630d66327960e01b83526004830152600160248301526044820152858160648183875af1908115611b70578691611b5b575b5050546001600160a01b0316813b156106305784916044839260405194859384926343f4599f60e01b845260048401528160248401525af19081156106cd578491611b46575b5050905481546001600160a01b037f0000000000000000000000000000000000000000000000000000000000000000811693921690833b15610630576040516368b7f94f60e01b81526001600160a01b0392909216600483015260248201528390818160448183885af1611b31575b5050546040516331a9108f60e11b815260048101829052906020826024817f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03165afa9182156106cd578492611af5575b50823b15610621576040516368b7f94f60e01b81526001600160a01b0392909216600483015260248201529082908290604490829084905af1611ad6575b5050907f75d08e3136d51a6259e3c9bddb9015c4410c72ce2229cbfe764b809d9c32d5669360a093926040519384526020840152604083015260608201526084356080820152a2805f8051602061315c8339815191525d80f35b81611ae4919594939561278b565b611af1579091855f611a7c565b8580fd5b9091506020813d602011611b29575b81611b116020938361278b565b8101031261062157611b2290612b5c565b905f611a3e565b3d9150611b04565b81611b3b9161278b565b6107fb57825f6119e6565b81611b509161278b565b6107fb57825f611977565b81611b659161278b565b61063057845f611931565b6040513d88823e3d90fd5b81611b859161278b565b61063057845f6118c1565b611ba683548a60018060a01b0384541691612da4565b611857565b83546001600160a01b03908116907f000000000000000000000000000000000000000000000000000000000000000016803b1561104a5760405163ef6506db60e01b81526001600160a01b03929092166004830152602482018990528690829060449082908c905af1908115611b70578691611c29575b5050611851565b81611c339161278b565b61063057845f611c22565b975087611840565b631d7b4f0f60e11b8a5233600452602452604489fd5b631165cfe360e01b89526004889052602489fd5b633331a47960e11b89526004889052602489fd5b50346101dc57806003193601126101dc57611c9d612d4d565b611ca5612d73565b805460ff60a01b1916600160a01b1781556040513381527f62e78cea01bee320cd4e420270b5ea74000d11b0c9f74754ebdbfc544b05a25890602090a180f35b50346101dc5760803660031901126101dc576004356024356001600160601b0381168091036107fb576044356001600160601b03811680820361063057606435916001600160601b038316809303611af157611d3f612d73565b6040516331a9108f60e11b8152600481018690526020816024817f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03165afa908115611056578791611e79575b50336001600160a01b039091160361100957831580611e71575b80611e69575b611e5a5784865260036020908152604080882080546001820180546bffffffffffffffffffffffff1916881790556cffffffffffffffffffffffffff60601b1988166001600160c81b031990911617606094851b6bffffffffffffffffffffffff60601b1617600160c01b179055805195865290850192909252908301919091527fc6ce5c2a89c793fc58e0f11d403c351e3e3d1aa09429e1e4e239add2f46c500791a280f35b631d146b2b60e11b8652600486fd5b508215611db3565b508115611dad565b90506020813d602011611eab575b81611e946020938361278b565b8101031261104a57611ea590612b5c565b5f611d93565b3d9150611e87565b50346101dc5760203660031901126101dc5760406101609160043581526007602052208054906001600160601b0360018201549160ff60028201548360046003850154940154169460405196875260018060a01b038116602088015263ffffffff8160a01c16604088015263ffffffff8160c01c16606088015260e01c608087015260018060a01b03811660a087015263ffffffff8160a01c1660c087015260c01c16151560e08501526001600160801b03811661010085015260801c16610120830152610140820152f35b50346101dc57806003193601126101dc576040517f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03168152602090f35b503461221757602036600319011261221757600435611fe1612d18565b805f52600760205260405f2060028101805463ffffffff8160a01c1680156122575760ff8260c01c166122445763ffffffff421690610e10810180821161223057821061221b57505060ff60c01b1916600160c01b17815560038201546001600160801b03169184919083612184575b5080546001600160a01b037f00000000000000000000000000000000000000000000000000000000000000008116929116823b156106215760405190630d66327960e01b82526004820152836024820152836044820152838160648183875af19081156106cd57849161216f575b5050546001600160a01b0316813b156107fb5782916044839260405194859384926343f4599f60e01b845260048401528160248401525af180156114de5761215a575b505060a07f75d08e3136d51a6259e3c9bddb9015c4410c72ce2229cbfe764b809d9c32d56691604051908582528560208301528560408301526060820152846080820152a2805f8051602061315c8339815191525d80f35b816121649161278b565b6107fb57825f612102565b816121799161278b565b6107fb57825f6120bf565b600101549091506001600160a01b037f000000000000000000000000000000000000000000000000000000000000000081169116813b1561221757839160445f92604051948593849263ef6506db60e01b845260048401528160248401525af1801561220c576121f7575b908491612051565b6122049194505f9061278b565b5f925f6121ef565b6040513d5f823e3d90fd5b5f80fd5b636983626560e11b5f5260045260245260445ffd5b634e487b7160e01b5f52601160045260245ffd5b84631165cfe360e01b5f5260045260245ffd5b84633331a47960e11b5f5260045260245ffd5b34612217575f36600319011261221757612282612d4d565b5f80546001600160a01b0319811682556001600160a01b03167f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e08280a3005b34612217575f366003190112612217576040517f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03168152602090f35b34612217576020366003190112612217576004355f526003602052608060405f206001600160601b03600182549201541660ff604051926001600160601b03811684526001600160601b038160601c16602085015260c01c16151560408301526060820152f35b34612217575f3660031901126122175760206040516127108152f35b34612217575f366003190112612217576020604051610e428152f35b34612217575f366003190112612217576001546040516001600160a01b039091168152602090f35b34612217575f36600319011261221757602060ff5f5460a01c166040519015158152f35b34612217575f366003190112612217576040517f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03168152602090f35b34612217575f3660031901126122175761244c612d4d565b5f5460ff8160a01c16156124915760ff60a01b19165f556040513381527f5db9ee0a495bf2e6ff9c91a7834c1ba4fdd244a5e8aa4e537bd38aeae4b073aa90602090a1005b638dfc202b60e01b5f5260045ffd5b34612217575f366003190112612217576124b8612d18565b335f52600860205260405f20548015612534575f808080933382526008602052816040812055335af13d1561252f573d6124f181612b34565b906124ff604051928361278b565b81525f60203d92013e5b15612520575f5f8051602061315c8339815191525d005b638b9576c160e01b5f5260045ffd5b612509565b634179662d60e11b5f5260045ffd5b34612217575f36600319011261221757602061ffff60015460a01c16604051908152f35b3461221757604036600319011261221757602061258d6125856126ed565b600435612b0a565b6040519015158152f35b34612217576040366003190112612217576125b06126ed565b6004355f52600660205260405f209060018060a01b03165f52602052602063ffffffff60405f205416604051908152f35b3461221757602036600319011261221757600435805f52600460205260405f20905f52600560205261261f61261960405f20926127ac565b916127ff565b90604051918291604083016040845281518091526020606085019201905f5b81811061268a575050508281036020840152602080835192838152019201905f5b81811061266d575050500390f35b825161ffff1684528594506020938401939092019160010161265f565b82516001600160a01b031684528695506020938401939092019160010161263e565b34612217575f366003190112612217577f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03168152602090f35b602435906001600160a01b038216820361221757565b600435906001600160a01b038216820361221757565b6024359063ffffffff8216820361221757565b9181601f84011215612217578235916001600160401b038311612217576020808501948460051b01011161221757565b608081019081106001600160401b0382111761277757604052565b634e487b7160e01b5f52604160045260245ffd5b90601f801991011681019081106001600160401b0382111761277757604052565b90604051918281549182825260208201905f5260205f20925f5b8181106127dd5750506127db9250038361278b565b565b84546001600160a01b03168352600194850194879450602090930192016127c6565b90604051918281549182825260208201905f5260205f20925f905b80600f830110612a22576127db945491818110612a0d575b8181106129f5575b8181106129de575b8181106129c6575b8181106129ae575b818110612996575b81811061297e575b818110612966575b81811061294e575b818110612936575b81811061291e575b818110612906575b8181106128ee575b8181106128d6575b8181106128be575b106128b0575b50038361278b565b60f01c81526020015f6128a8565b92602060019161ffff8560e01c1681520193016128a2565b92602060019161ffff8560d01c16815201930161289a565b92602060019161ffff8560c01c168152019301612892565b92602060019161ffff8560b01c16815201930161288a565b92602060019161ffff8560a01c168152019301612882565b92602060019161ffff8560901c16815201930161287a565b92602060019161ffff8560801c168152019301612872565b92602060019161ffff8560701c16815201930161286a565b92602060019161ffff8560601c168152019301612862565b92602060019161ffff8560501c16815201930161285a565b92602060019161ffff8560401c168152019301612852565b92602060019161ffff8560301c16815201930161284a565b92602060019161ffff85831c168152019301612842565b92602060019161ffff8560101c16815201930161283a565b92602060019161ffff85168152019301612832565b916010919350610200600191865461ffff8116825261ffff81861c16602083015261ffff8160201c16604083015261ffff8160301c16606083015261ffff8160401c16608083015261ffff8160501c1660a083015261ffff8160601c1660c083015261ffff8160701c1660e083015261ffff8160801c1661010083015261ffff8160901c1661012083015261ffff8160a01c1661014083015261ffff8160b01c1661016083015261ffff8160c01c1661018083015261ffff8160d01c166101a083015261ffff8160e01c166101c083015260f01c6101e082015201940192018592939161281a565b5f52600660205260405f209060018060a01b03165f5260205263ffffffff60405f20541642111590565b6001600160401b03811161277757601f01601f191660200190565b9190820180921161223057565b51906001600160a01b038216820361221757565b8181029291811591840414171561223057565b9190820391821161223057565b9061ffff8091169116039061ffff821161223057565b81601f8201121561221757805190612bbd82612b34565b92612bcb604051948561278b565b8284526020838301011161221757815f9260208093018386015e8301015290565b602081830312612217578051906001600160401b038211612217570160e081830312612217576040519160e083018381106001600160401b038211176127775760405281516001600160401b0381116122175781612c4b918401612ba6565b83526020820151906001600160401b03821161221757612c6c918301612ba6565b6020830152612c7d60408201612b5c565b604083015260608101519063ffffffff821682036122175760c09160608401526080810151608084015260a081015160a0840152015160c082015290565b9190811015612ccb5760051b0190565b634e487b7160e01b5f52603260045260245ffd5b356001600160a01b03811681036122175790565b3561ffff811681036122175790565b818110612d0d575050565b5f8155600101612d02565b5f8051602061315c8339815191525c612d3e5760015f8051602061315c8339815191525d565b633ee5aeb560e01b5f5260045ffd5b5f546001600160a01b03163303612d6057565b63118cdaa760e01b5f523360045260245ffd5b60ff5f5460a01c16612d8157565b63d93c066560e01b5f5260045ffd5b8051821015612ccb5760209160051b010190565b9291612deb9060015492612710612dc261ffff8660a01c1683612b70565b04928391612de6612710612ddd61ffff8960b01c1684612b70565b04958692612b83565b612b83565b9381613046575b505081612fb9575b50508015612fb457825f526004602052612e1660405f206127ac565b90815115612f5257835f526005602052612e3260405f206127ff565b905f915f5b8451811015612e9e57612710612e5b61ffff612e538486612d90565b511685612b70565b0480612e6b575b50600101612e37565b9093600191612e9791612e92826001600160a01b03612e8a8a8c612d90565b51168c6130d2565b612b4f565b9390612e62565b5050612ead9250939293612b83565b80612eb6575050565b6040516331a9108f60e11b815260048101839052916020836024817f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03165afa90811561220c575f91612f15575b6127db93506130d2565b90506020833d602011612f4a575b81612f306020938361278b565b8101031261221757612f446127db93612b5c565b90612f0b565b3d9150612f23565b6040516331a9108f60e11b81526004810185905292939091506020836024817f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03165afa90811561220c575f91612f15576127db93506130d2565b509050565b60207f0dd2f169984f465d39288d41364eee01af3774d0470ca75dc8aaa110927ce05f9160018060a01b031692835f526008825283877f0237990ffaa603644919023d0a5a83629c0ef77ba0989d2d4277896b3c0aaa07604061301f85825f2054612b4f565b94845f526008875285825f20558151908152600187820152a3604051908152a25f80612dfa565b60207f0dd2f169984f465d39288d41364eee01af3774d0470ca75dc8aaa110927ce05f9160018060a01b031692835f526008825283897f0237990ffaa603644919023d0a5a83629c0ef77ba0989d2d4277896b3c0aaa0760406130ac85825f2054612b4f565b94845f526008875285825f205581519081525f87820152a3604051908152a25f80612df2565b916020907f0dd2f169984f465d39288d41364eee01af3774d0470ca75dc8aaa110927ce05f9260018060a01b03168094815f52600884527f0237990ffaa603644919023d0a5a83629c0ef77ba0989d2d4277896b3c0aaa07604061313985825f2054612b4f565b94845f526008875285825f20558151908152600287820152a3604051908152a256fe9b779b17422d0df92223018b32b4d1fa46e071723d6817e2486d003becc55f00a2646970667358221220c63ce1ce42ba5548d0ad14743ce5a6e371902795e10fb22658164ac4666bfdc064736f6c634300081a0033",
+  "deployedBytecode": "0x6080806040526004361015610012575f80fd5b5f905f3560e01c9081631a646240146126ac575080631d91d852146125e1578063288503ba146125975780632dbbd8831461256757806335659fb8146125435780633ccfd60b146124a05780633f4ba83a14612434578063521eb273146123f05780635c975abb146123cc57806361d027b3146123a4578063638cc7bd146123885780636637e38c1461236c5780636945d800146123055780636efc1650146122c1578063715018a61461226a57806379e0889814611fc45780637b10399914611f7f5780637dbd283214611eb3578063844e57e814611ce55780638456cb5914611c845780638babc1bc146117085780638da5cb5b146116e15780639ef833d41461157f5780639fb67a1514611563578063a33087cd146111be578063bf5a4dd31461107e578063c083ad9914611061578063c4b2d08214610be5578063c52164c614610ba0578063ced1419814610aad578063d5ca280a146109ba578063ddf584f214610995578063eb892b1014610979578063f0f442601461091b578063f2fde38b14610895578063f3f437031461085c578063fa08dc07146101df5763faa127d9146101c0575f80fd5b346101dc57806003193601126101dc576020604051610bb88152f35b80fd5b5060403660031901126101dc576004356101f7612719565b6101ff612d73565b610207612d18565b81835260036020526040832092604051916102218361275c565b8454946001600160601b03861684526001600160601b03600160ff6020870198838160601c168a5260c01c1615928315604088015201541660608501526108485763ffffffff16928315610839578161027a3383612b0a565b156106eb57346106d8575b604051634c5770d960e01b81526004810183905283816024817f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03165afa9081156106cd579060a09185916106ab575b5001516040516301f2971360e71b815260048101919091527f00000000000000000000000000000000000000000000000000000000000000006001600160a01b031690602081602481855afa908115610625578591610671575b5060016002540180600255604051602081019182523360601b60408201524260548201528560748201526074815261036f60948261278b565b5190209561037d3386612b0a565b15610661575084975b6103903386612b0a565b1561064857506001600160801b0385935b16926040519161016083018381106001600160401b03821117610634579985918a9b60409b999a9b528785528a8a60208701338152604088019b8c5260608801828152608089019083825260a08a0195600160a01b60019003169d8e875260c08b01944263ffffffff16865260e08c01968188526101008d019a8b526101208d01996001600160601b03168a526101408d019b6001600160601b03168c5281526007602052604090209a518b5560018b0193600160a01b6001900390600160a01b60019003905116166001600160601b0360a01b8554161784555163ffffffff166104a890849081549063ffffffff60a01b9060a01b169063ffffffff60a01b1916179055565b51825491516001600160e01b031960e09190911b81166001600160c01b0390931663ffffffff60c01b60c093841b1617929092179092559351600289018054935194516001600160c81b03199094166001600160a01b039092169190911760a09490941b63ffffffff60a01b1693909317911515901b60ff60c01b1617905591516003850180549251929093166001600160801b039091161760809190911b6bffffffffffffffffffffffff60801b1617905551600490910180546bffffffffffffffffffffffff19166001600160601b0392909216919091179055803b15610630578480916044604051809481936343f4599f60e01b8352896004840152600160248401525af180156106255761060c575b50602095604051938452868401526040830152837ff0afe939964f5050a34416f4e82d18f9148c139000ec1707270ca63e0a6555ff60603394a45f8051602061315c8339815191525d604051908152f35b61061785809261278b565b610621575f6105bb565b8380fd5b6040513d87823e3d90fd5b8480fd5b634e487b7160e01b88526041600452602488fd5b6001600160601b036001600160801b03915116936103a1565b516001600160601b031697610386565b90506020813d6020116106a3575b8161068c6020938361278b565b810103126106305761069d90612b5c565b5f610336565b3d915061067f565b6106c791503d8087833e6106bf818361278b565b810190612bec565b5f6102dc565b6040513d86823e3d90fd5b636e1b891760e11b835234600452602483fd5b5061071461070e6001600160601b038551166001600160601b0388511690612b4f565b85612b70565b6001600160801b03811161082a57803410610814577f00000000000000000000000000000000000000000000000000000000000000006001600160a01b0316803b15610621576040516376006d9760e11b815233600482015260248101839052848160448183865af18015610625579085916107ff575b505081341161079b575b50610285565b6107a58234612b83565b813b156106305760405163ef6506db60e01b815233600482015260248101829052918591839160449183915af180156106cd579084916107e6575b50610795565b816107f09161278b565b6107fb57825f6107e0565b8280fd5b816108099161278b565b61062157835f61078b565b63112615b560e11b835234600452602452604482fd5b6314f8bdd360e11b8352600483fd5b634541a7e560e11b8252600482fd5b6346dabf2960e01b82526004849052602482fd5b50346101dc5760203660031901126101dc576020906040906001600160a01b03610884612703565b168152600883522054604051908152f35b50346101dc5760203660031901126101dc576108af612703565b6108b7612d4d565b6001600160a01b031680156109075781546001600160a01b03198116821783556001600160a01b03167f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e08380a380f35b631e4fbdf760e01b82526004829052602482fd5b50346101dc5760203660031901126101dc576004356001600160a01b038116908190036109755761094a612d4d565b8015610966576001600160601b0360a01b600154161760015580f35b63c5c8595d60e01b8252600482fd5b5080fd5b50346101dc57806003193601126101dc576020604051600a8152f35b50346101dc57806003193601126101dc57602061ffff60015460b01c16604051908152f35b50346101dc5760403660031901126101dc576004356109d7612719565b81835260036020526040832090604051926109f18461275c565b8254926001600160601b03841685526001600160601b03600160ff6020880196838160601c16885260c01c161592831560408901520154166060860152610a9b575063ffffffff16918215610a8c57610a6392916001600160601b0380610a5d93511691511690612b4f565b90612b70565b906001600160801b038211610a7d57602082604051908152f35b6314f8bdd360e11b8152600490fd5b634541a7e560e11b8452600484fd5b6346dabf2960e01b8552600452602484fd5b50346101dc5760403660031901126101dc57600435610aca6126ed565b6040516331a9108f60e11b815260048101839052926020846024817f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03165afa908115610b94578091610b57575b50602093506001600160a01b03828116911614918215610b46575b50506040519015158152f35b610b509250612b0a565b5f80610b3a565b90506020843d602011610b8c575b81610b726020938361278b565b810103126101dc5750610b86602093612b5c565b5f610b1f565b3d9150610b65565b604051903d90823e3d90fd5b50346101dc57806003193601126101dc576040517f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03168152602090f35b50346101dc5760603660031901126101dc576004356024356001600160401b0381116107fb57610c1990369060040161272c565b906044356001600160401b03811161063057610c3990369060040161272c565b9091610c43612d73565b6040516331a9108f60e11b8152600481018690526020816024817f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03165afa908115611056578791611018575b50336001600160a01b039091160361100957818403610ff257600a8411610fd95785865b858110610f7e57506127108103610f6657508486526004602052604086206001600160401b038511610f1c57600160401b8511610f1c578054858255808610610f4b575b5086526020862081875b868110610f30575050508486526005602052604086206001600160401b038311610f1c57600160401b8311610f1c578054838255808410610ecc575b5083908752602087208360041c90885b828110610e805750600f198516850380610e30575b5050505092604051938160408601604087525260608501909187905b808210610e01575050602091508481038286015282815201919085905b808210610dd75750505090807fb5b747ea0bfd4340b1b98e3b85bce84223a6f586fa5b996869044f2220866840920390a280f35b90919283359061ffff8216809203610dfd57602081600193829352019401920190610da3565b8780fd5b909183356001600160a01b0381169190829003610e2c57908152602093840193019160010190610d86565b8980fd5b9289938a5b818110610e4a5750505001555f808080610d6a565b9091946020610e76600192610e5e89612cf3565b9085851b61ffff809160031b9316831b921b19161790565b9601929101610e35565b898a5b60108110610e98575082820155600101610d55565b94906020610ec3600192610eab85612cf3565b9089851b61ffff809160031b9316831b921b19161790565b92019501610e83565b610efb9082895260208920600f80870160041c820192601e8860011b1680610f01575b500160041c0190612d02565b5f610d45565b5f198501908154905f199060200360031b1c1690555f610eef565b634e487b7160e01b87526041600452602487fd5b6001906020610f3e84612cdf565b9301928185015501610d09565b81885260208820610f60918101908701612d02565b5f610cff565b636428664960e01b8752600452612710602452604486fd5b906001600160a01b03610f9a610f95848987612cbb565b612cdf565b1615610fca57610fc360019161ffff610fbc610fb786898b612cbb565b612cf3565b1690612b4f565b9101610cbb565b63c5c8595d60e01b8852600488fd5b632ca414b560e21b86526004849052600a602452604486fd5b60448683866312e3f14f60e31b8352600452602452fd5b63246f13b960e21b8652600486fd5b90506020813d60201161104e575b816110336020938361278b565b8101031261104a5761104490612b5c565b5f610c97565b8680fd5b3d9150611026565b6040513d89823e3d90fd5b50346101dc57806003193601126101dc576020604051610e108152f35b50346101dc5760203660031901126101dc576040516331a9108f60e11b815260048035908201819052906020816024817f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03165afa9081156111b3578391611179575b50336001600160a01b039091160361116a57808252600360205260408220805460ff8160c01c16156111565760ff60c01b191690557fc6ce5c2a89c793fc58e0f11d403c351e3e3d1aa09429e1e4e239add2f46c50076060604051848152846020820152846040820152a280f35b6346dabf2960e01b84526004839052602484fd5b63246f13b960e21b8252600482fd5b90506020813d6020116111ab575b816111946020938361278b565b810103126107fb576111a590612b5c565b5f6110e8565b3d9150611187565b6040513d85823e3d90fd5b5060403660031901126101dc576004356111d6612719565b6111de612d73565b6111e6612d18565b81835260036020526040832090604051916112008361275c565b60606001600160601b03600160ff845483811688528381861c16602089015260c01c161593841560408801520154169301928352611156576001600160601b03825116156115505763ffffffff1690811561154157610e428211611527576001600160601b0361127291511682612b70565b9081341061150f57828452600660209081526040808620335f908152925290205463ffffffff16428110611508575b62015180820291820462015180036114f457906112bd91612b4f565b63ffffffff81116114e9575b63ffffffff169082845260066020526040842060018060a01b0333165f5260205260405f208263ffffffff19825416179055803411611454575b604051634c5770d960e01b81526004810184905284816024817f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03165afa80156106255760a091869161143a575b5001516040516301f2971360e71b815260048101919091526020816024817f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03165afa80156106255785906113ff575b6113bb91508285612da4565b60405191825260208201527ff68f59ad64ec93a3a87e11985e4a06e39143d35fad436e88d5ee380a40f4f8a560403392a3805f8051602061315c8339815191525d80f35b506020813d602011611432575b816114196020938361278b565b810103126106305761142d6113bb91612b5c565b6113af565b3d915061140c565b61144e91503d8088833e6106bf818361278b565b5f611358565b8361145f8234612b83565b7f00000000000000000000000000000000000000000000000000000000000000006001600160a01b031690813b156107fb5760405163ef6506db60e01b815233600482015260248101829052918391839160449183915af180156114de576114c9575b5050611303565b816114d39161278b565b61062157835f6114c2565b6040513d84823e3d90fd5b5063ffffffff6112c9565b634e487b7160e01b85526011600452602485fd5b50426112a1565b63112615b560e11b8452346004526024829052604484fd5b63ea632be760e01b84526004829052610e42602452604484fd5b63928b5aed60e01b8452600484fd5b62d8941960e11b84526004839052602484fd5b50346101dc57806003193601126101dc57602060405160648152f35b50346101dc5760403660031901126101dc5760043561ffff81168082036107fb576024359061ffff821691828103610630576115b9612d4d565b610bb86115c68484612b4f565b116116c4576001549361ffff8560a01c169461ffff8160b01c1692868511806116ad575b611692578386118061167b575b6116605761ffff60b01b9060b01b169161ffff60a01b9060a01b169063ffffffff60a01b191617176001556040519384526020840152604083015260608201527f70ff84c4b6e0398607172d0d34bcbf59391e74fd9d0ce6a12525378a2546f64360803392a280f35b606488878663635e349160e11b835260045260245281604452fd5b50606461ffff61168b8684612b90565b16116115f7565b606488868963635e349160e11b835260045260245281604452fd5b50606461ffff6116bd8986612b90565b16116115ea565b6064858484633f0cb58160e21b8352600452602452610bb8604452fd5b50346101dc57806003193601126101dc57546040516001600160a01b039091168152602090f35b50346101dc5760a03660031901126101dc57600435611725612719565b60443563ffffffff811691828203610630576064359263ffffffff8416809403611af157611751612d18565b848652600760205260408620926002840192835463ffffffff8160a01c1615611c705760ff8160c01c16611c5c576001600160a01b03811633819003611c46575060ff60c01b1916600160c01b17845560018501805463ffffffff60c01b191660c083901b63ffffffff60c01b161781558892909163ffffffff916117f09084546001600160e01b031660e09190911b6001600160e01b031916178455565b16946003810154966001600160801b036118366118196001600160601b038b60801c168a612b70565b6118306001600160601b0360048701541689612b70565b90612b4f565b9816808911611c3e575b8861184a91612b83565b9586611bab575b88611b90575b825484546001600160a01b037f00000000000000000000000000000000000000000000000000000000000000008116929116823b15610dfd57604488928360405195869485936346f76d2b60e11b8552600485015260248401525af1908115611b70578691611b7b575b505080546001600160a01b037f0000000000000000000000000000000000000000000000000000000000000000811693911690833b1561104a5760405191630d66327960e01b83526004830152600160248301526044820152858160648183875af1908115611b70578691611b5b575b5050546001600160a01b0316813b156106305784916044839260405194859384926343f4599f60e01b845260048401528160248401525af19081156106cd578491611b46575b5050905481546001600160a01b037f0000000000000000000000000000000000000000000000000000000000000000811693921690833b15610630576040516368b7f94f60e01b81526001600160a01b0392909216600483015260248201528390818160448183885af1611b31575b5050546040516331a9108f60e11b815260048101829052906020826024817f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03165afa9182156106cd578492611af5575b50823b15610621576040516368b7f94f60e01b81526001600160a01b0392909216600483015260248201529082908290604490829084905af1611ad6575b5050907f75d08e3136d51a6259e3c9bddb9015c4410c72ce2229cbfe764b809d9c32d5669360a093926040519384526020840152604083015260608201526084356080820152a2805f8051602061315c8339815191525d80f35b81611ae4919594939561278b565b611af1579091855f611a7c565b8580fd5b9091506020813d602011611b29575b81611b116020938361278b565b8101031261062157611b2290612b5c565b905f611a3e565b3d9150611b04565b81611b3b9161278b565b6107fb57825f6119e6565b81611b509161278b565b6107fb57825f611977565b81611b659161278b565b61063057845f611931565b6040513d88823e3d90fd5b81611b859161278b565b61063057845f6118c1565b611ba683548a60018060a01b0384541691612da4565b611857565b83546001600160a01b03908116907f000000000000000000000000000000000000000000000000000000000000000016803b1561104a5760405163ef6506db60e01b81526001600160a01b03929092166004830152602482018990528690829060449082908c905af1908115611b70578691611c29575b5050611851565b81611c339161278b565b61063057845f611c22565b975087611840565b631d7b4f0f60e11b8a5233600452602452604489fd5b631165cfe360e01b89526004889052602489fd5b633331a47960e11b89526004889052602489fd5b50346101dc57806003193601126101dc57611c9d612d4d565b611ca5612d73565b805460ff60a01b1916600160a01b1781556040513381527f62e78cea01bee320cd4e420270b5ea74000d11b0c9f74754ebdbfc544b05a25890602090a180f35b50346101dc5760803660031901126101dc576004356024356001600160601b0381168091036107fb576044356001600160601b03811680820361063057606435916001600160601b038316809303611af157611d3f612d73565b6040516331a9108f60e11b8152600481018690526020816024817f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03165afa908115611056578791611e79575b50336001600160a01b039091160361100957831580611e71575b80611e69575b611e5a5784865260036020908152604080882080546001820180546bffffffffffffffffffffffff1916881790556cffffffffffffffffffffffffff60601b1988166001600160c81b031990911617606094851b6bffffffffffffffffffffffff60601b1617600160c01b179055805195865290850192909252908301919091527fc6ce5c2a89c793fc58e0f11d403c351e3e3d1aa09429e1e4e239add2f46c500791a280f35b631d146b2b60e11b8652600486fd5b508215611db3565b508115611dad565b90506020813d602011611eab575b81611e946020938361278b565b8101031261104a57611ea590612b5c565b5f611d93565b3d9150611e87565b50346101dc5760203660031901126101dc5760406101609160043581526007602052208054906001600160601b0360018201549160ff60028201548360046003850154940154169460405196875260018060a01b038116602088015263ffffffff8160a01c16604088015263ffffffff8160c01c16606088015260e01c608087015260018060a01b03811660a087015263ffffffff8160a01c1660c087015260c01c16151560e08501526001600160801b03811661010085015260801c16610120830152610140820152f35b50346101dc57806003193601126101dc576040517f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03168152602090f35b503461221757602036600319011261221757600435611fe1612d18565b805f52600760205260405f2060028101805463ffffffff8160a01c1680156122575760ff8260c01c166122445763ffffffff421690610e10810180821161223057821061221b57505060ff60c01b1916600160c01b17815560038201546001600160801b03169184919083612184575b5080546001600160a01b037f00000000000000000000000000000000000000000000000000000000000000008116929116823b156106215760405190630d66327960e01b82526004820152836024820152836044820152838160648183875af19081156106cd57849161216f575b5050546001600160a01b0316813b156107fb5782916044839260405194859384926343f4599f60e01b845260048401528160248401525af180156114de5761215a575b505060a07f75d08e3136d51a6259e3c9bddb9015c4410c72ce2229cbfe764b809d9c32d56691604051908582528560208301528560408301526060820152846080820152a2805f8051602061315c8339815191525d80f35b816121649161278b565b6107fb57825f612102565b816121799161278b565b6107fb57825f6120bf565b600101549091506001600160a01b037f000000000000000000000000000000000000000000000000000000000000000081169116813b1561221757839160445f92604051948593849263ef6506db60e01b845260048401528160248401525af1801561220c576121f7575b908491612051565b6122049194505f9061278b565b5f925f6121ef565b6040513d5f823e3d90fd5b5f80fd5b636983626560e11b5f5260045260245260445ffd5b634e487b7160e01b5f52601160045260245ffd5b84631165cfe360e01b5f5260045260245ffd5b84633331a47960e11b5f5260045260245ffd5b34612217575f36600319011261221757612282612d4d565b5f80546001600160a01b0319811682556001600160a01b03167f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e08280a3005b34612217575f366003190112612217576040517f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03168152602090f35b34612217576020366003190112612217576004355f526003602052608060405f206001600160601b03600182549201541660ff604051926001600160601b03811684526001600160601b038160601c16602085015260c01c16151560408301526060820152f35b34612217575f3660031901126122175760206040516127108152f35b34612217575f366003190112612217576020604051610e428152f35b34612217575f366003190112612217576001546040516001600160a01b039091168152602090f35b34612217575f36600319011261221757602060ff5f5460a01c166040519015158152f35b34612217575f366003190112612217576040517f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03168152602090f35b34612217575f3660031901126122175761244c612d4d565b5f5460ff8160a01c16156124915760ff60a01b19165f556040513381527f5db9ee0a495bf2e6ff9c91a7834c1ba4fdd244a5e8aa4e537bd38aeae4b073aa90602090a1005b638dfc202b60e01b5f5260045ffd5b34612217575f366003190112612217576124b8612d18565b335f52600860205260405f20548015612534575f808080933382526008602052816040812055335af13d1561252f573d6124f181612b34565b906124ff604051928361278b565b81525f60203d92013e5b15612520575f5f8051602061315c8339815191525d005b638b9576c160e01b5f5260045ffd5b612509565b634179662d60e11b5f5260045ffd5b34612217575f36600319011261221757602061ffff60015460a01c16604051908152f35b3461221757604036600319011261221757602061258d6125856126ed565b600435612b0a565b6040519015158152f35b34612217576040366003190112612217576125b06126ed565b6004355f52600660205260405f209060018060a01b03165f52602052602063ffffffff60405f205416604051908152f35b3461221757602036600319011261221757600435805f52600460205260405f20905f52600560205261261f61261960405f20926127ac565b916127ff565b90604051918291604083016040845281518091526020606085019201905f5b81811061268a575050508281036020840152602080835192838152019201905f5b81811061266d575050500390f35b825161ffff1684528594506020938401939092019160010161265f565b82516001600160a01b031684528695506020938401939092019160010161263e565b34612217575f366003190112612217577f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03168152602090f35b602435906001600160a01b038216820361221757565b600435906001600160a01b038216820361221757565b6024359063ffffffff8216820361221757565b9181601f84011215612217578235916001600160401b038311612217576020808501948460051b01011161221757565b608081019081106001600160401b0382111761277757604052565b634e487b7160e01b5f52604160045260245ffd5b90601f801991011681019081106001600160401b0382111761277757604052565b90604051918281549182825260208201905f5260205f20925f5b8181106127dd5750506127db9250038361278b565b565b84546001600160a01b03168352600194850194879450602090930192016127c6565b90604051918281549182825260208201905f5260205f20925f905b80600f830110612a22576127db945491818110612a0d575b8181106129f5575b8181106129de575b8181106129c6575b8181106129ae575b818110612996575b81811061297e575b818110612966575b81811061294e575b818110612936575b81811061291e575b818110612906575b8181106128ee575b8181106128d6575b8181106128be575b106128b0575b50038361278b565b60f01c81526020015f6128a8565b92602060019161ffff8560e01c1681520193016128a2565b92602060019161ffff8560d01c16815201930161289a565b92602060019161ffff8560c01c168152019301612892565b92602060019161ffff8560b01c16815201930161288a565b92602060019161ffff8560a01c168152019301612882565b92602060019161ffff8560901c16815201930161287a565b92602060019161ffff8560801c168152019301612872565b92602060019161ffff8560701c16815201930161286a565b92602060019161ffff8560601c168152019301612862565b92602060019161ffff8560501c16815201930161285a565b92602060019161ffff8560401c168152019301612852565b92602060019161ffff8560301c16815201930161284a565b92602060019161ffff85831c168152019301612842565b92602060019161ffff8560101c16815201930161283a565b92602060019161ffff85168152019301612832565b916010919350610200600191865461ffff8116825261ffff81861c16602083015261ffff8160201c16604083015261ffff8160301c16606083015261ffff8160401c16608083015261ffff8160501c1660a083015261ffff8160601c1660c083015261ffff8160701c1660e083015261ffff8160801c1661010083015261ffff8160901c1661012083015261ffff8160a01c1661014083015261ffff8160b01c1661016083015261ffff8160c01c1661018083015261ffff8160d01c166101a083015261ffff8160e01c166101c083015260f01c6101e082015201940192018592939161281a565b5f52600660205260405f209060018060a01b03165f5260205263ffffffff60405f20541642111590565b6001600160401b03811161277757601f01601f191660200190565b9190820180921161223057565b51906001600160a01b038216820361221757565b8181029291811591840414171561223057565b9190820391821161223057565b9061ffff8091169116039061ffff821161223057565b81601f8201121561221757805190612bbd82612b34565b92612bcb604051948561278b565b8284526020838301011161221757815f9260208093018386015e8301015290565b602081830312612217578051906001600160401b038211612217570160e081830312612217576040519160e083018381106001600160401b038211176127775760405281516001600160401b0381116122175781612c4b918401612ba6565b83526020820151906001600160401b03821161221757612c6c918301612ba6565b6020830152612c7d60408201612b5c565b604083015260608101519063ffffffff821682036122175760c09160608401526080810151608084015260a081015160a0840152015160c082015290565b9190811015612ccb5760051b0190565b634e487b7160e01b5f52603260045260245ffd5b356001600160a01b03811681036122175790565b3561ffff811681036122175790565b818110612d0d575050565b5f8155600101612d02565b5f8051602061315c8339815191525c612d3e5760015f8051602061315c8339815191525d565b633ee5aeb560e01b5f5260045ffd5b5f546001600160a01b03163303612d6057565b63118cdaa760e01b5f523360045260245ffd5b60ff5f5460a01c16612d8157565b63d93c066560e01b5f5260045ffd5b8051821015612ccb5760209160051b010190565b9291612deb9060015492612710612dc261ffff8660a01c1683612b70565b04928391612de6612710612ddd61ffff8960b01c1684612b70565b04958692612b83565b612b83565b9381613046575b505081612fb9575b50508015612fb457825f526004602052612e1660405f206127ac565b90815115612f5257835f526005602052612e3260405f206127ff565b905f915f5b8451811015612e9e57612710612e5b61ffff612e538486612d90565b511685612b70565b0480612e6b575b50600101612e37565b9093600191612e9791612e92826001600160a01b03612e8a8a8c612d90565b51168c6130d2565b612b4f565b9390612e62565b5050612ead9250939293612b83565b80612eb6575050565b6040516331a9108f60e11b815260048101839052916020836024817f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03165afa90811561220c575f91612f15575b6127db93506130d2565b90506020833d602011612f4a575b81612f306020938361278b565b8101031261221757612f446127db93612b5c565b90612f0b565b3d9150612f23565b6040516331a9108f60e11b81526004810185905292939091506020836024817f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03165afa90811561220c575f91612f15576127db93506130d2565b509050565b60207f0dd2f169984f465d39288d41364eee01af3774d0470ca75dc8aaa110927ce05f9160018060a01b031692835f526008825283877f0237990ffaa603644919023d0a5a83629c0ef77ba0989d2d4277896b3c0aaa07604061301f85825f2054612b4f565b94845f526008875285825f20558151908152600187820152a3604051908152a25f80612dfa565b60207f0dd2f169984f465d39288d41364eee01af3774d0470ca75dc8aaa110927ce05f9160018060a01b031692835f526008825283897f0237990ffaa603644919023d0a5a83629c0ef77ba0989d2d4277896b3c0aaa0760406130ac85825f2054612b4f565b94845f526008875285825f205581519081525f87820152a3604051908152a25f80612df2565b916020907f0dd2f169984f465d39288d41364eee01af3774d0470ca75dc8aaa110927ce05f9260018060a01b03168094815f52600884527f0237990ffaa603644919023d0a5a83629c0ef77ba0989d2d4277896b3c0aaa07604061313985825f2054612b4f565b94845f526008875285825f20558151908152600287820152a3604051908152a256fe9b779b17422d0df92223018b32b4d1fa46e071723d6817e2486d003becc55f00a2646970667358221220c63ce1ce42ba5548d0ad14743ce5a6e371902795e10fb22658164ac4666bfdc064736f6c634300081a0033",
+  "devdoc": {
+    "errors": {
+      "EnforcedPause()": [
+        {
+          "details": "The operation failed because the contract is paused."
+        }
+      ],
+      "ExpectedPause()": [
+        {
+          "details": "The operation failed because the contract is not paused."
+        }
+      ],
+      "OwnableInvalidOwner(address)": [
+        {
+          "details": "The owner is not a valid owner account. (eg. `address(0)`)"
+        }
+      ],
+      "OwnableUnauthorizedAccount(address)": [
+        {
+          "details": "The caller account is not authorized to perform an operation."
+        }
+      ],
+      "ReentrancyGuardReentrantCall()": [
+        {
+          "details": "Unauthorized reentrant call."
+        }
+      ]
+    },
+    "events": {
+      "Paused(address)": {
+        "details": "Emitted when the pause is triggered by `account`."
+      },
+      "Unpaused(address)": {
+        "details": "Emitted when the pause is lifted by `account`."
+      }
+    },
+    "kind": "dev",
+    "methods": {
+      "owner()": {
+        "details": "Returns the address of the current owner."
+      },
+      "paused()": {
+        "details": "Returns true if the contract is paused, and false otherwise."
+      },
+      "renounceOwnership()": {
+        "details": "Leaves the contract without owner. It will not be possible to call `onlyOwner` functions. Can only be called by the current owner. NOTE: Renouncing ownership will leave the contract without an owner, thereby disabling any functionality that is only available to the owner."
+      },
+      "setFees(uint16,uint16)": {
+        "details": "Caps:  - Absolute: `_protocol + _node <= MAX_FEE_SUM_BPS` (30%) — hard ceiling.  - Per-call delta: each component can rise by at most `MAX_FEE_DELTA_BPS` (+1pp)    per call. Lowering fees is unconstrained (only increases are rate-limited). To raise protocol fee 2.5% → 5%, owner must call 3 times across 3 blocks — a soft timelock giving subscribers warning via the `FeesChanged` event."
+      },
+      "settleInference(bytes32,uint32,uint32,uint32,bytes32)": {
+        "details": "ESCROW_CAP invariant: `charged <= escrow` always — integer-cap before distribute."
+      },
+      "subscribe(uint256,uint32)": {
+        "details": "Pre-pays one node via `_distribute` — that node is selected at subscribe time. Future inferences within the sub window are 0-cost (see `purchaseInference`)."
+      },
+      "transferOwnership(address)": {
+        "details": "Transfers ownership of the contract to a new account (`newOwner`). Can only be called by the current owner."
+      }
+    },
+    "stateVariables": {
+      "MAX_FEE_DELTA_BPS": {
+        "details": "Per-call ceiling on fee INCREASES. Lowering fees is unconstrained. With this cap, 2.5% → 5% requires 3 separate txs across 3 blocks — a soft timelock giving active subscribers a visible warning trail (see `FeesChanged`). Docs §4.6."
+      }
+    },
+    "title": "Marketplace — Synapse hub: list, subscribe, per-call inference, settle, reclaim.",
+    "version": 1
+  },
+  "userdoc": {
+    "events": {
+      "FeesChanged(uint16,uint16,uint16,uint16,address)": {
+        "notice": "Emitted whenever the owner modifies protocol/node fees. Frontends MUST subscribe and surface the diff to active subscribers before their next renewal."
+      }
+    },
+    "kind": "user",
+    "methods": {
+      "list(uint256,uint96,uint96,uint96)": {
+        "notice": "List a model. Zero-price tuple is reserved as unlist signal → reverts."
+      },
+      "purchaseInference(uint256,uint32)": {
+        "notice": "Escrow up to the ceiling cost; open a session; return sessionId."
+      },
+      "reclaimExpiredSession(bytes32)": {
+        "notice": "Anyone can reclaim a stuck session after SESSION_TIMEOUT. Credits ALL escrow back to the original user and slashes the node's successRate via `recordCall(_, false, 0)`."
+      },
+      "setFees(uint16,uint16)": {
+        "notice": "Owner-only fee update with anti-rug rate-limiting."
+      },
+      "settleInference(bytes32,uint32,uint32,uint32,bytes32)": {
+        "notice": "Node reports actual token usage; settles escrow, distributes, refunds excess."
+      },
+      "subscribe(uint256,uint32)": {
+        "notice": "Subscribe for `daysCount` days. Extends any existing sub (monotonic)."
+      }
+    },
+    "notice": "All fund movement uses pull-payment (`pendingWithdrawals` + `withdraw()`). Pause gates new spending only; unwinds (`settleInference`, `reclaimExpiredSession`, `withdraw`) are always open so funds cannot strand.",
+    "version": 1
+  },
+  "storageLayout": {
+    "storage": [
+      {
+        "astId": 8,
+        "contract": "contracts/Marketplace.sol:Marketplace",
+        "label": "_owner",
+        "offset": 0,
+        "slot": "0",
+        "type": "t_address"
+      },
+      {
+        "astId": 2974,
+        "contract": "contracts/Marketplace.sol:Marketplace",
+        "label": "_paused",
+        "offset": 20,
+        "slot": "0",
+        "type": "t_bool"
+      },
+      {
+        "astId": 10022,
+        "contract": "contracts/Marketplace.sol:Marketplace",
+        "label": "treasury",
+        "offset": 0,
+        "slot": "1",
+        "type": "t_address_payable"
+      },
+      {
+        "astId": 10024,
+        "contract": "contracts/Marketplace.sol:Marketplace",
+        "label": "protocolFeeBps",
+        "offset": 20,
+        "slot": "1",
+        "type": "t_uint16"
+      },
+      {
+        "astId": 10026,
+        "contract": "contracts/Marketplace.sol:Marketplace",
+        "label": "nodeFeeBps",
+        "offset": 22,
+        "slot": "1",
+        "type": "t_uint16"
+      },
+      {
+        "astId": 10028,
+        "contract": "contracts/Marketplace.sol:Marketplace",
+        "label": "_nonce",
+        "offset": 0,
+        "slot": "2",
+        "type": "t_uint256"
+      },
+      {
+        "astId": 10033,
+        "contract": "contracts/Marketplace.sol:Marketplace",
+        "label": "pricing",
+        "offset": 0,
+        "slot": "3",
+        "type": "t_mapping(t_uint256,t_struct(Pricing)9800_storage)"
+      },
+      {
+        "astId": 10038,
+        "contract": "contracts/Marketplace.sol:Marketplace",
+        "label": "_collaborators",
+        "offset": 0,
+        "slot": "4",
+        "type": "t_mapping(t_uint256,t_array(t_address)dyn_storage)"
+      },
+      {
+        "astId": 10043,
+        "contract": "contracts/Marketplace.sol:Marketplace",
+        "label": "_splitBps",
+        "offset": 0,
+        "slot": "5",
+        "type": "t_mapping(t_uint256,t_array(t_uint16)dyn_storage)"
+      },
+      {
+        "astId": 10049,
+        "contract": "contracts/Marketplace.sol:Marketplace",
+        "label": "subscriptionExpiry",
+        "offset": 0,
+        "slot": "6",
+        "type": "t_mapping(t_uint256,t_mapping(t_address,t_uint32))"
+      },
+      {
+        "astId": 10054,
+        "contract": "contracts/Marketplace.sol:Marketplace",
+        "label": "sessions",
+        "offset": 0,
+        "slot": "7",
+        "type": "t_mapping(t_bytes32,t_struct(Session)9824_storage)"
+      },
+      {
+        "astId": 10058,
+        "contract": "contracts/Marketplace.sol:Marketplace",
+        "label": "pendingWithdrawals",
+        "offset": 0,
+        "slot": "8",
+        "type": "t_mapping(t_address,t_uint256)"
+      }
+    ],
+    "types": {
+      "t_address": {
+        "encoding": "inplace",
+        "label": "address",
+        "numberOfBytes": "20"
+      },
+      "t_address_payable": {
+        "encoding": "inplace",
+        "label": "address payable",
+        "numberOfBytes": "20"
+      },
+      "t_array(t_address)dyn_storage": {
+        "base": "t_address",
+        "encoding": "dynamic_array",
+        "label": "address[]",
+        "numberOfBytes": "32"
+      },
+      "t_array(t_uint16)dyn_storage": {
+        "base": "t_uint16",
+        "encoding": "dynamic_array",
+        "label": "uint16[]",
+        "numberOfBytes": "32"
+      },
+      "t_bool": {
+        "encoding": "inplace",
+        "label": "bool",
+        "numberOfBytes": "1"
+      },
+      "t_bytes32": {
+        "encoding": "inplace",
+        "label": "bytes32",
+        "numberOfBytes": "32"
+      },
+      "t_mapping(t_address,t_uint256)": {
+        "encoding": "mapping",
+        "key": "t_address",
+        "label": "mapping(address => uint256)",
+        "numberOfBytes": "32",
+        "value": "t_uint256"
+      },
+      "t_mapping(t_address,t_uint32)": {
+        "encoding": "mapping",
+        "key": "t_address",
+        "label": "mapping(address => uint32)",
+        "numberOfBytes": "32",
+        "value": "t_uint32"
+      },
+      "t_mapping(t_bytes32,t_struct(Session)9824_storage)": {
+        "encoding": "mapping",
+        "key": "t_bytes32",
+        "label": "mapping(bytes32 => struct Marketplace.Session)",
+        "numberOfBytes": "32",
+        "value": "t_struct(Session)9824_storage"
+      },
+      "t_mapping(t_uint256,t_array(t_address)dyn_storage)": {
+        "encoding": "mapping",
+        "key": "t_uint256",
+        "label": "mapping(uint256 => address[])",
+        "numberOfBytes": "32",
+        "value": "t_array(t_address)dyn_storage"
+      },
+      "t_mapping(t_uint256,t_array(t_uint16)dyn_storage)": {
+        "encoding": "mapping",
+        "key": "t_uint256",
+        "label": "mapping(uint256 => uint16[])",
+        "numberOfBytes": "32",
+        "value": "t_array(t_uint16)dyn_storage"
+      },
+      "t_mapping(t_uint256,t_mapping(t_address,t_uint32))": {
+        "encoding": "mapping",
+        "key": "t_uint256",
+        "label": "mapping(uint256 => mapping(address => uint32))",
+        "numberOfBytes": "32",
+        "value": "t_mapping(t_address,t_uint32)"
+      },
+      "t_mapping(t_uint256,t_struct(Pricing)9800_storage)": {
+        "encoding": "mapping",
+        "key": "t_uint256",
+        "label": "mapping(uint256 => struct Marketplace.Pricing)",
+        "numberOfBytes": "32",
+        "value": "t_struct(Pricing)9800_storage"
+      },
+      "t_struct(Pricing)9800_storage": {
+        "encoding": "inplace",
+        "label": "struct Marketplace.Pricing",
+        "members": [
+          {
+            "astId": 9793,
+            "contract": "contracts/Marketplace.sol:Marketplace",
+            "label": "pricePerInputToken",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_uint96"
+          },
+          {
+            "astId": 9795,
+            "contract": "contracts/Marketplace.sol:Marketplace",
+            "label": "pricePerOutputToken",
+            "offset": 12,
+            "slot": "0",
+            "type": "t_uint96"
+          },
+          {
+            "astId": 9797,
+            "contract": "contracts/Marketplace.sol:Marketplace",
+            "label": "listed",
+            "offset": 24,
+            "slot": "0",
+            "type": "t_bool"
+          },
+          {
+            "astId": 9799,
+            "contract": "contracts/Marketplace.sol:Marketplace",
+            "label": "subscriptionPricePerDay",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_uint96"
+          }
+        ],
+        "numberOfBytes": "64"
+      },
+      "t_struct(Session)9824_storage": {
+        "encoding": "inplace",
+        "label": "struct Marketplace.Session",
+        "members": [
+          {
+            "astId": 9803,
+            "contract": "contracts/Marketplace.sol:Marketplace",
+            "label": "tokenId",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_uint256"
+          },
+          {
+            "astId": 9805,
+            "contract": "contracts/Marketplace.sol:Marketplace",
+            "label": "user",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_address"
+          },
+          {
+            "astId": 9807,
+            "contract": "contracts/Marketplace.sol:Marketplace",
+            "label": "maxTokens",
+            "offset": 20,
+            "slot": "1",
+            "type": "t_uint32"
+          },
+          {
+            "astId": 9809,
+            "contract": "contracts/Marketplace.sol:Marketplace",
+            "label": "inputTokens",
+            "offset": 24,
+            "slot": "1",
+            "type": "t_uint32"
+          },
+          {
+            "astId": 9811,
+            "contract": "contracts/Marketplace.sol:Marketplace",
+            "label": "outputTokens",
+            "offset": 28,
+            "slot": "1",
+            "type": "t_uint32"
+          },
+          {
+            "astId": 9813,
+            "contract": "contracts/Marketplace.sol:Marketplace",
+            "label": "node",
+            "offset": 0,
+            "slot": "2",
+            "type": "t_address"
+          },
+          {
+            "astId": 9815,
+            "contract": "contracts/Marketplace.sol:Marketplace",
+            "label": "createdAt",
+            "offset": 20,
+            "slot": "2",
+            "type": "t_uint32"
+          },
+          {
+            "astId": 9817,
+            "contract": "contracts/Marketplace.sol:Marketplace",
+            "label": "settled",
+            "offset": 24,
+            "slot": "2",
+            "type": "t_bool"
+          },
+          {
+            "astId": 9819,
+            "contract": "contracts/Marketplace.sol:Marketplace",
+            "label": "escrow",
+            "offset": 0,
+            "slot": "3",
+            "type": "t_uint128"
+          },
+          {
+            "astId": 9821,
+            "contract": "contracts/Marketplace.sol:Marketplace",
+            "label": "ppInSnap",
+            "offset": 16,
+            "slot": "3",
+            "type": "t_uint96"
+          },
+          {
+            "astId": 9823,
+            "contract": "contracts/Marketplace.sol:Marketplace",
+            "label": "ppOutSnap",
+            "offset": 0,
+            "slot": "4",
+            "type": "t_uint96"
+          }
+        ],
+        "numberOfBytes": "160"
+      },
+      "t_uint128": {
+        "encoding": "inplace",
+        "label": "uint128",
+        "numberOfBytes": "16"
+      },
+      "t_uint16": {
+        "encoding": "inplace",
+        "label": "uint16",
+        "numberOfBytes": "2"
+      },
+      "t_uint256": {
+        "encoding": "inplace",
+        "label": "uint256",
+        "numberOfBytes": "32"
+      },
+      "t_uint32": {
+        "encoding": "inplace",
+        "label": "uint32",
+        "numberOfBytes": "4"
+      },
+      "t_uint96": {
+        "encoding": "inplace",
+        "label": "uint96",
+        "numberOfBytes": "12"
+      }
+    }
+  }
+}

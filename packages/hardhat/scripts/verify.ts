@@ -3,10 +3,7 @@
  * hardhat-deploy's artifacts and submits each contract for verification.
  *
  * Run after deploy on a network with a block explorer:
- *   ETHERSCAN_API_KEY=... npx hardhat run scripts/verify.ts --network mantleSepolia
- *
- * Mantle Sepolia uses a different explorer; pass `--network <name>` with the
- * appropriate etherscan config in hardhat.config.ts (not yet configured here).
+ *   ETHERSCAN_API_KEY=... npx hardhat run scripts/verify.ts --network sepolia
  */
 
 import { deployments, getNamedAccounts, run, network } from "hardhat";

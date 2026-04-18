@@ -2,9 +2,14 @@
 
 Anything in this folder is **generated** by a tool in another package and **committed** so that downstream packages don't need to run generator tooling.
 
-## `abis/` — Contract ABIs (source of truth for Person B, C, D)
+## `abis/` — Contract ABIs (TS-friendly mirror)
 
-Produced by `packages/hardhat/scripts/export-abis.ts`.
+Produced by `packages/hardhat/scripts/export-abis.ts`. The same script ALSO writes the same ABI JSON to:
+
+- `packages/ponder/abis/<ContractName>.json` — read by `packages/ponder/ponder.config.ts`
+- `backend/abis/<ContractName>.json` — read by `backend.shared.chain`
+
+…so all three destinations stay in lockstep after every contract change. The mirror writes are also performed by `scripts/sync-env.ts` (which uses the full `hardhat-deploy` artefact including `address` + `receipt`). Either flow is fine; running both is idempotent.
 
 ### What's here
 
@@ -26,9 +31,9 @@ from web3 import Web3
 ABIS = Path(__file__).parents[2] / "packages" / "shared" / "abis"
 
 marketplace_abi = json.loads((ABIS / "Marketplace.json").read_text())["abi"]
-addresses = json.loads((ABIS / "addresses.mantleSepolia.json").read_text())["addresses"]
+addresses = json.loads((ABIS / "addresses.sepolia.json").read_text())["addresses"]
 
-w3 = Web3(Web3.HTTPProvider("https://rpc.sepolia.mantle.xyz"))
+w3 = Web3(Web3.HTTPProvider("https://rpc.sepolia.org"))
 marketplace = w3.eth.contract(address=addresses["Marketplace"], abi=marketplace_abi)
 
 # Then e.g.:
@@ -44,7 +49,7 @@ import { MarketplaceArtifact } from "@synapse/shared/abis";
 
 **Person D (Next.js / wagmi):**
 
-Scaffold-ETH 2's `deployedContracts.ts` generator will pick up `addresses.mantleSepolia.json` + ABIs automatically after you point it here — see `docs/04_FRONTEND.md`.
+Scaffold-ETH 2's `deployedContracts.ts` generator will pick up `addresses.sepolia.json` + ABIs automatically after you point it here — see `docs/04_FRONTEND.md`.
 
 ### When do I need to regenerate?
 
@@ -58,7 +63,7 @@ To regenerate:
 ```bash
 cd packages/hardhat
 npm run export-abis:local             # refreshes ABIs only (local addresses file omitted if no deploy)
-npm run export-abis:mantle-sepolia    # refreshes ABIs + Mantle Sepolia addresses
+npm run export-abis:sepolia           # refreshes ABIs + Sepolia addresses
 ```
 
 Commit the changes to `packages/shared/abis/` so downstream packages pick them up on `git pull`.

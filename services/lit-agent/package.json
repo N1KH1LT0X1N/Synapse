@@ -1,0 +1,31 @@
+{
+  "name": "@synapse/lit-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lit Protocol v7 sidecar microservice. Encrypts/decrypts model weights for Synapse.",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@lit-protocol/auth-helpers": "^7.1.0",
+    "@lit-protocol/constants": "^7.1.0",
+    "@lit-protocol/encryption": "^7.1.0",
+    "@lit-protocol/lit-node-client": "^7.1.0",
+    "dotenv": "^16.4.5",
+    "ethers": "^6.13.2",
+    "express": "^4.21.1"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.5.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  },
+  "engines": {
+    "node": ">=20.12.0"
+  }
+}

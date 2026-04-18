@@ -1,8 +1,10 @@
 """Lock the canonical ``resultHash`` — the commitment the contract records.
 
-Separator is the literal two-ASCII-char ``||``. No length prefix. No null byte.
-Any change here requires simultaneous bumps in the frontend mirror
-(``extract_client_side``) + Person C's indexer handler.
+Separator is a single NUL byte (``\\x00``) between each of the three fields
+(SCHEMAS §6 v0.5.0). NUL never occurs in valid UTF-8, so field boundaries are
+unambiguous and a third party can reproduce the hash from the three string
+inputs alone. Any change here requires simultaneous bumps in the frontend
+mirror (``extract_client_side``) + Person C's indexer handler.
 """
 
 from __future__ import annotations
@@ -13,22 +15,25 @@ from backend.node.inference import extract_output_text
 
 
 def _canonical(prompt: str, output_str: str, metadata_cid: str) -> str:
-    return "0x" + keccak(text=f"{prompt}||{output_str}||{metadata_cid}").hex()
+    return "0x" + keccak(text=f"{prompt}\x00{output_str}\x00{metadata_cid}").hex()
 
 
 def test_result_hash_deterministic_ascii() -> None:
     h1 = _canonical("hello", "world", "bafy-meta")
     h2 = _canonical("hello", "world", "bafy-meta")
     assert h1 == h2
-    # Known vector: keccak256 of the exact string "hello||world||bafy-meta"
-    assert h1 == "0x" + keccak(text="hello||world||bafy-meta").hex()
+    # Known vector: keccak256 of the exact NUL-separated string.
+    assert h1 == "0x" + keccak(text="hello\x00world\x00bafy-meta").hex()
 
 
-def test_result_hash_rejects_nul_separator_divergence() -> None:
-    """Null-byte separators MUST diverge from the canonical ``||`` form."""
+def test_result_hash_legacy_pipe_separator_diverges() -> None:
+    """v0.5.0 regression: the old ``||`` separator MUST NOT match canonical hash.
+
+    Locks the SCHEMAS §6 reconciliation — anything still using `||` will fail this.
+    """
     canon = _canonical("a", "b", "c")
-    bad = "0x" + keccak(text="a\x00b\x00c").hex()
-    assert canon != bad
+    legacy = "0x" + keccak(text="a||b||c").hex()
+    assert canon != legacy
 
 
 def test_result_hash_utf8_roundtrip_non_ascii() -> None:

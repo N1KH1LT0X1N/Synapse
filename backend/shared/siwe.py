@@ -1,9 +1,10 @@
 """SIWE (EIP-4361) verification for SIWE-gated endpoints.
 
-Canonical format: ``docs/SCHEMAS.md §4``. Domain is ``synapse.hackathon`` —
-NOT ``localhost:3000`` and NOT ``window.location.host``. Domain is the Synapse
-application identity; swapping it to the dev-server URL is a classic bug that
-works in dev and fails at deploy time when the browser host changes.
+Canonical format: ``docs/SCHEMAS.md §4``. The expected domain is env-driven via
+``SIWE_EXPECTED_DOMAIN`` and MUST equal the frontend's ``window.location.host`` at
+signing time — dev: ``localhost:3000``, demo: the deployed Vercel host. There is
+*no default* — a missing env var raises here rather than silently passing every
+signed message against a placeholder.
 
 Replay protection: a one-shot in-memory LRU of nonces. First successful verify
 with a given nonce consumes it; subsequent verifies with the same nonce raise.
@@ -69,7 +70,7 @@ def verify_siwe(message: str, signature: str) -> str:
     Returns the checksummed signer address on success, raises
     ``SiweVerificationError`` otherwise. Enforces:
 
-    - Domain == ``settings.siwe_domain`` (default ``synapse.hackathon``)
+    - ``SIWE_EXPECTED_DOMAIN`` env var is set (no default); message domain must match
     - Expiration Time still in the future
     - Nonce unused in this process
     - Issued At within ``settings.siwe_max_age_seconds`` (belt-and-braces
@@ -79,6 +80,13 @@ def verify_siwe(message: str, signature: str) -> str:
         raise SiweVerificationError("missing SIWE message or signature")
     if not signature.startswith("0x"):
         raise SiweVerificationError("signature must be 0x-prefixed hex")
+    expected_domain = settings.siwe_expected_domain.strip()
+    if not expected_domain:
+        raise SiweVerificationError(
+            "SIWE_EXPECTED_DOMAIN is not configured; refusing to verify. "
+            "Set it in backend/.env to the frontend's window.location.host "
+            "(dev: 'localhost:3000', demo: '<your-vercel-host>'). See docs/SCHEMAS.md §4."
+        )
 
     try:
         msg = SiweMessage.from_message(message)
@@ -87,7 +95,7 @@ def verify_siwe(message: str, signature: str) -> str:
 
     # siwe-py ≥4.x: verify() validates signature + time-bounds + domain + nonce.
     try:
-        msg.verify(signature, domain=settings.siwe_domain, nonce=msg.nonce)
+        msg.verify(signature, domain=expected_domain, nonce=msg.nonce)
     except Exception as exc:
         raise SiweVerificationError(f"SIWE verify failed: {exc}") from exc
 

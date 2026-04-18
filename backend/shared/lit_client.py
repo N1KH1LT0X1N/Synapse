@@ -42,9 +42,12 @@ async def encrypt_for_token(
     will produce (``totalSupply() + 1`` in our contract). If the mint loses the
     race, the frontend re-uploads with a fresh prediction.
 
-    Returns ``{ciphertext: str, dataToEncryptHash: str, accessControlConditions: list}``.
+    Returns ``{ciphertext: str, dataToEncryptHash: str, evmContractConditions: list}``.
     ``ciphertext`` is a base64-encoded string — the backend pins it as UTF-8 bytes,
-    and the sidecar reverses the encoding on ``/decrypt``.
+    and the sidecar reverses the encoding on ``/decrypt``. The ACL key is
+    ``evmContractConditions`` (Lit v7 custom-contract-call shape, see
+    docs/SCHEMAS.md §7 + docs/03_INFRA.md §6.2) — NOT ``accessControlConditions``
+    (which is reserved for Lit's ``standardContractType`` ERC-20/ERC-721 checks).
     """
     payload = {
         "dataB64": base64.b64encode(data).decode("ascii"),
@@ -68,7 +71,7 @@ async def encrypt_for_token(
 async def decrypt(
     ciphertext_bytes: bytes,
     data_hash: str,
-    access_conditions: list[dict[str, Any]],
+    evm_contract_conditions: list[dict[str, Any]],
     *,
     user_address: str,
     user_signature: str,
@@ -79,12 +82,17 @@ async def decrypt(
     ``user_signature`` + ``user_message`` together form a valid SIWE assertion
     which the sidecar presents to the Lit network as ``authSig``. Pass empty
     strings for all three user fields to authenticate as a compute node
-    (sidecar falls back to NODE_PRIVATE_KEY signing — see ``03_INFRA.md §6``).
+    (sidecar falls back to LIT_OPERATOR_PRIVATE_KEY signing — see
+    ``03_INFRA.md §6`` and ``services/lit-agent/src/server.ts``).
+
+    ``evm_contract_conditions`` is the Lit v7 ACL list as pinned to IPFS at
+    upload time (the array — not wrapped in a key). The sidecar reads it under
+    the wire-key ``evmContractConditions``.
     """
     payload = {
         "ciphertextB64": base64.b64encode(ciphertext_bytes).decode("ascii"),
         "dataToEncryptHash": data_hash,
-        "accessControlConditions": access_conditions,
+        "evmContractConditions": evm_contract_conditions,
         "userAddress": user_address,
         "userSignature": user_signature,
         "userMessage": user_message,

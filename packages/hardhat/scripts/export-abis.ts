@@ -1,17 +1,20 @@
 /**
- * Export ABIs + per-network deployed addresses into `packages/shared/abis/`.
+ * Export ABIs + per-network deployed addresses into the THREE canonical destinations
+ * downstream code actually reads from:
  *
- * Produces:
- *   packages/shared/abis/<ContractName>.json            — raw Solidity ABI
+ *   packages/shared/abis/<ContractName>.json            — TS-friendly barrel for ad-hoc imports
  *   packages/shared/abis/addresses.<network>.json       — { ContractName: "0x..." } map
- *   packages/shared/abis/index.ts                       — barrel re-export for TS consumers
+ *   packages/shared/abis/index.ts                       — re-export for TS consumers
+ *   packages/ponder/abis/<ContractName>.json            — read by ponder.config.ts
+ *   backend/abis/<ContractName>.json                    — read by backend.shared.chain
  *
- * Downstream packages (`packages/ponder`, `packages/nextjs`) import from that folder
- * instead of reaching into hardhat/artifacts — keeps the ABI contract explicit.
+ * The latter two destinations are also written by `scripts/sync-env.ts` (which copies
+ * full hardhat-deploy artefacts including `address` + `receipt`). Using either flow
+ * keeps Ponder + the Python backend in sync; running both is idempotent.
  *
  * Usage:
  *   npx hardhat run scripts/export-abis.ts --network localhost
- *   npx hardhat run scripts/export-abis.ts --network mantleSepolia
+ *   npx hardhat run scripts/export-abis.ts --network sepolia
  */
 
 import fs from "node:fs";
@@ -28,17 +31,25 @@ const CONTRACTS = [
 ] as const;
 
 async function main() {
-  const outDir = path.resolve(__dirname, "../../shared/abis");
-  fs.mkdirSync(outDir, { recursive: true });
+  const sharedDir = path.resolve(__dirname, "../../shared/abis");
+  // Mirror destinations — these are what Ponder + the Python backend actually
+  // import. Keeping all three in sync from a single export pass eliminates
+  // the "two ABI sources of truth" drift documented in INFRA_INTEGRATION.md.
+  const ponderDir = path.resolve(__dirname, "../../ponder/abis");
+  const backendDir = path.resolve(__dirname, "../../../backend/abis");
+  for (const dir of [sharedDir, ponderDir, backendDir]) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
 
-  // 1. ABI JSON per contract (network-independent).
+  // 1. ABI JSON per contract (network-independent). Wrap shape matches what
+  // packages/ponder/ponder.config.ts and backend/shared/chain.py both expect:
+  // a top-level object with an `abi` array.
   for (const name of CONTRACTS) {
     const art = await artifacts.readArtifact(name);
-    const outPath = path.join(outDir, `${name}.json`);
-    fs.writeFileSync(
-      outPath,
-      JSON.stringify({ abi: art.abi, contractName: name }, null, 2)
-    );
+    const json = JSON.stringify({ abi: art.abi, contractName: name }, null, 2);
+    fs.writeFileSync(path.join(sharedDir, `${name}.json`), json);
+    fs.writeFileSync(path.join(ponderDir, `${name}.json`), json);
+    fs.writeFileSync(path.join(backendDir, `${name}.json`), json);
   }
 
   // 2. Per-network address map. On a disposable `hardhat` network, deployments are
@@ -53,7 +64,7 @@ async function main() {
     /* no deployments yet — that's fine, the ABI dump is still useful */
   }
   if (Object.keys(addrs).length > 0) {
-    const addrPath = path.join(outDir, `addresses.${network.name}.json`);
+    const addrPath = path.join(sharedDir, `addresses.${network.name}.json`);
     fs.writeFileSync(
       addrPath,
       JSON.stringify({ chainId: network.config.chainId ?? null, addresses: addrs }, null, 2)
@@ -69,9 +80,14 @@ async function main() {
         `export { default as ${n}Artifact } from "./${n}.json" with { type: "json" };`
     ).join("\n") +
     "\n";
-  fs.writeFileSync(path.join(outDir, "index.ts"), indexTs);
+  fs.writeFileSync(path.join(sharedDir, "index.ts"), indexTs);
 
-  console.log(`Exported ${CONTRACTS.length} ABIs + index.ts → ${outDir}`);
+  console.log(
+    `Exported ${CONTRACTS.length} ABIs + index.ts →`,
+    `\n  shared:  ${sharedDir}`,
+    `\n  ponder:  ${ponderDir}`,
+    `\n  backend: ${backendDir}`,
+  );
 }
 
 main().catch((err) => {

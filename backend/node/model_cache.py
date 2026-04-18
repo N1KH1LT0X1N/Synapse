@@ -78,8 +78,14 @@ async def ensure_model_local(token_id: int, metadata: dict[str, Any]) -> str:
                     f"token {token_id} metadata missing synapse.lit_access_control_conditions_cid"
                 )
             acl_obj = await fetch_json(acl_cid)
-            acl = acl_obj.get("accessControlConditions", [])
-            # Nodes authenticate as themselves — sidecar signs with NODE_PRIVATE_KEY
+            # Pinned shape per docs/SCHEMAS.md §7 (v0.5.0): {"evmContractConditions": [...]}.
+            # Backward-compat: tolerate legacy `accessControlConditions` blobs from older mints.
+            acl = (
+                acl_obj.get("evmContractConditions")
+                or acl_obj.get("accessControlConditions")
+                or []
+            )
+            # Nodes authenticate as themselves — sidecar signs with LIT_OPERATOR_PRIVATE_KEY
             # when user_* fields are empty (03_INFRA.md §6).
             body = await decrypt(
                 raw,

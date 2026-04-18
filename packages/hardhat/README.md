@@ -17,7 +17,7 @@ REPORT_GAS=true npx hardhat test  # with gas report
 npx hardhat coverage              # solidity-coverage
 npx hardhat size-contracts        # EIP-170 headroom check
 npx hardhat deploy --network hardhat  # sanity-deploy all 6 contracts + wire
-npx hardhat deploy --network mantleSepolia   # live deploy (needs DEPLOYER_PRIVATE_KEY env)
+npx hardhat deploy --network sepolia   # live deploy (needs DEPLOYER_PRIVATE_KEY env)
 ```
 
 Slither runs via the MCP or shell:
@@ -344,7 +344,7 @@ Unlist convention: no dedicated `ModelUnlisted`. The Marketplace re-emits `Model
 
 | Tool | Version | Why |
 |---|---|---|
-| Solidity | `0.8.26` (locked, not `^`) | Cancun EVM (`TSTORE`/`TLOAD` for transient reentrancy guards). Mantle Sepolia is post-Dencun. |
+| Solidity | `0.8.26` (locked, not `^`) | Cancun EVM (`TSTORE`/`TLOAD` for transient reentrancy guards). Sepolia is post-Dencun. |
 | OpenZeppelin Contracts | `^5.1.0` | `ReentrancyGuardTransient`, `Ownable(initialOwner)`, `_update` override pattern. |
 | Hardhat | `^2.22.17` | Network toolbox + cancun hardfork support. |
 | `hardhat-deploy` | `^0.12.4` | Named accounts, deterministic addresses, idempotent wiring. |
@@ -384,6 +384,6 @@ EVM target **must** be `cancun` (set in `hardhat.config.ts`) for transient stora
 - [x] Slither clean (all findings documented as accepted false-positives or fixed)
 - [x] Events match `docs/00_OVERVIEW.md §5.2` byte-for-byte
 - [x] Docs propagated: `FeesChanged` added to §5.2 of overview + §2.2 of SCHEMAS
-- [ ] Deploy to Mantle Sepolia (requires `DEPLOYER_PRIVATE_KEY` + faucet ETH)
+- [ ] Deploy to Sepolia (requires `DEPLOYER_PRIVATE_KEY` + faucet ETH)
 - [ ] `yarn sync-env` run to propagate addresses to ponder + frontend packages
 - [ ] Etherscan verification on testnet

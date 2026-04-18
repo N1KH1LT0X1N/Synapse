@@ -1,95 +1,856 @@
 {
-  "contractName": "ComputeRegistry",
+  "address": "0x9D2496c6C3Ff1087098FfeBF9EcF766687DA470d",
   "abi": [
     {
-      "type": "function",
-      "name": "node",
-      "stateMutability": "view",
-      "inputs": [{ "name": "a", "type": "address" }],
+      "inputs": [],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [],
+      "name": "CR_AlreadyRegistered",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "sent",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "min",
+          "type": "uint256"
+        }
+      ],
+      "name": "CR_BelowMinStake",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "CR_EmptyEndpoint",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "node",
+          "type": "address"
+        },
+        {
+          "internalType": "uint32",
+          "name": "openCount",
+          "type": "uint32"
+        }
+      ],
+      "name": "CR_HasOpenSessions",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "pipelineTag",
+          "type": "bytes32"
+        }
+      ],
+      "name": "CR_NoNodeAvailable",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "CR_NoTasks",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "CR_NotRegistered",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "CR_OnlyMarketplace",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "node",
+          "type": "address"
+        }
+      ],
+      "name": "CR_OpenSessionUnderflow",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "CR_StakeRefundFailed",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "given",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "max",
+          "type": "uint256"
+        }
+      ],
+      "name": "CR_TooManyTasks",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "CR_ZeroAddress",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "owner",
+          "type": "address"
+        }
+      ],
+      "name": "OwnableInvalidOwner",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        }
+      ],
+      "name": "OwnableUnauthorizedAccount",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "ReentrancyGuardReentrantCall",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "node",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "bool",
+          "name": "success",
+          "type": "bool"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint32",
+          "name": "latencyMs",
+          "type": "uint32"
+        }
+      ],
+      "name": "CallRecorded",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "node",
+          "type": "address"
+        }
+      ],
+      "name": "NodeDeregistered",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "node",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "endpoint",
+          "type": "string"
+        },
+        {
+          "indexed": false,
+          "internalType": "bytes32[]",
+          "name": "tasks",
+          "type": "bytes32[]"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint128",
+          "name": "stake",
+          "type": "uint128"
+        }
+      ],
+      "name": "NodeRegistered",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "previousOwner",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "newOwner",
+          "type": "address"
+        }
+      ],
+      "name": "OwnershipTransferred",
+      "type": "event"
+    },
+    {
+      "inputs": [],
+      "name": "DEFAULT_MEDIAN_LATENCY_MS",
       "outputs": [
         {
+          "internalType": "uint32",
           "name": "",
-          "type": "tuple",
+          "type": "uint32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "MAX_CANDIDATES_SCANNED",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "MAX_TASKS_PER_NODE",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "MIN_STAKE",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "node_",
+          "type": "address"
+        },
+        {
+          "internalType": "bool",
+          "name": "inc",
+          "type": "bool"
+        }
+      ],
+      "name": "bumpOpenSessions",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "deregister",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "a",
+          "type": "address"
+        }
+      ],
+      "name": "isActiveNode",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "marketplace",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "a",
+          "type": "address"
+        }
+      ],
+      "name": "node",
+      "outputs": [
+        {
           "components": [
-            { "name": "endpoint", "type": "string" },
-            { "name": "supportedTasks", "type": "bytes32[]" },
-            { "name": "stake", "type": "uint128" },
-            { "name": "totalCalls", "type": "uint64" },
-            { "name": "successfulCalls", "type": "uint64" },
-            { "name": "medianLatencyMs", "type": "uint32" },
-            { "name": "active", "type": "bool" }
-          ]
+            {
+              "internalType": "string",
+              "name": "endpoint",
+              "type": "string"
+            },
+            {
+              "internalType": "bytes32[]",
+              "name": "supportedTasks",
+              "type": "bytes32[]"
+            },
+            {
+              "internalType": "uint128",
+              "name": "stake",
+              "type": "uint128"
+            },
+            {
+              "internalType": "uint64",
+              "name": "totalCalls",
+              "type": "uint64"
+            },
+            {
+              "internalType": "uint64",
+              "name": "successfulCalls",
+              "type": "uint64"
+            },
+            {
+              "internalType": "uint32",
+              "name": "medianLatencyMs",
+              "type": "uint32"
+            },
+            {
+              "internalType": "uint32",
+              "name": "openSessions",
+              "type": "uint32"
+            },
+            {
+              "internalType": "bool",
+              "name": "active",
+              "type": "bool"
+            }
+          ],
+          "internalType": "struct ComputeRegistry.Node",
+          "name": "",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "nodeList",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "nodeListLength",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "nodesByTask",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "owner",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "node_",
+          "type": "address"
+        },
+        {
+          "internalType": "bool",
+          "name": "success",
+          "type": "bool"
+        },
+        {
+          "internalType": "uint32",
+          "name": "latencyMs",
+          "type": "uint32"
+        }
+      ],
+      "name": "recordCall",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "string",
+          "name": "endpoint",
+          "type": "string"
+        },
+        {
+          "internalType": "bytes32[]",
+          "name": "tasks",
+          "type": "bytes32[]"
+        }
+      ],
+      "name": "registerNode",
+      "outputs": [],
+      "stateMutability": "payable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "renounceOwnership",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "pipelineTag",
+          "type": "bytes32"
+        }
+      ],
+      "name": "selectNode",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "best",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "mp",
+          "type": "address"
+        }
+      ],
+      "name": "setMarketplace",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "newOwner",
+          "type": "address"
+        }
+      ],
+      "name": "transferOwnership",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    }
+  ],
+  "transactionHash": "0x0422be061caaf005bd0662c60eefc5c6b373d1ca6739b8c3db08438f5b188d2e",
+  "receipt": {
+    "to": null,
+    "from": "0x8804A9117E087593F572764A6e40926feB7C9cbd",
+    "contractAddress": "0x9D2496c6C3Ff1087098FfeBF9EcF766687DA470d",
+    "transactionIndex": 140,
+    "gasUsed": "1110106",
+    "logsBloom": "0x00000000000000000000000000000000000000000000000000800000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000020000000000000000000800000000000000000000000000000000400000000000000000000200000000000002000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020004000000000000000000000000000100000000000000000000000000000000000",
+    "blockHash": "0xea1857ea0efc9e3e4164c507c5b7c9fafdb4e7d2447bab1114764e438f9ad3c9",
+    "transactionHash": "0x0422be061caaf005bd0662c60eefc5c6b373d1ca6739b8c3db08438f5b188d2e",
+    "logs": [
+      {
+        "transactionIndex": 140,
+        "blockNumber": 10686155,
+        "transactionHash": "0x0422be061caaf005bd0662c60eefc5c6b373d1ca6739b8c3db08438f5b188d2e",
+        "address": "0x9D2496c6C3Ff1087098FfeBF9EcF766687DA470d",
+        "topics": [
+          "0x8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e0",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000008804a9117e087593f572764a6e40926feb7c9cbd"
+        ],
+        "data": "0x",
+        "logIndex": 645,
+        "blockHash": "0xea1857ea0efc9e3e4164c507c5b7c9fafdb4e7d2447bab1114764e438f9ad3c9"
+      }
+    ],
+    "blockNumber": 10686155,
+    "cumulativeGasUsed": "21913218",
+    "status": 1,
+    "byzantium": true
+  },
+  "args": [],
+  "numDeployments": 1,
+  "solcInputHash": "4343e8bfd2f65de26e8bef85a9014fcb",
+  "metadata": "{\"compiler\":{\"version\":\"0.8.26+commit.8a97fa7a\"},\"language\":\"Solidity\",\"output\":{\"abi\":[{\"inputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"constructor\"},{\"inputs\":[],\"name\":\"CR_AlreadyRegistered\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"sent\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"min\",\"type\":\"uint256\"}],\"name\":\"CR_BelowMinStake\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"CR_EmptyEndpoint\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"node\",\"type\":\"address\"},{\"internalType\":\"uint32\",\"name\":\"openCount\",\"type\":\"uint32\"}],\"name\":\"CR_HasOpenSessions\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"pipelineTag\",\"type\":\"bytes32\"}],\"name\":\"CR_NoNodeAvailable\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"CR_NoTasks\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"CR_NotRegistered\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"CR_OnlyMarketplace\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"node\",\"type\":\"address\"}],\"name\":\"CR_OpenSessionUnderflow\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"CR_StakeRefundFailed\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"given\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"max\",\"type\":\"uint256\"}],\"name\":\"CR_TooManyTasks\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"CR_ZeroAddress\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"}],\"name\":\"OwnableInvalidOwner\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"OwnableUnauthorizedAccount\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ReentrancyGuardReentrantCall\",\"type\":\"error\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"node\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"bool\",\"name\":\"success\",\"type\":\"bool\"},{\"indexed\":false,\"internalType\":\"uint32\",\"name\":\"latencyMs\",\"type\":\"uint32\"}],\"name\":\"CallRecorded\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"node\",\"type\":\"address\"}],\"name\":\"NodeDeregistered\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"node\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"string\",\"name\":\"endpoint\",\"type\":\"string\"},{\"indexed\":false,\"internalType\":\"bytes32[]\",\"name\":\"tasks\",\"type\":\"bytes32[]\"},{\"indexed\":false,\"internalType\":\"uint128\",\"name\":\"stake\",\"type\":\"uint128\"}],\"name\":\"NodeRegistered\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"previousOwner\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"newOwner\",\"type\":\"address\"}],\"name\":\"OwnershipTransferred\",\"type\":\"event\"},{\"inputs\":[],\"name\":\"DEFAULT_MEDIAN_LATENCY_MS\",\"outputs\":[{\"internalType\":\"uint32\",\"name\":\"\",\"type\":\"uint32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"MAX_CANDIDATES_SCANNED\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"MAX_TASKS_PER_NODE\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"MIN_STAKE\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"node_\",\"type\":\"address\"},{\"internalType\":\"bool\",\"name\":\"inc\",\"type\":\"bool\"}],\"name\":\"bumpOpenSessions\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"deregister\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"a\",\"type\":\"address\"}],\"name\":\"isActiveNode\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"marketplace\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"a\",\"type\":\"address\"}],\"name\":\"node\",\"outputs\":[{\"components\":[{\"internalType\":\"string\",\"name\":\"endpoint\",\"type\":\"string\"},{\"internalType\":\"bytes32[]\",\"name\":\"supportedTasks\",\"type\":\"bytes32[]\"},{\"internalType\":\"uint128\",\"name\":\"stake\",\"type\":\"uint128\"},{\"internalType\":\"uint64\",\"name\":\"totalCalls\",\"type\":\"uint64\"},{\"internalType\":\"uint64\",\"name\":\"successfulCalls\",\"type\":\"uint64\"},{\"internalType\":\"uint32\",\"name\":\"medianLatencyMs\",\"type\":\"uint32\"},{\"internalType\":\"uint32\",\"name\":\"openSessions\",\"type\":\"uint32\"},{\"internalType\":\"bool\",\"name\":\"active\",\"type\":\"bool\"}],\"internalType\":\"struct ComputeRegistry.Node\",\"name\":\"\",\"type\":\"tuple\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"name\":\"nodeList\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"nodeListLength\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"\",\"type\":\"bytes32\"},{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"name\":\"nodesByTask\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"owner\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"node_\",\"type\":\"address\"},{\"internalType\":\"bool\",\"name\":\"success\",\"type\":\"bool\"},{\"internalType\":\"uint32\",\"name\":\"latencyMs\",\"type\":\"uint32\"}],\"name\":\"recordCall\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"string\",\"name\":\"endpoint\",\"type\":\"string\"},{\"internalType\":\"bytes32[]\",\"name\":\"tasks\",\"type\":\"bytes32[]\"}],\"name\":\"registerNode\",\"outputs\":[],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"renounceOwnership\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"pipelineTag\",\"type\":\"bytes32\"}],\"name\":\"selectNode\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"best\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"mp\",\"type\":\"address\"}],\"name\":\"setMarketplace\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"newOwner\",\"type\":\"address\"}],\"name\":\"transferOwnership\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"}],\"devdoc\":{\"errors\":{\"OwnableInvalidOwner(address)\":[{\"details\":\"The owner is not a valid owner account. (eg. `address(0)`)\"}],\"OwnableUnauthorizedAccount(address)\":[{\"details\":\"The caller account is not authorized to perform an operation.\"}],\"ReentrancyGuardReentrantCall()\":[{\"details\":\"Unauthorized reentrant call.\"}]},\"kind\":\"dev\",\"methods\":{\"bumpOpenSessions(address,bool)\":{\"details\":\"Paired with `purchaseInference` (inc=true) and `settleInference`/`reclaim` (inc=false).      Decrementing below zero is a defensive bug-signal \\u2192 revert, never silently wrap.\"},\"deregister()\":{\"details\":\"Reverts `CR_HasOpenSessions` if the node still has in-flight sessions. This is the **anti-dip guarantee**: a node cannot collect subscribe pre-pay or escrow on a fresh `purchaseInference`, then walk away without serving. To recover stake, the operator must either serve every session or wait out the 1h timeout so anyone can `reclaimExpiredSession` (which also decrements `openSessions`).\"},\"owner()\":{\"details\":\"Returns the address of the current owner.\"},\"recordCall(address,bool,uint32)\":{\"details\":\"Never reverts on unknown node \\u2014 in-flight sessions may outlive a deregistration.      Safe because `onlyMarketplace` + node address comes from prior `selectNode`.      EWMA is NOT updated on a `(false, 0)` sample (the timeout/reclaim signal) so      that `selectNode` scoring isn't artificially penalised by a no-response event      beyond the already-recorded successRate drop.\"},\"registerNode(string,bytes32[])\":{\"details\":\"One-shot registration \\u2014 re-registration after `deregister` is disallowed to keep `nodeList` / `nodesByTask` duplicate-free; use a fresh address.\",\"params\":{\"endpoint\":\"HTTPS URL the Lit sidecar / orchestrator reaches the node at\",\"tasks\":\"bytes32 pipeline tags this node serves (<= 16)\"}},\"renounceOwnership()\":{\"details\":\"Leaves the contract without owner. It will not be possible to call `onlyOwner` functions. Can only be called by the current owner. NOTE: Renouncing ownership will leave the contract without an owner, thereby disabling any functionality that is only available to the owner.\"},\"selectNode(bytes32)\":{\"details\":\"score = (succ+1) * stake / ((total+1) * (latency+100)); tie-break on blockhash. Scans up to MAX_CANDIDATES_SCANNED entries. When the candidate set exceeds the cap, the scan starts from a pseudo-random offset derived from `blockhash(prev-block) ^ tag` so registration-spam at the head of the array can't permanently starve legit nodes further down (A1a). The random offset is NOT security-critical entropy \\u2014 it just spreads sampling over time.\"},\"transferOwnership(address)\":{\"details\":\"Transfers ownership of the contract to a new account (`newOwner`). Can only be called by the current owner.\"}},\"stateVariables\":{\"DEFAULT_MEDIAN_LATENCY_MS\":{\"details\":\"Seed EWMA for a newly-registered node at a realistic baseline so score doesn't blow up from `medianLatencyMs = 0` (A1b: prevents fresh-node dominance).\"}},\"title\":\"ComputeRegistry\",\"version\":1},\"userdoc\":{\"kind\":\"user\",\"methods\":{\"bumpOpenSessions(address,bool)\":{\"notice\":\"Marketplace bumps (inc=true) or releases (inc=false) one open session on `node_`.\"},\"deregister()\":{\"notice\":\"Deregister and refund stake. CEI + nonReentrant.\"},\"recordCall(address,bool,uint32)\":{\"notice\":\"Marketplace records call result; updates counters + EWMA latency.\"},\"registerNode(string,bytes32[])\":{\"notice\":\"Stake ETH and register supported pipeline tags.\"},\"selectNode(bytes32)\":{\"notice\":\"Weighted-best node selection for a pipeline tag.\"}},\"notice\":\"Node staking registry. Nodes register with ETH stake + supported pipeline tags. Marketplace calls `selectNode(tag)` to pick a node for a user's inference; `recordCall` updates success/latency EWMA after settlement.\",\"version\":1}},\"settings\":{\"compilationTarget\":{\"contracts/ComputeRegistry.sol\":\"ComputeRegistry\"},\"evmVersion\":\"cancun\",\"libraries\":{},\"metadata\":{\"bytecodeHash\":\"ipfs\",\"useLiteralContent\":true},\"optimizer\":{\"enabled\":true,\"runs\":200},\"remappings\":[],\"viaIR\":true},\"sources\":{\"@openzeppelin/contracts/access/Ownable.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.0) (access/Ownable.sol)\\n\\npragma solidity ^0.8.20;\\n\\nimport {Context} from \\\"../utils/Context.sol\\\";\\n\\n/**\\n * @dev Contract module which provides a basic access control mechanism, where\\n * there is an account (an owner) that can be granted exclusive access to\\n * specific functions.\\n *\\n * The initial owner is set to the address provided by the deployer. This can\\n * later be changed with {transferOwnership}.\\n *\\n * This module is used through inheritance. It will make available the modifier\\n * `onlyOwner`, which can be applied to your functions to restrict their use to\\n * the owner.\\n */\\nabstract contract Ownable is Context {\\n    address private _owner;\\n\\n    /**\\n     * @dev The caller account is not authorized to perform an operation.\\n     */\\n    error OwnableUnauthorizedAccount(address account);\\n\\n    /**\\n     * @dev The owner is not a valid owner account. (eg. `address(0)`)\\n     */\\n    error OwnableInvalidOwner(address owner);\\n\\n    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);\\n\\n    /**\\n     * @dev Initializes the contract setting the address provided by the deployer as the initial owner.\\n     */\\n    constructor(address initialOwner) {\\n        if (initialOwner == address(0)) {\\n            revert OwnableInvalidOwner(address(0));\\n        }\\n        _transferOwnership(initialOwner);\\n    }\\n\\n    /**\\n     * @dev Throws if called by any account other than the owner.\\n     */\\n    modifier onlyOwner() {\\n        _checkOwner();\\n        _;\\n    }\\n\\n    /**\\n     * @dev Returns the address of the current owner.\\n     */\\n    function owner() public view virtual returns (address) {\\n        return _owner;\\n    }\\n\\n    /**\\n     * @dev Throws if the sender is not the owner.\\n     */\\n    function _checkOwner() internal view virtual {\\n        if (owner() != _msgSender()) {\\n            revert OwnableUnauthorizedAccount(_msgSender());\\n        }\\n    }\\n\\n    /**\\n     * @dev Leaves the contract without owner. It will not be possible to call\\n     * `onlyOwner` functions. Can only be called by the current owner.\\n     *\\n     * NOTE: Renouncing ownership will leave the contract without an owner,\\n     * thereby disabling any functionality that is only available to the owner.\\n     */\\n    function renounceOwnership() public virtual onlyOwner {\\n        _transferOwnership(address(0));\\n    }\\n\\n    /**\\n     * @dev Transfers ownership of the contract to a new account (`newOwner`).\\n     * Can only be called by the current owner.\\n     */\\n    function transferOwnership(address newOwner) public virtual onlyOwner {\\n        if (newOwner == address(0)) {\\n            revert OwnableInvalidOwner(address(0));\\n        }\\n        _transferOwnership(newOwner);\\n    }\\n\\n    /**\\n     * @dev Transfers ownership of the contract to a new account (`newOwner`).\\n     * Internal function without access restriction.\\n     */\\n    function _transferOwnership(address newOwner) internal virtual {\\n        address oldOwner = _owner;\\n        _owner = newOwner;\\n        emit OwnershipTransferred(oldOwner, newOwner);\\n    }\\n}\\n\",\"keccak256\":\"0xff6d0bb2e285473e5311d9d3caacb525ae3538a80758c10649a4d61029b017bb\",\"license\":\"MIT\"},\"@openzeppelin/contracts/utils/Context.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.1) (utils/Context.sol)\\n\\npragma solidity ^0.8.20;\\n\\n/**\\n * @dev Provides information about the current execution context, including the\\n * sender of the transaction and its data. While these are generally available\\n * via msg.sender and msg.data, they should not be accessed in such a direct\\n * manner, since when dealing with meta-transactions the account sending and\\n * paying for execution may not be the actual sender (as far as an application\\n * is concerned).\\n *\\n * This contract is only required for intermediate, library-like contracts.\\n */\\nabstract contract Context {\\n    function _msgSender() internal view virtual returns (address) {\\n        return msg.sender;\\n    }\\n\\n    function _msgData() internal view virtual returns (bytes calldata) {\\n        return msg.data;\\n    }\\n\\n    function _contextSuffixLength() internal view virtual returns (uint256) {\\n        return 0;\\n    }\\n}\\n\",\"keccak256\":\"0x493033a8d1b176a037b2cc6a04dad01a5c157722049bbecf632ca876224dd4b2\",\"license\":\"MIT\"},\"@openzeppelin/contracts/utils/ReentrancyGuardTransient.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.5.0) (utils/ReentrancyGuardTransient.sol)\\n\\npragma solidity ^0.8.24;\\n\\nimport {TransientSlot} from \\\"./TransientSlot.sol\\\";\\n\\n/**\\n * @dev Variant of {ReentrancyGuard} that uses transient storage.\\n *\\n * NOTE: This variant only works on networks where EIP-1153 is available.\\n *\\n * _Available since v5.1._\\n *\\n * @custom:stateless\\n */\\nabstract contract ReentrancyGuardTransient {\\n    using TransientSlot for *;\\n\\n    // keccak256(abi.encode(uint256(keccak256(\\\"openzeppelin.storage.ReentrancyGuard\\\")) - 1)) & ~bytes32(uint256(0xff))\\n    bytes32 private constant REENTRANCY_GUARD_STORAGE =\\n        0x9b779b17422d0df92223018b32b4d1fa46e071723d6817e2486d003becc55f00;\\n\\n    /**\\n     * @dev Unauthorized reentrant call.\\n     */\\n    error ReentrancyGuardReentrantCall();\\n\\n    /**\\n     * @dev Prevents a contract from calling itself, directly or indirectly.\\n     * Calling a `nonReentrant` function from another `nonReentrant`\\n     * function is not supported. It is possible to prevent this from happening\\n     * by making the `nonReentrant` function external, and making it call a\\n     * `private` function that does the actual work.\\n     */\\n    modifier nonReentrant() {\\n        _nonReentrantBefore();\\n        _;\\n        _nonReentrantAfter();\\n    }\\n\\n    /**\\n     * @dev A `view` only version of {nonReentrant}. Use to block view functions\\n     * from being called, preventing reading from inconsistent contract state.\\n     *\\n     * CAUTION: This is a \\\"view\\\" modifier and does not change the reentrancy\\n     * status. Use it only on view functions. For payable or non-payable functions,\\n     * use the standard {nonReentrant} modifier instead.\\n     */\\n    modifier nonReentrantView() {\\n        _nonReentrantBeforeView();\\n        _;\\n    }\\n\\n    function _nonReentrantBeforeView() private view {\\n        if (_reentrancyGuardEntered()) {\\n            revert ReentrancyGuardReentrantCall();\\n        }\\n    }\\n\\n    function _nonReentrantBefore() private {\\n        // On the first call to nonReentrant, REENTRANCY_GUARD_STORAGE.asBoolean().tload() will be false\\n        _nonReentrantBeforeView();\\n\\n        // Any calls to nonReentrant after this point will fail\\n        _reentrancyGuardStorageSlot().asBoolean().tstore(true);\\n    }\\n\\n    function _nonReentrantAfter() private {\\n        _reentrancyGuardStorageSlot().asBoolean().tstore(false);\\n    }\\n\\n    /**\\n     * @dev Returns true if the reentrancy guard is currently set to \\\"entered\\\", which indicates there is a\\n     * `nonReentrant` function in the call stack.\\n     */\\n    function _reentrancyGuardEntered() internal view returns (bool) {\\n        return _reentrancyGuardStorageSlot().asBoolean().tload();\\n    }\\n\\n    function _reentrancyGuardStorageSlot() internal pure virtual returns (bytes32) {\\n        return REENTRANCY_GUARD_STORAGE;\\n    }\\n}\\n\",\"keccak256\":\"0x8b95459390767d84c984d18faee298ce913e69cf0be8d2fe7785e2ad487ffed8\",\"license\":\"MIT\"},\"@openzeppelin/contracts/utils/TransientSlot.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.3.0) (utils/TransientSlot.sol)\\n// This file was procedurally generated from scripts/generate/templates/TransientSlot.js.\\n\\npragma solidity ^0.8.24;\\n\\n/**\\n * @dev Library for reading and writing value-types to specific transient storage slots.\\n *\\n * Transient slots are often used to store temporary values that are removed after the current transaction.\\n * This library helps with reading and writing to such slots without the need for inline assembly.\\n *\\n *  * Example reading and writing values using transient storage:\\n * ```solidity\\n * contract Lock {\\n *     using TransientSlot for *;\\n *\\n *     // Define the slot. Alternatively, use the SlotDerivation library to derive the slot.\\n *     bytes32 internal constant _LOCK_SLOT = 0xf4678858b2b588224636b8522b729e7722d32fc491da849ed75b3fdf3c84f542;\\n *\\n *     modifier locked() {\\n *         require(!_LOCK_SLOT.asBoolean().tload());\\n *\\n *         _LOCK_SLOT.asBoolean().tstore(true);\\n *         _;\\n *         _LOCK_SLOT.asBoolean().tstore(false);\\n *     }\\n * }\\n * ```\\n *\\n * TIP: Consider using this library along with {SlotDerivation}.\\n */\\nlibrary TransientSlot {\\n    /**\\n     * @dev UDVT that represents a slot holding an address.\\n     */\\n    type AddressSlot is bytes32;\\n\\n    /**\\n     * @dev Cast an arbitrary slot to a AddressSlot.\\n     */\\n    function asAddress(bytes32 slot) internal pure returns (AddressSlot) {\\n        return AddressSlot.wrap(slot);\\n    }\\n\\n    /**\\n     * @dev UDVT that represents a slot holding a bool.\\n     */\\n    type BooleanSlot is bytes32;\\n\\n    /**\\n     * @dev Cast an arbitrary slot to a BooleanSlot.\\n     */\\n    function asBoolean(bytes32 slot) internal pure returns (BooleanSlot) {\\n        return BooleanSlot.wrap(slot);\\n    }\\n\\n    /**\\n     * @dev UDVT that represents a slot holding a bytes32.\\n     */\\n    type Bytes32Slot is bytes32;\\n\\n    /**\\n     * @dev Cast an arbitrary slot to a Bytes32Slot.\\n     */\\n    function asBytes32(bytes32 slot) internal pure returns (Bytes32Slot) {\\n        return Bytes32Slot.wrap(slot);\\n    }\\n\\n    /**\\n     * @dev UDVT that represents a slot holding a uint256.\\n     */\\n    type Uint256Slot is bytes32;\\n\\n    /**\\n     * @dev Cast an arbitrary slot to a Uint256Slot.\\n     */\\n    function asUint256(bytes32 slot) internal pure returns (Uint256Slot) {\\n        return Uint256Slot.wrap(slot);\\n    }\\n\\n    /**\\n     * @dev UDVT that represents a slot holding a int256.\\n     */\\n    type Int256Slot is bytes32;\\n\\n    /**\\n     * @dev Cast an arbitrary slot to a Int256Slot.\\n     */\\n    function asInt256(bytes32 slot) internal pure returns (Int256Slot) {\\n        return Int256Slot.wrap(slot);\\n    }\\n\\n    /**\\n     * @dev Load the value held at location `slot` in transient storage.\\n     */\\n    function tload(AddressSlot slot) internal view returns (address value) {\\n        assembly (\\\"memory-safe\\\") {\\n            value := tload(slot)\\n        }\\n    }\\n\\n    /**\\n     * @dev Store `value` at location `slot` in transient storage.\\n     */\\n    function tstore(AddressSlot slot, address value) internal {\\n        assembly (\\\"memory-safe\\\") {\\n            tstore(slot, value)\\n        }\\n    }\\n\\n    /**\\n     * @dev Load the value held at location `slot` in transient storage.\\n     */\\n    function tload(BooleanSlot slot) internal view returns (bool value) {\\n        assembly (\\\"memory-safe\\\") {\\n            value := tload(slot)\\n        }\\n    }\\n\\n    /**\\n     * @dev Store `value` at location `slot` in transient storage.\\n     */\\n    function tstore(BooleanSlot slot, bool value) internal {\\n        assembly (\\\"memory-safe\\\") {\\n            tstore(slot, value)\\n        }\\n    }\\n\\n    /**\\n     * @dev Load the value held at location `slot` in transient storage.\\n     */\\n    function tload(Bytes32Slot slot) internal view returns (bytes32 value) {\\n        assembly (\\\"memory-safe\\\") {\\n            value := tload(slot)\\n        }\\n    }\\n\\n    /**\\n     * @dev Store `value` at location `slot` in transient storage.\\n     */\\n    function tstore(Bytes32Slot slot, bytes32 value) internal {\\n        assembly (\\\"memory-safe\\\") {\\n            tstore(slot, value)\\n        }\\n    }\\n\\n    /**\\n     * @dev Load the value held at location `slot` in transient storage.\\n     */\\n    function tload(Uint256Slot slot) internal view returns (uint256 value) {\\n        assembly (\\\"memory-safe\\\") {\\n            value := tload(slot)\\n        }\\n    }\\n\\n    /**\\n     * @dev Store `value` at location `slot` in transient storage.\\n     */\\n    function tstore(Uint256Slot slot, uint256 value) internal {\\n        assembly (\\\"memory-safe\\\") {\\n            tstore(slot, value)\\n        }\\n    }\\n\\n    /**\\n     * @dev Load the value held at location `slot` in transient storage.\\n     */\\n    function tload(Int256Slot slot) internal view returns (int256 value) {\\n        assembly (\\\"memory-safe\\\") {\\n            value := tload(slot)\\n        }\\n    }\\n\\n    /**\\n     * @dev Store `value` at location `slot` in transient storage.\\n     */\\n    function tstore(Int256Slot slot, int256 value) internal {\\n        assembly (\\\"memory-safe\\\") {\\n            tstore(slot, value)\\n        }\\n    }\\n}\\n\",\"keccak256\":\"0xac673fa1e374d9e6107504af363333e3e5f6344d2e83faf57d9bfd41d77cc946\",\"license\":\"MIT\"},\"contracts/ComputeRegistry.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\npragma solidity 0.8.26;\\n\\nimport {Ownable} from \\\"@openzeppelin/contracts/access/Ownable.sol\\\";\\nimport {ReentrancyGuardTransient} from \\\"@openzeppelin/contracts/utils/ReentrancyGuardTransient.sol\\\";\\n\\n/// @title ComputeRegistry\\n/// @notice Node staking registry. Nodes register with ETH stake + supported pipeline tags.\\n/// Marketplace calls `selectNode(tag)` to pick a node for a user's inference; `recordCall`\\n/// updates success/latency EWMA after settlement.\\ncontract ComputeRegistry is Ownable, ReentrancyGuardTransient {\\n    /// @dev 2 fixed slots + 2 dynamic pointer slots:\\n    ///   slot 0: string endpoint            (dyn ptr)\\n    ///   slot 1: bytes32[] supportedTasks   (dyn ptr)\\n    ///   slot 2: uint128 stake | uint64 totalCalls | uint64 successfulCalls   (1 slot packed, 32B)\\n    ///   slot 3: uint32 medianLatencyMs | uint32 openSessions | bool active   (1 slot, 23B slack)\\n    /// @dev `openSessions` is the per-node counter of in-flight sessions \\u2014 bumped by\\n    /// Marketplace on `purchaseInference` and cleared on `settleInference`/reclaim. Used\\n    /// by `deregister` to block stake-withdrawal while work is outstanding (anti-dip).\\n    struct Node {\\n        string    endpoint;\\n        bytes32[] supportedTasks;\\n        uint128   stake;\\n        uint64    totalCalls;\\n        uint64    successfulCalls;\\n        uint32    medianLatencyMs;\\n        uint32    openSessions;\\n        bool      active;\\n    }\\n\\n    // --- events (signatures frozen per docs/00_OVERVIEW.md \\u00a75.2) ---\\n    event NodeRegistered(address indexed node, string endpoint, bytes32[] tasks, uint128 stake);\\n    event NodeDeregistered(address indexed node);\\n    event CallRecorded(address indexed node, bool success, uint32 latencyMs);\\n\\n    // --- errors ---\\n    error CR_ZeroAddress();\\n    error CR_OnlyMarketplace();\\n    error CR_BelowMinStake(uint256 sent, uint256 min);\\n    error CR_AlreadyRegistered();\\n    error CR_NotRegistered();\\n    error CR_EmptyEndpoint();\\n    error CR_NoTasks();\\n    error CR_TooManyTasks(uint256 given, uint256 max);\\n    error CR_NoNodeAvailable(bytes32 pipelineTag);\\n    error CR_StakeRefundFailed();\\n    error CR_HasOpenSessions(address node, uint32 openCount);\\n    error CR_OpenSessionUnderflow(address node);\\n\\n    // --- constants ---\\n    uint256 public constant MIN_STAKE = 0.001 ether;\\n    uint256 public constant MAX_TASKS_PER_NODE = 16;\\n    uint256 public constant MAX_CANDIDATES_SCANNED = 50;\\n    /// @dev Seed EWMA for a newly-registered node at a realistic baseline so score\\n    /// doesn't blow up from `medianLatencyMs = 0` (A1b: prevents fresh-node dominance).\\n    uint32  public constant DEFAULT_MEDIAN_LATENCY_MS = 2000;\\n\\n    // --- storage ---\\n    address public marketplace;\\n    address[] public nodeList;\\n    mapping(address => Node) private _nodes;\\n    mapping(bytes32 => address[]) public nodesByTask;\\n\\n    modifier onlyMarketplace() {\\n        if (msg.sender != marketplace) revert CR_OnlyMarketplace();\\n        _;\\n    }\\n\\n    constructor() Ownable(msg.sender) {}\\n\\n    /// @notice Stake ETH and register supported pipeline tags.\\n    /// @dev One-shot registration \\u2014 re-registration after `deregister` is disallowed\\n    /// to keep `nodeList` / `nodesByTask` duplicate-free; use a fresh address.\\n    /// @param endpoint HTTPS URL the Lit sidecar / orchestrator reaches the node at\\n    /// @param tasks    bytes32 pipeline tags this node serves (<= 16)\\n    function registerNode(string calldata endpoint, bytes32[] calldata tasks) external payable {\\n        if (msg.value < MIN_STAKE) revert CR_BelowMinStake(msg.value, MIN_STAKE);\\n        Node storage n = _nodes[msg.sender];\\n        // Sentinel: an already-used address has endpoint length > 0 (even after dereg).\\n        if (bytes(n.endpoint).length != 0) revert CR_AlreadyRegistered();\\n        if (bytes(endpoint).length == 0) revert CR_EmptyEndpoint();\\n\\n        uint256 tlen = tasks.length;\\n        if (tlen == 0) revert CR_NoTasks();\\n        if (tlen > MAX_TASKS_PER_NODE) revert CR_TooManyTasks(tlen, MAX_TASKS_PER_NODE);\\n\\n        n.endpoint = endpoint;\\n        n.supportedTasks = tasks;\\n        n.stake = uint128(msg.value);\\n        n.active = true;\\n        n.medianLatencyMs = DEFAULT_MEDIAN_LATENCY_MS; // A1b seed\\n\\n        nodeList.push(msg.sender);\\n        for (uint256 i; i < tlen; ) {\\n            nodesByTask[tasks[i]].push(msg.sender);\\n            unchecked { ++i; } // bounded by MAX_TASKS_PER_NODE\\n        }\\n\\n        emit NodeRegistered(msg.sender, endpoint, tasks, uint128(msg.value));\\n    }\\n\\n    /// @notice Deregister and refund stake. CEI + nonReentrant.\\n    /// @dev Reverts `CR_HasOpenSessions` if the node still has in-flight sessions.\\n    /// This is the **anti-dip guarantee**: a node cannot collect subscribe pre-pay or\\n    /// escrow on a fresh `purchaseInference`, then walk away without serving. To recover\\n    /// stake, the operator must either serve every session or wait out the 1h timeout so\\n    /// anyone can `reclaimExpiredSession` (which also decrements `openSessions`).\\n    function deregister() external nonReentrant {\\n        Node storage n = _nodes[msg.sender];\\n        if (!n.active) revert CR_NotRegistered();\\n        uint32 oc = n.openSessions;\\n        if (oc != 0) revert CR_HasOpenSessions(msg.sender, oc);\\n        uint128 stake = n.stake;\\n\\n        // effects\\n        n.active = false;\\n        n.stake = 0;\\n        emit NodeDeregistered(msg.sender);\\n\\n        // interaction\\n        (bool ok, ) = payable(msg.sender).call{value: stake}(\\\"\\\");\\n        if (!ok) revert CR_StakeRefundFailed();\\n    }\\n\\n    /// @notice Weighted-best node selection for a pipeline tag.\\n    /// @dev score = (succ+1) * stake / ((total+1) * (latency+100)); tie-break on blockhash.\\n    /// Scans up to MAX_CANDIDATES_SCANNED entries. When the candidate set exceeds the cap,\\n    /// the scan starts from a pseudo-random offset derived from `blockhash(prev-block) ^ tag`\\n    /// so registration-spam at the head of the array can't permanently starve legit nodes\\n    /// further down (A1a). The random offset is NOT security-critical entropy \\u2014 it just\\n    /// spreads sampling over time.\\n    function selectNode(bytes32 pipelineTag) external view returns (address best) {\\n        address[] memory cands = nodesByTask[pipelineTag];\\n        uint256 total = cands.length;\\n        if (total == 0) revert CR_NoNodeAvailable(pipelineTag);\\n\\n        uint256 scanLen = total > MAX_CANDIDATES_SCANNED ? MAX_CANDIDATES_SCANNED : total;\\n        bytes32 seed = blockhash(block.number - 1);\\n        uint256 start = total > MAX_CANDIDATES_SCANNED\\n            ? uint256(keccak256(abi.encodePacked(seed, pipelineTag))) % total\\n            : 0;\\n\\n        uint256 bestScore;\\n        for (uint256 k; k < scanLen; ) {\\n            address a = cands[(start + k) % total];\\n            Node storage n = _nodes[a];\\n            if (n.active) {\\n                // Multiply-before-divide (Slither divide-before-multiply fix):\\n                // numerator headroom check \\u2014 succ+1 <= uint64.max+1, stake <= uint128.max,\\n                // 1e12 literal \\u2192 product <= ~2^192. Safe within uint256.\\n                uint256 scoreNum = (uint256(n.successfulCalls) + 1) * uint256(n.stake) * 1e12;\\n                uint256 scoreDen = (uint256(n.totalCalls) + 1) * (uint256(n.medianLatencyMs) + 100);\\n                uint256 tie = uint256(keccak256(abi.encodePacked(seed, a))) % 1e12;\\n                uint256 score = scoreNum / scoreDen + tie;\\n                if (score > bestScore) {\\n                    bestScore = score;\\n                    best = a;\\n                }\\n            }\\n            unchecked { ++k; } // bounded by scanLen <= MAX_CANDIDATES_SCANNED\\n        }\\n        if (best == address(0)) revert CR_NoNodeAvailable(pipelineTag);\\n    }\\n\\n    /// @notice Marketplace records call result; updates counters + EWMA latency.\\n    /// @dev Never reverts on unknown node \\u2014 in-flight sessions may outlive a deregistration.\\n    ///      Safe because `onlyMarketplace` + node address comes from prior `selectNode`.\\n    ///      EWMA is NOT updated on a `(false, 0)` sample (the timeout/reclaim signal) so\\n    ///      that `selectNode` scoring isn't artificially penalised by a no-response event\\n    ///      beyond the already-recorded successRate drop.\\n    function recordCall(address node_, bool success, uint32 latencyMs) external onlyMarketplace {\\n        Node storage n = _nodes[node_];\\n        unchecked {\\n            // uint64 accumulators; unreachable in practice.\\n            n.totalCalls += 1;\\n            if (success) n.successfulCalls += 1;\\n        }\\n        // Only fold meaningful latency samples into the EWMA.\\n        if (success || latencyMs > 0) {\\n            // EWMA: 0.9*prev + 0.1*sample. On first real sample (prev==0) we seed with it.\\n            uint32 prev = n.medianLatencyMs;\\n            n.medianLatencyMs = prev == 0\\n                ? latencyMs\\n                : uint32((uint256(prev) * 9 + uint256(latencyMs)) / 10);\\n        }\\n        emit CallRecorded(node_, success, latencyMs);\\n    }\\n\\n    /// @notice Marketplace bumps (inc=true) or releases (inc=false) one open session on `node_`.\\n    /// @dev Paired with `purchaseInference` (inc=true) and `settleInference`/`reclaim` (inc=false).\\n    ///      Decrementing below zero is a defensive bug-signal \\u2192 revert, never silently wrap.\\n    function bumpOpenSessions(address node_, bool inc) external onlyMarketplace {\\n        Node storage n = _nodes[node_];\\n        if (inc) {\\n            unchecked { n.openSessions += 1; } // uint32 bounded by session issuance, unreachable\\n        } else {\\n            uint32 cur = n.openSessions;\\n            if (cur == 0) revert CR_OpenSessionUnderflow(node_);\\n            unchecked { n.openSessions = cur - 1; }\\n        }\\n    }\\n\\n    function isActiveNode(address a) external view returns (bool) { return _nodes[a].active; }\\n    function node(address a) external view returns (Node memory) { return _nodes[a]; }\\n    function nodeListLength() external view returns (uint256) { return nodeList.length; }\\n\\n    function setMarketplace(address mp) external onlyOwner {\\n        if (mp == address(0)) revert CR_ZeroAddress();\\n        marketplace = mp;\\n    }\\n}\\n\",\"keccak256\":\"0x57e1d9d691e0ebaf6579cadd3367ea53b2b0ba3d353bf60d5fb3554575fe8558\",\"license\":\"MIT\"}},\"version\":1}",
+  "bytecode": "0x608080604052346071573315605e575f8054336001600160a01b0319821681178355916001600160a01b03909116907f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e09080a36112a590816100768239f35b631e4fbdf760e01b5f525f60045260245ffd5b5f80fdfe60806040526004361015610011575f80fd5b5f3560e01c80630425d7e91461111e5780630d66327914610f5a5780631d0f22d814610f17578063208f2a3114610eb35780632fe1e1ca14610e9757806343f4599f14610db4578063545a9121146109b5578063715018a61461095e57806373ad6c2d1461090357806381e5c2e7146108e65780638da5cb5b146108bf578063abc8c7af14610897578063afdd0cf41461087c578063aff5edb1146106db578063bffbe61c1461044d578063cb1c2b5c1461042c578063e00ccde214610411578063f2fde38b1461038c5763f94b8980146100ea575f80fd5b34610388576020366003190112610388576004355f815f52600460205260405f20604051808260208294549384815201905f5260205f20925f5b8181106103665750506101399250038261121d565b80519081156103535760328211801561034c576032915b5f19430143811161031d574091156103455761018e8460405160208101908582528960408201526040815261018660608261121d565b51902061123f565b935b5f945f5b8581106101ca57886001600160a01b03891680156101b757602090604051908152f35b50637861c10f60e11b5f5260045260245ffd5b6101dd836101d883856111bb565b61123f565b84518110156103315760209060051b8501015160018060a01b03811690815f52600360205260405f209060038201549160ff8360401c16610225575b50505050600101610194565b60020154918260c01c6001810180911161031d5761024d906001600160801b038516906111a8565b9264e8d4a5100084029380850464e8d4a51000149015171561031d5767ffffffffffffffff9060801c16906001820180921161031d5763ffffffff16906064820180921161031d5764e8d4a51000916102a5916111a8565b9160405160208101918b83526bffffffffffffffffffffffff199060601b166040820152603481526102d860548261121d565b51902006908015610309576102ed92046111bb565b8881116102fc575b8080610219565b909850965060015f6102f5565b634e487b7160e01b5f52601260045260245ffd5b634e487b7160e01b5f52601160045260245ffd5b634e487b7160e01b5f52603260045260245ffd5b5f93610190565b8291610150565b83637861c10f60e11b5f5260045260245ffd5b84546001600160a01b0316835260019485019486945060209093019201610124565b5f80fd5b34610388576020366003190112610388576103a5611183565b6103ad611249565b6001600160a01b031680156103fe575f80546001600160a01b03198116831782556001600160a01b0316907f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e09080a3005b631e4fbdf760e01b5f525f60045260245ffd5b34610388575f36600319011261038857602060405160328152f35b34610388575f36600319011261038857602060405166038d7ea4c680008152f35b3461038857602036600319011261038857610466611183565b5f60e060405161047581611200565b60608152606060208201528260408201528260608201528260808201528260a08201528260c0820152015260018060a01b03165f52600360205260405f206040516104bf81611200565b6040518254815f6104cf836111c8565b80835292600181169081156106bc575060011461067b575b6104f39250038261121d565b815260018201604051808260208294549384815201905f5260205f20925f5b8181106106625750506105279250038261121d565b602082019081526002830154604083016001600160801b03821681526003606085019567ffffffffffffffff8460801c168752608086019360c01c845201549160a085019563ffffffff8416875260c086019263ffffffff8560201c16845260ff60e088019560401c161515855260206040519781895251610100828a01528051918291826101208c0152016101408a015e5f610140828a010152601f801991011687019560206101606101408901925198601f196101408c8303010160408c01528951809452019701905f5b81811061064c575050509667ffffffffffffffff63ffffffff94938186946001600160801b038b9c511660608c0152511660808a0152511660a0880152511660c0860152511660e08401525115156101008301520390f35b82518952602098890198909201916001016105f4565b8454835260019485019486945060209093019201610512565b5090845f5260205f20905f915b8183106106a05750509060206104f3928201016104e7565b6020919350806001915483858801015201910190918392610688565b602092506104f394915060ff191682840152151560051b8201016104e7565b34610388575f366003190112610388577f9b779b17422d0df92223018b32b4d1fa46e071723d6817e2486d003becc55f005c61086d5760017f9b779b17422d0df92223018b32b4d1fa46e071723d6817e2486d003becc55f005d335f52600360205260405f206003810180549160ff8360401c161561085e5763ffffffff8360201c1680610848575f808080878760028801906001600160801b038254169268ff0000000000000000191690556001600160801b03198154169055337ff80f07c03e488ef2bd8323b9f1b196af964916a2fca042b50c4f1a5180d095088380a2335af13d15610843573d67ffffffffffffffff811161082f57604051906107ec601f8201601f19166020018361121d565b81525f60203d92013e5b15610820575f7f9b779b17422d0df92223018b32b4d1fa46e071723d6817e2486d003becc55f005d005b630ae1be1760e21b5f5260045ffd5b634e487b7160e01b5f52604160045260245ffd5b6107f6565b636005057f60e01b5f523360045260245260445ffd5b630863795360e31b5f5260045ffd5b633ee5aeb560e01b5f5260045ffd5b34610388575f36600319011261038857602060405160108152f35b34610388575f366003190112610388576001546040516001600160a01b039091168152602090f35b34610388575f366003190112610388575f546040516001600160a01b039091168152602090f35b34610388575f366003190112610388576020600254604051908152f35b346103885760203660031901126103885761091c611183565b610924611249565b6001600160a01b0316801561094f576bffffffffffffffffffffffff60a01b60015416176001555f80f35b6381cbcdf560e01b5f5260045ffd5b34610388575f36600319011261038857610976611249565b5f80546001600160a01b0319811682556001600160a01b03167f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e08280a3005b60403660031901126103885760043567ffffffffffffffff811161038857366023820112156103885780600401359067ffffffffffffffff8211610388573660248383010111610388576024359067ffffffffffffffff821161038857366023830112156103885781600401359067ffffffffffffffff82116103885760248301908260051b36602482870101116103885766038d7ea4c680003410610d9657335f52600360205260405f208054610a6c816111c8565b610d87578715610d78578515610d695760108611610d5157610a8d906111c8565b601f8111610d0c575b50865f601f8211600114610ca2575f91610c94575b508760011b905f198960031b1c19161781555b60018101600160401b861161082f578054868255808710610c6e575b5084905f5260205f20905f5b878110610c5a57505050600281810180546001600160801b0334166fffffffffffffffffffffffffffffffff1990911681179091556003909201805468ff00000000ffffffff1916680100000000000007d017905554600160401b81101561082f57806001610b5a9201600255600261116e565b81546001600160a01b0360039290921b91821b19163390911b1790555f5b85811015610bd45760248160051b880101355f52600460205260405f2090815491600160401b83101561082f5782610bb6916001809501815561116e565b81549060031b9033821b91858060a01b03901b191617905501610b78565b508680602460405195606087528260608801520160808601375f60808286010152601f8019910116830194608084870301602085015280608087015260018060fb1b03106103885760808284926020947f99d0208b9b2df87ec08b3ec870a852f449f24e168cd3bbcc49b90d8d4622b5d89760a08a0137604084015233960101030190a2005b600190602083359301928185015501610ae6565b815f528660205f2091820191015b818110610c895750610ada565b5f8155600101610c7c565b602491508401013588610aab565b5f8381526020812092508990601f198216905b818110610cee575010610cd2575b5050600187811b018155610abe565b8401602401355f1960038a901b60f8161c191690558780610cc3565b8784016024013585556001909401936020938401938c935001610cb5565b815f5260205f20601f890160051c81019160208a10610d47575b601f0160051c01905b818110610d3c5750610a96565b5f8155600101610d2f565b9091508190610d26565b85632a75c6cb60e21b5f52600452601060245260445ffd5b63010ad53560e11b5f5260045ffd5b63e790210160e01b5f5260045ffd5b63450a3f3360e01b5f5260045ffd5b632f3bfdf960e01b5f523460045266038d7ea4c6800060245260445ffd5b3461038857604036600319011261038857610dcd611183565b610dd5611199565b6001549091906001600160a01b03163303610e88576001600160a01b03165f8181526003602052604090209115610e385750600301805467ffffffff00000000198116602091821c63ffffffff1660010190911b67ffffffff0000000016179055005b9060030163ffffffff815460201c16918215610e765750805467ffffffff0000000019165f1990920160201b67ffffffff0000000016919091179055005b6330c4ab0960e11b5f5260045260245ffd5b6332f0ee3b60e01b5f5260045ffd5b34610388575f3660031901126103885760206040516107d08152f35b3461038857602036600319011261038857600435600254811015610388576002548110156103315760025f527f405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ace01546040516001600160a01b039091168152602090f35b34610388576020366003190112610388576001600160a01b03610f38611183565b165f526003602052602060ff600360405f20015460401c166040519015158152f35b3461038857606036600319011261038857610f73611183565b610f7b611199565b6044359063ffffffff821692838303610388576001546001600160a01b03163303610e88576001600160a01b03165f81815260036020526040902060028101805467ffffffffffffffff60801b198116608082811c67ffffffffffffffff16600101901b67ffffffffffffffff60801b16908117808455949794866110ef575b50505050821592836110e6575b611041575b847f16d95dcbabd8c1584608980deaf9ce2ba40753259069dc44c863d819cafbce5e604085858251911582526020820152a2005b6003019263ffffffff84541680155f146110975750907f16d95dcbabd8c1584608980deaf9ce2ba40753259069dc44c863d819cafbce5e9363ffffffff604094935b1663ffffffff19825416179055909161100d565b929190506009830292830460090361031d577f16d95dcbabd8c1584608980deaf9ce2ba40753259069dc44c863d819cafbce5e9363ffffffff80600a6110df856040986111bb565b0416611083565b50811515611008565b6001600160801b0390600167ffffffffffffffff60c01b9160c01c0160c01b1692161717905585808080610ffb565b34610388576040366003190112610388576024356004355f52600460205260405f208054821015610388576020916111559161116e565b905460405160039290921b1c6001600160a01b03168152f35b8054821015610331575f5260205f2001905f90565b600435906001600160a01b038216820361038857565b60243590811515820361038857565b8181029291811591840414171561031d57565b9190820180921161031d57565b90600182811c921680156111f6575b60208310146111e257565b634e487b7160e01b5f52602260045260245ffd5b91607f16916111d7565b610100810190811067ffffffffffffffff82111761082f57604052565b90601f8019910116810190811067ffffffffffffffff82111761082f57604052565b8115610309570690565b5f546001600160a01b0316330361125c57565b63118cdaa760e01b5f523360045260245ffdfea2646970667358221220f0013e497a0bffcb9a4f049e54611922d1946b6db0dd524f15f253065dd927f264736f6c634300081a0033",
+  "deployedBytecode": "0x60806040526004361015610011575f80fd5b5f3560e01c80630425d7e91461111e5780630d66327914610f5a5780631d0f22d814610f17578063208f2a3114610eb35780632fe1e1ca14610e9757806343f4599f14610db4578063545a9121146109b5578063715018a61461095e57806373ad6c2d1461090357806381e5c2e7146108e65780638da5cb5b146108bf578063abc8c7af14610897578063afdd0cf41461087c578063aff5edb1146106db578063bffbe61c1461044d578063cb1c2b5c1461042c578063e00ccde214610411578063f2fde38b1461038c5763f94b8980146100ea575f80fd5b34610388576020366003190112610388576004355f815f52600460205260405f20604051808260208294549384815201905f5260205f20925f5b8181106103665750506101399250038261121d565b80519081156103535760328211801561034c576032915b5f19430143811161031d574091156103455761018e8460405160208101908582528960408201526040815261018660608261121d565b51902061123f565b935b5f945f5b8581106101ca57886001600160a01b03891680156101b757602090604051908152f35b50637861c10f60e11b5f5260045260245ffd5b6101dd836101d883856111bb565b61123f565b84518110156103315760209060051b8501015160018060a01b03811690815f52600360205260405f209060038201549160ff8360401c16610225575b50505050600101610194565b60020154918260c01c6001810180911161031d5761024d906001600160801b038516906111a8565b9264e8d4a5100084029380850464e8d4a51000149015171561031d5767ffffffffffffffff9060801c16906001820180921161031d5763ffffffff16906064820180921161031d5764e8d4a51000916102a5916111a8565b9160405160208101918b83526bffffffffffffffffffffffff199060601b166040820152603481526102d860548261121d565b51902006908015610309576102ed92046111bb565b8881116102fc575b8080610219565b909850965060015f6102f5565b634e487b7160e01b5f52601260045260245ffd5b634e487b7160e01b5f52601160045260245ffd5b634e487b7160e01b5f52603260045260245ffd5b5f93610190565b8291610150565b83637861c10f60e11b5f5260045260245ffd5b84546001600160a01b0316835260019485019486945060209093019201610124565b5f80fd5b34610388576020366003190112610388576103a5611183565b6103ad611249565b6001600160a01b031680156103fe575f80546001600160a01b03198116831782556001600160a01b0316907f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e09080a3005b631e4fbdf760e01b5f525f60045260245ffd5b34610388575f36600319011261038857602060405160328152f35b34610388575f36600319011261038857602060405166038d7ea4c680008152f35b3461038857602036600319011261038857610466611183565b5f60e060405161047581611200565b60608152606060208201528260408201528260608201528260808201528260a08201528260c0820152015260018060a01b03165f52600360205260405f206040516104bf81611200565b6040518254815f6104cf836111c8565b80835292600181169081156106bc575060011461067b575b6104f39250038261121d565b815260018201604051808260208294549384815201905f5260205f20925f5b8181106106625750506105279250038261121d565b602082019081526002830154604083016001600160801b03821681526003606085019567ffffffffffffffff8460801c168752608086019360c01c845201549160a085019563ffffffff8416875260c086019263ffffffff8560201c16845260ff60e088019560401c161515855260206040519781895251610100828a01528051918291826101208c0152016101408a015e5f610140828a010152601f801991011687019560206101606101408901925198601f196101408c8303010160408c01528951809452019701905f5b81811061064c575050509667ffffffffffffffff63ffffffff94938186946001600160801b038b9c511660608c0152511660808a0152511660a0880152511660c0860152511660e08401525115156101008301520390f35b82518952602098890198909201916001016105f4565b8454835260019485019486945060209093019201610512565b5090845f5260205f20905f915b8183106106a05750509060206104f3928201016104e7565b6020919350806001915483858801015201910190918392610688565b602092506104f394915060ff191682840152151560051b8201016104e7565b34610388575f366003190112610388577f9b779b17422d0df92223018b32b4d1fa46e071723d6817e2486d003becc55f005c61086d5760017f9b779b17422d0df92223018b32b4d1fa46e071723d6817e2486d003becc55f005d335f52600360205260405f206003810180549160ff8360401c161561085e5763ffffffff8360201c1680610848575f808080878760028801906001600160801b038254169268ff0000000000000000191690556001600160801b03198154169055337ff80f07c03e488ef2bd8323b9f1b196af964916a2fca042b50c4f1a5180d095088380a2335af13d15610843573d67ffffffffffffffff811161082f57604051906107ec601f8201601f19166020018361121d565b81525f60203d92013e5b15610820575f7f9b779b17422d0df92223018b32b4d1fa46e071723d6817e2486d003becc55f005d005b630ae1be1760e21b5f5260045ffd5b634e487b7160e01b5f52604160045260245ffd5b6107f6565b636005057f60e01b5f523360045260245260445ffd5b630863795360e31b5f5260045ffd5b633ee5aeb560e01b5f5260045ffd5b34610388575f36600319011261038857602060405160108152f35b34610388575f366003190112610388576001546040516001600160a01b039091168152602090f35b34610388575f366003190112610388575f546040516001600160a01b039091168152602090f35b34610388575f366003190112610388576020600254604051908152f35b346103885760203660031901126103885761091c611183565b610924611249565b6001600160a01b0316801561094f576bffffffffffffffffffffffff60a01b60015416176001555f80f35b6381cbcdf560e01b5f5260045ffd5b34610388575f36600319011261038857610976611249565b5f80546001600160a01b0319811682556001600160a01b03167f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e08280a3005b60403660031901126103885760043567ffffffffffffffff811161038857366023820112156103885780600401359067ffffffffffffffff8211610388573660248383010111610388576024359067ffffffffffffffff821161038857366023830112156103885781600401359067ffffffffffffffff82116103885760248301908260051b36602482870101116103885766038d7ea4c680003410610d9657335f52600360205260405f208054610a6c816111c8565b610d87578715610d78578515610d695760108611610d5157610a8d906111c8565b601f8111610d0c575b50865f601f8211600114610ca2575f91610c94575b508760011b905f198960031b1c19161781555b60018101600160401b861161082f578054868255808710610c6e575b5084905f5260205f20905f5b878110610c5a57505050600281810180546001600160801b0334166fffffffffffffffffffffffffffffffff1990911681179091556003909201805468ff00000000ffffffff1916680100000000000007d017905554600160401b81101561082f57806001610b5a9201600255600261116e565b81546001600160a01b0360039290921b91821b19163390911b1790555f5b85811015610bd45760248160051b880101355f52600460205260405f2090815491600160401b83101561082f5782610bb6916001809501815561116e565b81549060031b9033821b91858060a01b03901b191617905501610b78565b508680602460405195606087528260608801520160808601375f60808286010152601f8019910116830194608084870301602085015280608087015260018060fb1b03106103885760808284926020947f99d0208b9b2df87ec08b3ec870a852f449f24e168cd3bbcc49b90d8d4622b5d89760a08a0137604084015233960101030190a2005b600190602083359301928185015501610ae6565b815f528660205f2091820191015b818110610c895750610ada565b5f8155600101610c7c565b602491508401013588610aab565b5f8381526020812092508990601f198216905b818110610cee575010610cd2575b5050600187811b018155610abe565b8401602401355f1960038a901b60f8161c191690558780610cc3565b8784016024013585556001909401936020938401938c935001610cb5565b815f5260205f20601f890160051c81019160208a10610d47575b601f0160051c01905b818110610d3c5750610a96565b5f8155600101610d2f565b9091508190610d26565b85632a75c6cb60e21b5f52600452601060245260445ffd5b63010ad53560e11b5f5260045ffd5b63e790210160e01b5f5260045ffd5b63450a3f3360e01b5f5260045ffd5b632f3bfdf960e01b5f523460045266038d7ea4c6800060245260445ffd5b3461038857604036600319011261038857610dcd611183565b610dd5611199565b6001549091906001600160a01b03163303610e88576001600160a01b03165f8181526003602052604090209115610e385750600301805467ffffffff00000000198116602091821c63ffffffff1660010190911b67ffffffff0000000016179055005b9060030163ffffffff815460201c16918215610e765750805467ffffffff0000000019165f1990920160201b67ffffffff0000000016919091179055005b6330c4ab0960e11b5f5260045260245ffd5b6332f0ee3b60e01b5f5260045ffd5b34610388575f3660031901126103885760206040516107d08152f35b3461038857602036600319011261038857600435600254811015610388576002548110156103315760025f527f405787fa12a823e0f2b7631cc41b3ba8828b3321ca811111fa75cd3aa3bb5ace01546040516001600160a01b039091168152602090f35b34610388576020366003190112610388576001600160a01b03610f38611183565b165f526003602052602060ff600360405f20015460401c166040519015158152f35b3461038857606036600319011261038857610f73611183565b610f7b611199565b6044359063ffffffff821692838303610388576001546001600160a01b03163303610e88576001600160a01b03165f81815260036020526040902060028101805467ffffffffffffffff60801b198116608082811c67ffffffffffffffff16600101901b67ffffffffffffffff60801b16908117808455949794866110ef575b50505050821592836110e6575b611041575b847f16d95dcbabd8c1584608980deaf9ce2ba40753259069dc44c863d819cafbce5e604085858251911582526020820152a2005b6003019263ffffffff84541680155f146110975750907f16d95dcbabd8c1584608980deaf9ce2ba40753259069dc44c863d819cafbce5e9363ffffffff604094935b1663ffffffff19825416179055909161100d565b929190506009830292830460090361031d577f16d95dcbabd8c1584608980deaf9ce2ba40753259069dc44c863d819cafbce5e9363ffffffff80600a6110df856040986111bb565b0416611083565b50811515611008565b6001600160801b0390600167ffffffffffffffff60c01b9160c01c0160c01b1692161717905585808080610ffb565b34610388576040366003190112610388576024356004355f52600460205260405f208054821015610388576020916111559161116e565b905460405160039290921b1c6001600160a01b03168152f35b8054821015610331575f5260205f2001905f90565b600435906001600160a01b038216820361038857565b60243590811515820361038857565b8181029291811591840414171561031d57565b9190820180921161031d57565b90600182811c921680156111f6575b60208310146111e257565b634e487b7160e01b5f52602260045260245ffd5b91607f16916111d7565b610100810190811067ffffffffffffffff82111761082f57604052565b90601f8019910116810190811067ffffffffffffffff82111761082f57604052565b8115610309570690565b5f546001600160a01b0316330361125c57565b63118cdaa760e01b5f523360045260245ffdfea2646970667358221220f0013e497a0bffcb9a4f049e54611922d1946b6db0dd524f15f253065dd927f264736f6c634300081a0033",
+  "devdoc": {
+    "errors": {
+      "OwnableInvalidOwner(address)": [
+        {
+          "details": "The owner is not a valid owner account. (eg. `address(0)`)"
+        }
+      ],
+      "OwnableUnauthorizedAccount(address)": [
+        {
+          "details": "The caller account is not authorized to perform an operation."
+        }
+      ],
+      "ReentrancyGuardReentrantCall()": [
+        {
+          "details": "Unauthorized reentrant call."
         }
       ]
     },
-    {
-      "type": "function",
-      "name": "isActiveNode",
-      "stateMutability": "view",
-      "inputs": [{ "name": "a", "type": "address" }],
-      "outputs": [{ "name": "", "type": "bool" }]
+    "kind": "dev",
+    "methods": {
+      "bumpOpenSessions(address,bool)": {
+        "details": "Paired with `purchaseInference` (inc=true) and `settleInference`/`reclaim` (inc=false).      Decrementing below zero is a defensive bug-signal → revert, never silently wrap."
+      },
+      "deregister()": {
+        "details": "Reverts `CR_HasOpenSessions` if the node still has in-flight sessions. This is the **anti-dip guarantee**: a node cannot collect subscribe pre-pay or escrow on a fresh `purchaseInference`, then walk away without serving. To recover stake, the operator must either serve every session or wait out the 1h timeout so anyone can `reclaimExpiredSession` (which also decrements `openSessions`)."
+      },
+      "owner()": {
+        "details": "Returns the address of the current owner."
+      },
+      "recordCall(address,bool,uint32)": {
+        "details": "Never reverts on unknown node — in-flight sessions may outlive a deregistration.      Safe because `onlyMarketplace` + node address comes from prior `selectNode`.      EWMA is NOT updated on a `(false, 0)` sample (the timeout/reclaim signal) so      that `selectNode` scoring isn't artificially penalised by a no-response event      beyond the already-recorded successRate drop."
+      },
+      "registerNode(string,bytes32[])": {
+        "details": "One-shot registration — re-registration after `deregister` is disallowed to keep `nodeList` / `nodesByTask` duplicate-free; use a fresh address.",
+        "params": {
+          "endpoint": "HTTPS URL the Lit sidecar / orchestrator reaches the node at",
+          "tasks": "bytes32 pipeline tags this node serves (<= 16)"
+        }
+      },
+      "renounceOwnership()": {
+        "details": "Leaves the contract without owner. It will not be possible to call `onlyOwner` functions. Can only be called by the current owner. NOTE: Renouncing ownership will leave the contract without an owner, thereby disabling any functionality that is only available to the owner."
+      },
+      "selectNode(bytes32)": {
+        "details": "score = (succ+1) * stake / ((total+1) * (latency+100)); tie-break on blockhash. Scans up to MAX_CANDIDATES_SCANNED entries. When the candidate set exceeds the cap, the scan starts from a pseudo-random offset derived from `blockhash(prev-block) ^ tag` so registration-spam at the head of the array can't permanently starve legit nodes further down (A1a). The random offset is NOT security-critical entropy — it just spreads sampling over time."
+      },
+      "transferOwnership(address)": {
+        "details": "Transfers ownership of the contract to a new account (`newOwner`). Can only be called by the current owner."
+      }
     },
-    {
-      "type": "function",
-      "name": "selectNode",
-      "stateMutability": "view",
-      "inputs": [{ "name": "pipelineTag", "type": "bytes32" }],
-      "outputs": [{ "name": "", "type": "address" }]
+    "stateVariables": {
+      "DEFAULT_MEDIAN_LATENCY_MS": {
+        "details": "Seed EWMA for a newly-registered node at a realistic baseline so score doesn't blow up from `medianLatencyMs = 0` (A1b: prevents fresh-node dominance)."
+      }
     },
-    {
-      "type": "function",
-      "name": "registerNode",
-      "stateMutability": "payable",
-      "inputs": [
-        { "name": "endpoint", "type": "string" },
-        { "name": "tasks", "type": "bytes32[]" }
-      ],
-      "outputs": []
+    "title": "ComputeRegistry",
+    "version": 1
+  },
+  "userdoc": {
+    "kind": "user",
+    "methods": {
+      "bumpOpenSessions(address,bool)": {
+        "notice": "Marketplace bumps (inc=true) or releases (inc=false) one open session on `node_`."
+      },
+      "deregister()": {
+        "notice": "Deregister and refund stake. CEI + nonReentrant."
+      },
+      "recordCall(address,bool,uint32)": {
+        "notice": "Marketplace records call result; updates counters + EWMA latency."
+      },
+      "registerNode(string,bytes32[])": {
+        "notice": "Stake ETH and register supported pipeline tags."
+      },
+      "selectNode(bytes32)": {
+        "notice": "Weighted-best node selection for a pipeline tag."
+      }
     },
-    {
-      "type": "function",
-      "name": "deregister",
-      "stateMutability": "nonpayable",
-      "inputs": [],
-      "outputs": []
-    },
-    {
-      "type": "function",
-      "name": "recordCall",
-      "stateMutability": "nonpayable",
-      "inputs": [
-        { "name": "node", "type": "address" },
-        { "name": "success", "type": "bool" },
-        { "name": "latencyMs", "type": "uint32" }
-      ],
-      "outputs": []
-    },
-    {
-      "type": "event",
-      "name": "NodeRegistered",
-      "anonymous": false,
-      "inputs": [
-        { "name": "node", "type": "address", "indexed": true },
-        { "name": "endpoint", "type": "string", "indexed": false },
-        { "name": "tasks", "type": "bytes32[]", "indexed": false },
-        { "name": "stake", "type": "uint128", "indexed": false }
-      ]
-    },
-    {
-      "type": "event",
-      "name": "NodeDeregistered",
-      "anonymous": false,
-      "inputs": [{ "name": "node", "type": "address", "indexed": true }]
-    },
-    {
-      "type": "event",
-      "name": "CallRecorded",
-      "anonymous": false,
-      "inputs": [
-        { "name": "node", "type": "address", "indexed": true },
-        { "name": "success", "type": "bool", "indexed": false },
-        { "name": "latencyMs", "type": "uint32", "indexed": false }
-      ]
+    "notice": "Node staking registry. Nodes register with ETH stake + supported pipeline tags. Marketplace calls `selectNode(tag)` to pick a node for a user's inference; `recordCall` updates success/latency EWMA after settlement.",
+    "version": 1
+  },
+  "storageLayout": {
+    "storage": [
+      {
+        "astId": 8,
+        "contract": "contracts/ComputeRegistry.sol:ComputeRegistry",
+        "label": "_owner",
+        "offset": 0,
+        "slot": "0",
+        "type": "t_address"
+      },
+      {
+        "astId": 9106,
+        "contract": "contracts/ComputeRegistry.sol:ComputeRegistry",
+        "label": "marketplace",
+        "offset": 0,
+        "slot": "1",
+        "type": "t_address"
+      },
+      {
+        "astId": 9109,
+        "contract": "contracts/ComputeRegistry.sol:ComputeRegistry",
+        "label": "nodeList",
+        "offset": 0,
+        "slot": "2",
+        "type": "t_array(t_address)dyn_storage"
+      },
+      {
+        "astId": 9114,
+        "contract": "contracts/ComputeRegistry.sol:ComputeRegistry",
+        "label": "_nodes",
+        "offset": 0,
+        "slot": "3",
+        "type": "t_mapping(t_address,t_struct(Node)9028_storage)"
+      },
+      {
+        "astId": 9119,
+        "contract": "contracts/ComputeRegistry.sol:ComputeRegistry",
+        "label": "nodesByTask",
+        "offset": 0,
+        "slot": "4",
+        "type": "t_mapping(t_bytes32,t_array(t_address)dyn_storage)"
+      }
+    ],
+    "types": {
+      "t_address": {
+        "encoding": "inplace",
+        "label": "address",
+        "numberOfBytes": "20"
+      },
+      "t_array(t_address)dyn_storage": {
+        "base": "t_address",
+        "encoding": "dynamic_array",
+        "label": "address[]",
+        "numberOfBytes": "32"
+      },
+      "t_array(t_bytes32)dyn_storage": {
+        "base": "t_bytes32",
+        "encoding": "dynamic_array",
+        "label": "bytes32[]",
+        "numberOfBytes": "32"
+      },
+      "t_bool": {
+        "encoding": "inplace",
+        "label": "bool",
+        "numberOfBytes": "1"
+      },
+      "t_bytes32": {
+        "encoding": "inplace",
+        "label": "bytes32",
+        "numberOfBytes": "32"
+      },
+      "t_mapping(t_address,t_struct(Node)9028_storage)": {
+        "encoding": "mapping",
+        "key": "t_address",
+        "label": "mapping(address => struct ComputeRegistry.Node)",
+        "numberOfBytes": "32",
+        "value": "t_struct(Node)9028_storage"
+      },
+      "t_mapping(t_bytes32,t_array(t_address)dyn_storage)": {
+        "encoding": "mapping",
+        "key": "t_bytes32",
+        "label": "mapping(bytes32 => address[])",
+        "numberOfBytes": "32",
+        "value": "t_array(t_address)dyn_storage"
+      },
+      "t_string_storage": {
+        "encoding": "bytes",
+        "label": "string",
+        "numberOfBytes": "32"
+      },
+      "t_struct(Node)9028_storage": {
+        "encoding": "inplace",
+        "label": "struct ComputeRegistry.Node",
+        "members": [
+          {
+            "astId": 9012,
+            "contract": "contracts/ComputeRegistry.sol:ComputeRegistry",
+            "label": "endpoint",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_string_storage"
+          },
+          {
+            "astId": 9015,
+            "contract": "contracts/ComputeRegistry.sol:ComputeRegistry",
+            "label": "supportedTasks",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_array(t_bytes32)dyn_storage"
+          },
+          {
+            "astId": 9017,
+            "contract": "contracts/ComputeRegistry.sol:ComputeRegistry",
+            "label": "stake",
+            "offset": 0,
+            "slot": "2",
+            "type": "t_uint128"
+          },
+          {
+            "astId": 9019,
+            "contract": "contracts/ComputeRegistry.sol:ComputeRegistry",
+            "label": "totalCalls",
+            "offset": 16,
+            "slot": "2",
+            "type": "t_uint64"
+          },
+          {
+            "astId": 9021,
+            "contract": "contracts/ComputeRegistry.sol:ComputeRegistry",
+            "label": "successfulCalls",
+            "offset": 24,
+            "slot": "2",
+            "type": "t_uint64"
+          },
+          {
+            "astId": 9023,
+            "contract": "contracts/ComputeRegistry.sol:ComputeRegistry",
+            "label": "medianLatencyMs",
+            "offset": 0,
+            "slot": "3",
+            "type": "t_uint32"
+          },
+          {
+            "astId": 9025,
+            "contract": "contracts/ComputeRegistry.sol:ComputeRegistry",
+            "label": "openSessions",
+            "offset": 4,
+            "slot": "3",
+            "type": "t_uint32"
+          },
+          {
+            "astId": 9027,
+            "contract": "contracts/ComputeRegistry.sol:ComputeRegistry",
+            "label": "active",
+            "offset": 8,
+            "slot": "3",
+            "type": "t_bool"
+          }
+        ],
+        "numberOfBytes": "128"
+      },
+      "t_uint128": {
+        "encoding": "inplace",
+        "label": "uint128",
+        "numberOfBytes": "16"
+      },
+      "t_uint32": {
+        "encoding": "inplace",
+        "label": "uint32",
+        "numberOfBytes": "4"
+      },
+      "t_uint64": {
+        "encoding": "inplace",
+        "label": "uint64",
+        "numberOfBytes": "8"
+      }
     }
-  ]
+  }
 }
