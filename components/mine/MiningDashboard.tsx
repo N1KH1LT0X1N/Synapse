@@ -240,6 +240,10 @@ export function MiningDashboard() {
   function startMining() {
     stopMining();
     if (!challenge) return;
+    // Set miningRef synchronously so the first tick message a worker posts
+    // (within ~150ms) is handled with the correct "mining" state, before the
+    // React effect that syncs `mining` → `miningRef` has a chance to run.
+    miningRef.current = true;
     const n = Math.max(1, Math.min(8, workerCount));
     const workers: Worker[] = [];
     for (let i = 0; i < n; i++) {
@@ -278,6 +282,9 @@ export function MiningDashboard() {
   }
 
   function stopMining() {
+    // Synchronous flag flip prevents any in-flight found-share handlers from
+    // re-spawning the worker loop after we've terminated it.
+    miningRef.current = false;
     workersRef.current.forEach((w) => {
       try {
         w.postMessage({ type: "stop" });

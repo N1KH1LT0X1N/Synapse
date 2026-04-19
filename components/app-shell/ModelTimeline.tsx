@@ -47,45 +47,68 @@ const KIND_META: Record<
 const ALL_KINDS = Object.keys(KIND_META) as ModelEventKind[];
 
 function summarizeEvent(e: ModelEvent): string {
+  // NB: arg names mirror backend/orchestrator/routes_events.py::_build_args,
+  // which suffixes wei amounts with "Wei" and uses `versionIndex` etc. Keep
+  // these in sync with that file.
   const a = e.args || {};
   switch (e.kind) {
     case "mint":
-      return "Minted on ModelNFT";
+      return `Minted · ${a.pipelineTag ?? ""} · ${a.framework ?? ""}`;
     case "version":
-      return `v${a.version ?? "?"}${a.changelog ? ` — ${String(a.changelog).slice(0, 60)}` : ""}`;
+      return `v${a.versionIndex ?? "?"}${
+        a.changelog ? ` — ${String(a.changelog).slice(0, 60)}` : ""
+      }`;
     case "tagged":
       return `tag ${a.tag ?? ""}`;
     case "transfer":
       return `${shortAddr(a.from)} → ${shortAddr(a.to)}`;
     case "listed":
-      return "listed on Marketplace";
+      return `listed · in ${fmtEth(a.pricePerInputWei)}Ξ / out ${fmtEth(
+        a.pricePerOutputWei
+      )}Ξ per tok`;
     case "collaborators":
       return `${Array.isArray(a.payees) ? a.payees.length : 0} payees`;
     case "subscribed":
-      return `${a.daysCount ?? "?"}d for ${fmtEth(a.price)}Ξ`;
+      return `paid ${fmtEth(a.paidWei)}Ξ · expires ${fmtTs(a.expiry)}`;
     case "inference_requested":
-      return `maxTokens=${a.maxTokens ?? "?"} escrow=${fmtEth(a.escrow)}Ξ`;
+      return `maxTokens=${a.maxTokens ?? "?"} · escrow ${fmtEth(
+        a.escrowWei
+      )}Ξ`;
     case "inference_settled":
-      return `${a.inputTokens ?? 0}→${a.outputTokens ?? 0} tok · ${fmtEth(a.charged)}Ξ`;
+      return `${a.inputTokens ?? 0}→${a.outputTokens ?? 0} tok · ${fmtEth(
+        a.chargedWei
+      )}Ξ`;
     case "distributed":
-      return `paid ${fmtEth(a.amount)}Ξ to ${shortAddr(a.payee)}`;
+      return `paid ${fmtEth(a.amountWei)}Ξ to ${shortAddr(a.payee)}`;
     default:
       return e.event;
   }
 }
 
+/** All on-chain amounts come as stringified wei (see `_build_args`). */
 function fmtEth(v: unknown): string {
-  if (v === null || v === undefined) return "0";
+  if (v === null || v === undefined || v === "") return "0";
   try {
-    const n = typeof v === "string" ? Number(v) : (v as number);
-    if (!Number.isFinite(n)) return "0";
-    // values come as wei strings/numbers in some cases
-    const asNum = n > 1e14 ? n / 1e18 : n;
-    return asNum.toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
+    const n = Number(v);
+    if (!Number.isFinite(n)) return String(v);
+    const eth = n / 1e18;
+    if (eth === 0) return "0";
+    // Preserve up to 6 dp but drop trailing zeros for readability.
+    return eth
+      .toFixed(6)
+      .replace(/0+$/, "")
+      .replace(/\.$/, "");
   } catch {
     return String(v);
   }
 }
+
+function fmtTs(v: unknown): string {
+  const n = typeof v === "number" ? v : Number(v);
+  if (!Number.isFinite(n) || n <= 0) return "—";
+  return new Date(n * 1000).toLocaleDateString();
+}
+
 function shortAddr(a: unknown): string {
   if (!a || typeof a !== "string") return "?";
   return `${a.slice(0, 6)}…${a.slice(-4)}`;

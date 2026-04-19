@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Star, Zap, Lock, Unlock, ChevronRight, Crown, Loader2, AlertCircle, RefreshCw } from "lucide-react";
+import { Star, Zap, Lock, Unlock, ChevronRight, Crown, Loader2, AlertCircle, RefreshCw, ExternalLink } from "lucide-react";
 import { useModel, useLiveInferences, formatRelative } from "@/lib/platform";
 import {
   Panel,
@@ -20,7 +20,6 @@ import { EncryptionBadge } from "@/components/app-shell/EncryptionBadge";
 import { TransferOwnership } from "@/components/app-shell/TransferOwnership";
 import { ADDRESSES } from "@/lib/contracts";
 import { useWallet } from "@/lib/wallet";
-import { ExternalLink } from "lucide-react";
 
 const COLORS = ["#f107a3", "#7b2ff7", "#ff6b00", "#3b82f6", "#10b981"];
 
