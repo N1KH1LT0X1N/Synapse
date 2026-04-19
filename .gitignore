@@ -86,3 +86,4 @@ docs/
 RUNBOOK.md
 SECRETS_FOR_FRIEND.md
 .ipfs-mock/
+backend/.state/

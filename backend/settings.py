@@ -47,6 +47,19 @@ class Settings(BaseSettings):
     compute_registry_address: str = ""
     reputation_address: str = ""
     badge_sbt_address: str = ""
+    # Earliest deployment block across our contracts. Used as `fromBlock` for
+    # `eth_getLogs` in the model timeline endpoint — narrows the RPC scan so
+    # the provider doesn't reject wide-range queries. Mirrors
+    # `packages/ponder/.env::PONDER_START_BLOCK`. Default matches our current
+    # Sepolia deploy; override in backend/.env if you redeploy.
+    contracts_deploy_block: int = 10686153
+    # Wide-range `eth_getLogs` RPC. Alchemy's free tier caps `eth_getLogs` at
+    # 10 blocks, which is useless for the model timeline. publicnode.com
+    # (ConsenSys) and drpc.org accept queries from the contracts' deploy
+    # block to `latest` in a single request. We use a separate HTTP endpoint
+    # here so Alchemy stays in charge of writes / non-logs reads where its
+    # reliability matters more than range.
+    events_rpc_url: str = "https://ethereum-sepolia-rpc.publicnode.com"
 
     # --- ipfs ---
     pinata_jwt: str = ""

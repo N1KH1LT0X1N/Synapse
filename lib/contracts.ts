@@ -403,6 +403,22 @@ export async function writeSetCollaborators(args: {
   });
 }
 
+export async function writeTransferModel(args: {
+  account: Address;
+  from: Address;
+  to: Address;
+  tokenId: bigint | number;
+}): Promise<Hash> {
+  await ensureSepolia();
+  const wallet = getWalletClient(args.account);
+  return wallet.writeContract({
+    address: ADDRESSES.ModelNFT,
+    abi: ABI.ModelNFT,
+    functionName: "safeTransferFrom",
+    args: [args.from, args.to, BigInt(args.tokenId)],
+  });
+}
+
 export async function writeSubscribe(args: {
   account: Address;
   tokenId: bigint | number;

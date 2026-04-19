@@ -22,6 +22,7 @@ import asyncio
 import anyio
 from fastapi import APIRouter, HTTPException, Query
 
+from ..settings import settings
 from ..shared.chain import compute_registry, modelnft, b2s32
 from ..shared import ipfs as ipfs_shared
 from . import ponder_client as ponder
@@ -395,7 +396,7 @@ async def stats() -> dict[str, Any]:
         "onchainNodes": onchain_node_count,
         "totalEarnedEth": round(total_earned * 1000) / 1000,
         "uptimeSeconds": int(_tick()),
-        "chainId": 11155111,
+        "chainId": settings.chain_id,
     }
 
 

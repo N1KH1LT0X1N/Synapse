@@ -28,7 +28,7 @@ import {
   Eye,
   EyeOff
 } from "lucide-react";
-import { useNodes, type PlatformNode } from "@/lib/platform";
+import { useNodes, useNodesProbe, type PlatformNode, type NodeProbe } from "@/lib/platform";
 import {
   Panel,
   SectionTitle,
@@ -52,9 +52,39 @@ function prettyEndpoint(ep: string): string {
   return ep.replace(/^https?:\/\//, "");
 }
 
+function LivePill({ probe }: { probe?: NodeProbe }) {
+  if (!probe) {
+    return <Pill tone="neutral">probing…</Pill>;
+  }
+  if (probe.reachable) {
+    return (
+      <Pill tone="success">
+        <span className="mr-1 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+        live · {probe.latencyMs}ms
+      </Pill>
+    );
+  }
+  if (probe.activeOnChain) {
+    return (
+      <Pill tone="warn" >
+        advertised offline
+      </Pill>
+    );
+  }
+  return <Pill tone="danger">offline</Pill>;
+}
+
 export default function NodesPage() {
   const { data, loading } = useNodes();
+  const { data: probeData } = useNodesProbe();
   const allNodes = data?.nodes ?? [];
+  const probeMap = useMemo(() => {
+    const m: Record<string, NodeProbe> = {};
+    for (const p of probeData?.nodes ?? []) {
+      m[p.address.toLowerCase()] = p;
+    }
+    return m;
+  }, [probeData]);
 
   // --- view mode -----------------------------------------------------------
   const [view, setView] = useState<"consumer" | "operator">("consumer");
@@ -339,28 +369,39 @@ export default function NodesPage() {
                           {(n.earnedEth ?? 0).toFixed(3)} Ξ
                         </td>
                         <td className="py-3 text-right">
-                          {n.status === "online" ? (
-                            <Pill tone="success">online</Pill>
-                          ) : (
-                            <Pill tone="danger">offline</Pill>
-                          )}
+                          <LivePill probe={probeMap[n.address.toLowerCase()]} />
                         </td>
                       </>
                     ) : (
                       <>
                         <td className="py-3">
-                          <div className="flex items-center gap-2">
-                            <span
-                              className={`h-1.5 w-1.5 rounded-full ${
-                                n.status === "online"
-                                  ? "bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.7)]"
-                                  : "bg-white/25"
-                              }`}
-                            />
-                            <span className="font-mono text-xs text-white/80">
-                              {prettyEndpoint(n.endpoint)}
-                            </span>
-                          </div>
+                          {(() => {
+                            const probe = probeMap[n.address.toLowerCase()];
+                            const dot = probe?.reachable
+                              ? "bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.7)]"
+                              : probe?.activeOnChain
+                              ? "bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.6)]"
+                              : n.status === "online"
+                              ? "bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.7)]"
+                              : "bg-white/25";
+                            return (
+                              <div className="flex items-center gap-2">
+                                <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
+                                <span className="font-mono text-xs text-white/80">
+                                  {prettyEndpoint(n.endpoint)}
+                                </span>
+                                {probe?.reachable ? (
+                                  <span className="font-mono text-[10px] text-emerald-300/80">
+                                    {probe.latencyMs}ms
+                                  </span>
+                                ) : probe && !probe.reachable && probe.activeOnChain ? (
+                                  <span className="text-[10px] text-amber-300/80">
+                                    advertised offline
+                                  </span>
+                                ) : null}
+                              </div>
+                            );
+                          })()}
                         </td>
                         <td className="py-3">
                           <div className="flex flex-wrap gap-1">

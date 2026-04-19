@@ -1,20 +1,29 @@
 "use client";
 
-// MiningDashboard — browser-based proof-of-inference mining.
+// MiningDashboard — cross-machine pool-based proof-of-inference mining.
 //
-// Each "mining" round picks a recent inference session from Ponder (or a synthetic
-// fallback) and asks the miner to find a nonce such that
-//   sha256(sessionId ‖ resultHash ‖ nonce)
-// has at least `difficulty` leading zero bits. Found nonces are recorded as
-// contributions (credits) in localStorage and show up on the pool leaderboard.
+// Every share the Web Worker finds is POSTed to the orchestrator at
+// /api/mine/submit. Credits are aggregated server-side (backend/.state/
+// mining-pool.json) so miners on Laptop A, Laptop B and Laptop C all share the
+// same challenge + leaderboard. This is the multi-laptop proof — the "Active
+// miners network-wide" tile counts any address whose last share is <60s old.
 //
-// The compute runs in a Web Worker spun up from an inline Blob URL so the main
-// thread stays responsive. We report REAL hashrate — measured from worker
-// postMessage counters — not a fake animated number.
+// The hashing loop is IDENTICAL to the previous local-only version (fnv1a →
+// mix32 → leading-zero check). The backend verifier in
+// backend/orchestrator/routes_mining.py mirrors it 1:1. If either side is
+// changed, both must be.
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Pickaxe, Cpu, Zap, Pause, Play, Trophy, Share2 } from "lucide-react";
-import { keccak256, stringToBytes, toHex } from "viem";
+import {
+  Pickaxe,
+  Cpu,
+  Pause,
+  Play,
+  Trophy,
+  Users,
+  Wifi,
+  AlertCircle,
+} from "lucide-react";
 import {
   Panel,
   Pill,
@@ -23,16 +32,19 @@ import {
   StatCard,
 } from "@/components/app-shell/ui";
 import { useWallet } from "@/lib/wallet";
-import { useLiveInferences, usePlatformStats } from "@/lib/platform";
+import {
+  useMineChallenge,
+  useMineLeaderboard,
+  submitMineShare,
+  usePlatformStats,
+} from "@/lib/platform";
 
 // ---------------------------------------------------------------------------
-// Web Worker source (stringified + blob-urled so we can keep it inline).
+// Web Worker source — DO NOT MODIFY without mirroring in
+// backend/orchestrator/routes_mining.py (mix32 / fnv1a seed / share check).
 // ---------------------------------------------------------------------------
 
 const WORKER_SRC = `
-// Tiny fast non-cryptographic hash. We don't need SHA-256 — difficulty is
-// controlled by leading zero bits on a 32-bit output. This lets the worker
-// sustain millions of H/s even on modest hardware.
 function mix32(x) {
   x = (x ^ 0xcc9e2d51) >>> 0;
   x = Math.imul(x, 0x1b873593) >>> 0;
@@ -71,7 +83,7 @@ function loop() {
   if (!running || !job) return;
   const seed = strSeed(job.challenge);
   const mask = (0xffffffff >>> job.difficulty);
-  const target = mask; // we want hash <= mask, i.e. top (32-mask) bits are zero
+  const target = mask;
   const tickStart = performance.now();
   let hashes = 0;
   let found = null;
@@ -86,7 +98,6 @@ function loop() {
   }
   self.postMessage({ type: 'tick', hashes, found, challenge: job.challenge });
   if (found) {
-    // let main thread reassign job
     running = false;
     return;
   }
@@ -100,35 +111,14 @@ function makeWorker(): Worker {
 }
 
 type Job = { challenge: string; difficulty: number };
-type Found = { nonce: number; hash: number; challenge: string; ts: number };
-
-// ---------------------------------------------------------------------------
-// Persistence
-// ---------------------------------------------------------------------------
-
-const STORAGE_CREDITS = "synapse.mine.credits";
-const STORAGE_FOUND = "synapse.mine.found";
-
-function loadCredits(): Record<string, number> {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_CREDITS) || "{}");
-  } catch {
-    return {};
-  }
-}
-function saveCredits(m: Record<string, number>) {
-  localStorage.setItem(STORAGE_CREDITS, JSON.stringify(m));
-}
-function loadFound(): Found[] {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_FOUND) || "[]");
-  } catch {
-    return [];
-  }
-}
-function saveFound(f: Found[]) {
-  localStorage.setItem(STORAGE_FOUND, JSON.stringify(f.slice(0, 50)));
-}
+type FoundLocal = {
+  nonce: number;
+  hash: number;
+  challenge: string;
+  ts: number;
+  accepted: boolean;
+  reward: number;
+};
 
 // ---------------------------------------------------------------------------
 // Main component
@@ -136,54 +126,120 @@ function saveFound(f: Found[]) {
 
 export function MiningDashboard() {
   const { address } = useWallet();
-  const [difficulty, setDifficulty] = useState<number>(18); // zero bits
+
+  const { data: challengeData } = useMineChallenge(10_000);
+  const { data: leaderData } = useMineLeaderboard(5000);
+  const { data: stats } = usePlatformStats(6000);
+
+  // Difficulty is server-advertised; keep a local override for UX feedback
+  // but always submit using the server's canonical value.
+  const serverDifficulty = challengeData?.difficulty ?? 18;
+  const challenge = challengeData?.challenge ?? "";
+
   const [workerCount, setWorkerCount] = useState<number>(
     typeof navigator !== "undefined"
       ? Math.min(4, Math.max(1, navigator.hardwareConcurrency || 2))
       : 2
   );
   const [mining, setMining] = useState(false);
-  const [hashrate, setHashrate] = useState(0); // H/s across all workers
+  const [hashrate, setHashrate] = useState(0);
   const [totalHashes, setTotalHashes] = useState(0);
-  const [found, setFound] = useState<Found[]>([]);
-  const [credits, setCredits] = useState<Record<string, number>>({});
-  const { data: liveInfs } = useLiveInferences({ limit: 8 }, 4000);
-  const { data: stats } = usePlatformStats(6000);
+  const [found, setFound] = useState<FoundLocal[]>([]);
+  const [myCredits, setMyCredits] = useState<number>(0);
+  const [poolError, setPoolError] = useState<string | null>(null);
 
   const workersRef = useRef<Worker[]>([]);
-  const hashCounterRef = useRef<{ n: number; t: number }>({
+  const hashCounterRef = useRef<{ n: number; t: number; sinceSubmit: number }>({
     n: 0,
     t: performance.now(),
+    sinceSubmit: 0,
   });
   const currentJobRef = useRef<Job | null>(null);
+  const miningRef = useRef(false);
 
+  // Keep miningRef in sync so async callbacks can see latest state.
   useEffect(() => {
-    setCredits(loadCredits());
-    setFound(loadFound());
-  }, []);
+    miningRef.current = mining;
+  }, [mining]);
 
-  // Build a challenge from the newest indexed inference (or a deterministic
-  // fallback keyed to the current minute if Ponder has nothing yet).
-  const challenge = useMemo(() => {
-    const first = liveInfs?.inferences?.[0];
-    if (first) {
-      return `${first.id}|${first.modelId}|${first.node}`;
-    }
-    return `synapse-${Math.floor(Date.now() / 60_000)}`;
-  }, [liveInfs]);
-
-  // Keep the job updated for running workers.
+  // Update workers whenever challenge/difficulty changes.
   useEffect(() => {
-    currentJobRef.current = { challenge, difficulty };
-    if (mining) {
+    if (!challenge) return;
+    currentJobRef.current = { challenge, difficulty: serverDifficulty };
+    if (miningRef.current) {
       workersRef.current.forEach((w) =>
-        w.postMessage({ type: "start", job: { challenge, difficulty } })
+        w.postMessage({
+          type: "start",
+          job: { challenge, difficulty: serverDifficulty },
+        })
       );
     }
-  }, [challenge, difficulty, mining]);
+  }, [challenge, serverDifficulty]);
+
+  // Hydrate my credits from the leaderboard when available.
+  useEffect(() => {
+    if (!address || !leaderData) return;
+    const me = leaderData.leaderboard.find(
+      (r) => r.address.toLowerCase() === address.toLowerCase()
+    );
+    if (me) setMyCredits(me.credits);
+  }, [leaderData, address]);
+
+  async function handleFoundShare(
+    msgFound: { nonce: number; hash: number },
+    msgChallenge: string
+  ) {
+    const hashesInTick = hashCounterRef.current.sinceSubmit;
+    hashCounterRef.current.sinceSubmit = 0;
+
+    const rec: FoundLocal = {
+      nonce: msgFound.nonce,
+      hash: msgFound.hash,
+      challenge: msgChallenge,
+      ts: Date.now(),
+      accepted: false,
+      reward: 0,
+    };
+
+    // Without a connected wallet we can't credit anyone — skip submit.
+    if (!address) {
+      setFound((prev) => [rec, ...prev].slice(0, 50));
+      return;
+    }
+
+    try {
+      const res = await submitMineShare({
+        address,
+        challenge: msgChallenge,
+        nonce: msgFound.nonce,
+        difficulty: serverDifficulty,
+        hashesInTick: Math.max(1, hashesInTick),
+      });
+      setMyCredits(res.creditBalance);
+      setPoolError(null);
+      setFound((prev) =>
+        [{ ...rec, accepted: true, reward: res.reward }, ...prev].slice(0, 50)
+      );
+    } catch (e: any) {
+      const status = e?.status as number | undefined;
+      if (status === 409) {
+        // duplicate share — silently skip
+        return;
+      }
+      if (status === 400) {
+        // invalid share (e.g. stale challenge). Log and drop; don't spam UI.
+        console.warn("[mining] share rejected:", e?.message);
+        return;
+      }
+      // Other errors → surface + keep miner running.
+      setPoolError(e?.message || "pool unreachable");
+      setFound((prev) => [rec, ...prev].slice(0, 50));
+    }
+  }
 
   function startMining() {
     stopMining();
+    if (!challenge) return;
     const n = Math.max(1, Math.min(8, workerCount));
     const workers: Worker[] = [];
     for (let i = 0; i < n; i++) {
@@ -197,39 +253,27 @@ export function MiningDashboard() {
         };
         if (msg.type === "tick") {
           hashCounterRef.current.n += msg.hashes;
+          hashCounterRef.current.sinceSubmit += msg.hashes;
           if (msg.found) {
-            const rec: Found = {
-              nonce: msg.found.nonce,
-              hash: msg.found.hash,
-              challenge: msg.challenge,
-              ts: Date.now(),
-            };
-            setFound((prev) => {
-              const next = [rec, ...prev].slice(0, 50);
-              saveFound(next);
-              return next;
-            });
-            // Credits scale with difficulty (exponential reward).
-            const reward =
-              Math.round(Math.pow(2, Math.max(0, difficulty - 16)) * 10) / 10;
-            const key = address?.toLowerCase() || "anon";
-            setCredits((prev) => {
-              const next = { ...prev, [key]: (prev[key] || 0) + reward };
-              saveCredits(next);
-              return next;
-            });
-            // restart worker on a fresh job
-            if (currentJobRef.current) {
+            handleFoundShare(msg.found, msg.challenge);
+            if (currentJobRef.current && miningRef.current) {
               w.postMessage({ type: "start", job: currentJobRef.current });
             }
           }
         }
       };
-      w.postMessage({ type: "start", job: { challenge, difficulty } });
+      w.postMessage({
+        type: "start",
+        job: { challenge, difficulty: serverDifficulty },
+      });
       workers.push(w);
     }
     workersRef.current = workers;
-    hashCounterRef.current = { n: 0, t: performance.now() };
+    hashCounterRef.current = {
+      n: 0,
+      t: performance.now(),
+      sinceSubmit: 0,
+    };
     setMining(true);
   }
 
@@ -249,7 +293,7 @@ export function MiningDashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Poll the hash counter every 500ms to update rate.
+  // Hashrate polling.
   useEffect(() => {
     if (!mining) return;
     const id = setInterval(() => {
@@ -259,40 +303,20 @@ export function MiningDashboard() {
         const rate = hashCounterRef.current.n / dt;
         setHashrate(rate);
         setTotalHashes((prev) => prev + hashCounterRef.current.n);
-        hashCounterRef.current = { n: 0, t: now };
+        hashCounterRef.current.n = 0;
+        hashCounterRef.current.t = now;
       }
     }, 500);
     return () => clearInterval(id);
   }, [mining]);
 
-  const myKey = address?.toLowerCase() || "anon";
-  const myCredits = credits[myKey] || 0;
-  const leaderboard = useMemo(
-    () =>
-      Object.entries(credits)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 8),
-    [credits]
-  );
+  const leaderboard = leaderData?.leaderboard ?? [];
+  const activeMiners = leaderData?.activeMiners ?? 0;
+  const totalMiners = leaderData?.totalMiners ?? 0;
+  const totalShares = leaderData?.totalShares ?? 0;
+  const totalCredits = leaderData?.totalCredits ?? 0;
 
-  // "Claim" is a wallet signature over the current credit balance. We don't
-  // submit a tx — we just let the user prove ownership; could be wired to a
-  // future Reputation contract hook.
-  async function claim() {
-    if (!address) return;
-    const msg = `I, ${address}, claim ${myCredits} Synapse mining credits at ${new Date().toISOString()}`;
-    try {
-      // @ts-ignore
-      const eth = window.ethereum;
-      const sig = await eth.request({
-        method: "personal_sign",
-        params: [toHex(stringToBytes(msg)), address],
-      });
-      alert(`Claim signed.\n\nhash = ${keccak256(stringToBytes(msg + sig))}`);
-    } catch (e) {
-      alert(`Claim cancelled: ${(e as Error).message}`);
-    }
-  }
+  const source = challengeData?.source;
 
   return (
     <div className="grid grid-cols-1 gap-6 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:px-6">
@@ -305,22 +329,31 @@ export function MiningDashboard() {
               </div>
               <div>
                 <h1 className="font-display text-xl font-semibold tracking-tight text-white">
-                  Proof-of-Inference Mining
+                  Proof-of-Inference Pool
                 </h1>
                 <p className="mt-0.5 text-xs text-white/55">
-                  Spin your CPU to verify inference sessions and earn Synapse
-                  credits.
+                  All miners share a single rotating challenge. Shares are
+                  verified + credited by the orchestrator — open this page from
+                  another laptop and watch the leaderboard merge.
                 </p>
               </div>
             </div>
-            <Pill tone={mining ? "success" : "neutral"}>
-              <span
-                className={`mr-1 inline-block h-1.5 w-1.5 rounded-full ${
-                  mining ? "bg-emerald-400 animate-pulse" : "bg-white/50"
-                }`}
-              />
-              {mining ? "mining" : "idle"}
-            </Pill>
+            <div className="flex items-center gap-2">
+              {source ? (
+                <Pill tone={source === "ponder" ? "success" : "warn"}>
+                  <Wifi size={10} className="mr-1" />
+                  {source === "ponder" ? "live challenge" : "synthetic"}
+                </Pill>
+              ) : null}
+              <Pill tone={mining ? "success" : "neutral"}>
+                <span
+                  className={`mr-1 inline-block h-1.5 w-1.5 rounded-full ${
+                    mining ? "bg-emerald-400 animate-pulse" : "bg-white/50"
+                  }`}
+                />
+                {mining ? "mining" : "idle"}
+              </Pill>
+            </div>
           </div>
         </Panel>
 
@@ -336,31 +369,33 @@ export function MiningDashboard() {
             accent={mining ? "up" : undefined}
           />
           <StatCard
-            label="Total hashes"
-            value={totalHashes.toLocaleString()}
-            sub={`${found.length} shares`}
-          />
-          <StatCard
             label="My credits"
             value={myCredits.toFixed(1)}
-            sub={address ? "ready to claim" : "connect wallet"}
-            accent="up"
+            sub={address ? "server-confirmed" : "connect wallet"}
+            accent={address ? "up" : undefined}
           />
           <StatCard
-            label="Network runs"
-            value={(stats?.inferences ?? 0).toLocaleString()}
-            sub={`${stats?.onlineNodes ?? 0}/${stats?.nodes ?? 0} nodes`}
+            label="Active miners"
+            value={activeMiners}
+            sub={`${totalMiners} total · network-wide`}
+            accent={activeMiners > 1 ? "up" : undefined}
+          />
+          <StatCard
+            label="Pool shares"
+            value={totalShares.toLocaleString()}
+            sub={`${totalCredits.toFixed(1)} credits minted`}
           />
         </div>
 
         <Panel>
           <SectionTitle
             title="Rig controls"
-            hint="Tune difficulty + worker count to fit your browser tab"
+            hint="Difficulty is set by the pool; tune worker count to your machine"
             right={
               <button
                 onClick={mining ? stopMining : startMining}
-                className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold uppercase tracking-wider ${
+                disabled={!challenge}
+                className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold uppercase tracking-wider disabled:opacity-50 ${
                   mining
                     ? "border border-white/15 text-white/80 hover:bg-white/5"
                     : "gradient-pill text-white"
@@ -381,22 +416,20 @@ export function MiningDashboard() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
               <div className="mb-2 flex items-center justify-between text-xs">
-                <span className="text-white/55">
-                  Difficulty (leading zero bits)
-                </span>
-                <span className="font-mono text-white">{difficulty}</span>
+                <span className="text-white/55">Pool difficulty (zero bits)</span>
+                <span className="font-mono text-white">{serverDifficulty}</span>
               </div>
-              <input
-                type="range"
-                min={12}
-                max={24}
-                value={difficulty}
-                onChange={(e) => setDifficulty(parseInt(e.target.value))}
-                className="w-full accent-amber-500"
-              />
+              <div className="h-2 w-full overflow-hidden rounded-full bg-white/5">
+                <div
+                  className="h-full bg-gradient-to-r from-amber-500 to-red-500"
+                  style={{
+                    width: `${Math.min(100, (serverDifficulty / 24) * 100)}%`,
+                  }}
+                />
+              </div>
               <div className="mt-1 font-mono text-[10px] text-white/45">
-                expected attempts / share ≈ 2^{difficulty} ={" "}
-                {(2 ** difficulty).toLocaleString()}
+                expected attempts / share ≈ 2^{serverDifficulty} ={" "}
+                {(2 ** serverDifficulty).toLocaleString()}
               </div>
             </div>
             <div>
@@ -422,27 +455,29 @@ export function MiningDashboard() {
             </div>
           </div>
 
-          <div className="mt-4 rounded-lg border border-white/10 bg-black/40 p-3 font-mono text-[11px]">
+          <div className="relative mt-4 rounded-lg border border-white/10 bg-black/40 p-3 font-mono text-[11px]">
             <div className="text-white/45">current challenge</div>
-            <div className="mt-1 break-all text-fuchsia-300">{challenge}</div>
+            <div className="mt-1 break-all text-fuchsia-300">
+              {challenge || "…waiting for pool…"}
+            </div>
+            {!address ? (
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-lg bg-black/65 text-[11px] text-white/80 backdrop-blur-sm">
+                Connect wallet to earn credits — workers can still run for show.
+              </div>
+            ) : null}
           </div>
+
+          {poolError ? (
+            <div className="mt-3 flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-[11px] text-red-200">
+              <AlertCircle size={12} /> Pool: {poolError}
+            </div>
+          ) : null}
         </Panel>
 
         <Panel>
           <SectionTitle
-            title="Accepted shares"
-            hint="Your miner's verified work · last 20"
-            right={
-              address ? (
-                <button
-                  onClick={claim}
-                  disabled={myCredits <= 0}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-amber-200 hover:bg-amber-500/20 disabled:opacity-50"
-                >
-                  <Share2 size={11} /> Claim
-                </button>
-              ) : null
-            }
+            title="Recent shares"
+            hint="Your miner's work · last 20 · ✓ accepted by pool"
           />
           {found.length === 0 ? (
             <p className="text-xs text-white/45">
@@ -456,7 +491,12 @@ export function MiningDashboard() {
                   className="flex items-center justify-between gap-3 py-2 text-xs"
                 >
                   <div className="min-w-0">
-                    <div className="truncate font-mono text-white">
+                    <div className="flex items-center gap-2 truncate font-mono text-white">
+                      <span
+                        className={`inline-block h-1.5 w-1.5 rounded-full ${
+                          f.accepted ? "bg-emerald-400" : "bg-amber-400"
+                        }`}
+                      />
                       nonce {f.nonce.toString(16)}
                     </div>
                     <div className="truncate text-[10px] text-white/45">
@@ -468,6 +508,7 @@ export function MiningDashboard() {
                       hash {f.hash.toString(16).padStart(8, "0")}
                     </div>
                     <div className="text-[10px] text-white/45">
+                      {f.accepted ? `+${f.reward} credits · ` : ""}
                       {Math.round((Date.now() - f.ts) / 1000)}s ago
                     </div>
                   </div>
@@ -482,33 +523,56 @@ export function MiningDashboard() {
         <Panel>
           <SectionTitle
             title="Pool leaderboard"
-            hint="Local ledger · per-browser"
-            right={<Trophy size={14} className="text-amber-400" />}
+            hint="Aggregated across every machine"
+            right={
+              <span className="inline-flex items-center gap-1.5 text-[11px] text-amber-300">
+                <Trophy size={12} /> {activeMiners}/{totalMiners} live
+              </span>
+            }
           />
           {leaderboard.length === 0 ? (
             <p className="text-xs text-white/45">
-              Be the first miner in this browser.
+              Be the first miner in the pool.
             </p>
           ) : (
             <ol className="space-y-2">
-              {leaderboard.map(([addr, credit], i) => (
-                <li
-                  key={addr}
-                  className="flex items-center gap-3 rounded-lg px-2 py-1.5 text-xs hover:bg-white/[0.03]"
-                >
-                  <span className="w-4 font-mono text-white/40">#{i + 1}</span>
-                  <div className="flex-1 min-w-0">
-                    {addr.startsWith("0x") ? (
-                      <AddressChip address={addr} chars={4} withCopy={false} />
-                    ) : (
-                      <span className="text-white/55">anon</span>
-                    )}
-                  </div>
-                  <span className="font-mono text-amber-300">
-                    {credit.toFixed(1)}
-                  </span>
-                </li>
-              ))}
+              {leaderboard.slice(0, 10).map((row, i) => {
+                const isMe =
+                  address &&
+                  row.address.toLowerCase() === address.toLowerCase();
+                return (
+                  <li
+                    key={row.address}
+                    className={`flex items-center gap-3 rounded-lg px-2 py-1.5 text-xs ${
+                      isMe ? "bg-fuchsia-500/10" : "hover:bg-white/[0.03]"
+                    }`}
+                  >
+                    <span className="w-4 font-mono text-white/40">
+                      #{i + 1}
+                    </span>
+                    <span className="flex-1 min-w-0 flex items-center gap-2">
+                      <AddressChip address={row.address} chars={4} withCopy={false} />
+                      {row.active ? (
+                        <span
+                          className="h-1.5 w-1.5 rounded-full bg-emerald-400"
+                          title="active (<60s)"
+                        />
+                      ) : null}
+                      {isMe ? (
+                        <span className="text-[10px] uppercase tracking-wider text-fuchsia-300">
+                          you
+                        </span>
+                      ) : null}
+                    </span>
+                    <span className="text-right font-mono text-amber-300">
+                      {row.credits.toFixed(1)}
+                      <span className="ml-1 text-[9px] text-white/40">
+                        · {row.shares}s
+                      </span>
+                    </span>
+                  </li>
+                );
+              })}
             </ol>
           )}
         </Panel>
@@ -518,25 +582,35 @@ export function MiningDashboard() {
           <ol className="space-y-2.5 text-xs text-white/60">
             <li>
               <span className="mr-2 font-mono text-amber-300">1.</span>
-              Pull the newest inference session from the Ponder indexer.
+              Orchestrator rotates a challenge every ~10s from the latest
+              settled inference.
             </li>
             <li>
               <span className="mr-2 font-mono text-amber-300">2.</span>
-              Find a nonce such that{" "}
+              Every miner's worker finds nonces where{" "}
               <code className="rounded bg-white/5 px-1">
-                hash(sessionId ‖ nonce)
-              </code>{" "}
-              has <code className="rounded bg-white/5 px-1">{difficulty}</code>{" "}
-              leading zero bits.
+                mix32(seed ^ nonce) ≤ 2^{`{32-d}`}
+              </code>
+              .
             </li>
             <li>
               <span className="mr-2 font-mono text-amber-300">3.</span>
-              Credits accrue per share. Claim signs a SIWE-style message that a
-              future Reputation contract can verify.
+              Shares POST to{" "}
+              <code className="rounded bg-white/5 px-1">/api/mine/submit</code>;
+              the server re-runs mix32, dedupes by (challenge|nonce|difficulty),
+              and credits your wallet.
+            </li>
+            <li>
+              <span className="mr-2 font-mono text-amber-300">4.</span>
+              Run this page on 3 laptops → watch{" "}
+              <span className="text-emerald-300">
+                <Users size={10} className="inline" /> Active miners
+              </span>{" "}
+              climb.
             </li>
           </ol>
           <div className="mt-4 flex items-center gap-2 text-[10px] text-white/45">
-            <Cpu size={11} /> Runs in dedicated Web Workers · 100% browser-side
+            <Cpu size={11} /> Web Worker · {(stats?.inferences ?? 0).toLocaleString()} inferences on-chain
           </div>
         </Panel>
       </aside>

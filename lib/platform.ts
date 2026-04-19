@@ -388,6 +388,178 @@ export function useNodeDetail(
 }
 
 // ---------------------------------------------------------------------------
+// Model events (live on-chain timeline)
+// ---------------------------------------------------------------------------
+
+export type ModelEventKind =
+  | "mint"
+  | "version"
+  | "tagged"
+  | "transfer"
+  | "listed"
+  | "collaborators"
+  | "subscribed"
+  | "inference_requested"
+  | "inference_settled"
+  | "distributed";
+
+export type ModelEvent = {
+  kind: ModelEventKind;
+  event: string;
+  tx: string;
+  block: number;
+  logIndex: number;
+  timestamp: number;
+  actor: string | null;
+  args: Record<string, any>;
+};
+
+export type ModelEncryptionInfo = {
+  encrypted: boolean;
+  litDataHash: string | null;
+  aclCid: string | null;
+  litNetwork: string | null;
+  framework: string | null;
+  isTarArchive: boolean;
+  hfHubId: string | null;
+};
+
+export type ModelEventsPayload = {
+  tokenId: string;
+  events: ModelEvent[];
+  count: number;
+  fromBlock: number;
+  toBlock: number;
+  chainId: number;
+  creator?: string;
+  modelCID?: string;
+  metadataCID?: string;
+  encryption?: ModelEncryptionInfo;
+};
+
+export type MineChallenge = {
+  challenge: string;
+  difficulty: number;
+  source: "ponder" | "synthetic";
+  issuedAt: number;
+  expiresAt: number;
+  algorithm: string;
+  rewardFormula: string;
+};
+
+export type MineLeaderboardRow = {
+  address: string;
+  credits: number;
+  shares: number;
+  hashes: number;
+  lastSeen: number;
+  active: boolean;
+};
+
+export type MineLeaderboard = {
+  leaderboard: MineLeaderboardRow[];
+  totalCredits: number;
+  totalShares: number;
+  totalMiners: number;
+  activeMiners: number;
+  updatedAt: number;
+};
+
+export type MineSubmitResponse = {
+  accepted: boolean;
+  hash: string;
+  reward: number;
+  creditBalance: number;
+  totalShares: number;
+  pool: { totalShares: number; totalCredits: number };
+};
+
+export type NodeProbe = {
+  address: string;
+  endpoint: string;
+  reachable: boolean;
+  latencyMs: number;
+  status?: number;
+  role?: string;
+  version?: string;
+  reason?: string;
+  tasks: string[];
+  stakeEth: number;
+  totalCalls: number;
+  successfulCalls: number;
+  medianLatencyMs: number;
+  openSessions: number;
+  activeOnChain: boolean;
+};
+
+export type NodeProbePayload = {
+  nodes: NodeProbe[];
+  total: number;
+  reachable: number;
+  probedAt: number;
+};
+
+export const fetchModelEvents = (id: string) =>
+  getJSON<ModelEventsPayload>(
+    `/api/platform/models/${encodeURIComponent(id)}/events`
+  );
+
+export const fetchMineChallenge = () =>
+  getJSON<MineChallenge>("/api/mine/challenge");
+
+export const fetchMineLeaderboard = (limit = 20) =>
+  getJSON<MineLeaderboard>("/api/mine/leaderboard", { limit });
+
+export const fetchMineMe = (addr: string) =>
+  getJSON<{ address: string; credits: number; shares: number; hashes: number; lastSeen: number }>(
+    `/api/mine/me/${addr}`
+  );
+
+export const fetchNodesProbe = () =>
+  getJSON<NodeProbePayload>("/api/nodes/probe");
+
+export async function submitMineShare(body: {
+  address: string;
+  challenge: string;
+  nonce: number;
+  difficulty: number;
+  hashesInTick: number;
+}): Promise<MineSubmitResponse> {
+  const r = await fetch(`${ORCHESTRATOR_URL}/api/mine/submit`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!r.ok) {
+    const text = await r.text();
+    const err = new Error(`submit ${r.status}: ${text}`) as Error & { status?: number };
+    err.status = r.status;
+    throw err;
+  }
+  return (await r.json()) as MineSubmitResponse;
+}
+
+export function useModelEvents(id: string | null | undefined, intervalMs = 10_000) {
+  return useLive<ModelEventsPayload>(
+    () => (id ? fetchModelEvents(id) : Promise.reject(new Error("no id"))),
+    [id],
+    id ? intervalMs : 0
+  );
+}
+
+export function useMineChallenge(intervalMs = 10_000) {
+  return useLive<MineChallenge>(fetchMineChallenge, [], intervalMs);
+}
+
+export function useMineLeaderboard(intervalMs = 5000) {
+  return useLive<MineLeaderboard>(() => fetchMineLeaderboard(20), [], intervalMs);
+}
+
+export function useNodesProbe(intervalMs = 15_000) {
+  return useLive<NodeProbePayload>(fetchNodesProbe, [], intervalMs);
+}
+
+// ---------------------------------------------------------------------------
 // Utility: format relative time for feeds
 // ---------------------------------------------------------------------------
 

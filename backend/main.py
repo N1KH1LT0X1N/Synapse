@@ -110,11 +110,24 @@ async def request_id_middleware(request: Request, call_next):
 
 
 if settings.role == "orchestrator":
-    from .orchestrator import routes_infer, routes_models, routes_platform
+    from .orchestrator import (
+        routes_events,
+        routes_infer,
+        routes_mining,
+        routes_models,
+        routes_nodes,
+        routes_platform,
+    )
 
     app.include_router(routes_models.router, prefix="/api")
     app.include_router(routes_infer.router, prefix="/api")
     app.include_router(routes_platform.router, prefix="/api")
+    # Live on-chain timeline (/api/platform/models/{id}/events).
+    app.include_router(routes_events.router, prefix="/api")
+    # Cross-machine mining pool (/api/mine/*).
+    app.include_router(routes_mining.router, prefix="/api")
+    # Active node reachability probes (/api/nodes/probe).
+    app.include_router(routes_nodes.router, prefix="/api")
 
     @app.get("/api/health", response_model=ApiHealthResponse, tags=["health"])
     async def api_health() -> ApiHealthResponse:

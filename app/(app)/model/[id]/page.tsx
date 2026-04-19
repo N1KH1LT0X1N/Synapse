@@ -15,7 +15,12 @@ import {
   SubscribePanel,
   TeamManager,
 } from "@/components/app-shell/ModelActions";
+import { ModelTimeline } from "@/components/app-shell/ModelTimeline";
+import { EncryptionBadge } from "@/components/app-shell/EncryptionBadge";
+import { TransferOwnership } from "@/components/app-shell/TransferOwnership";
+import { ADDRESSES } from "@/lib/contracts";
 import { useWallet } from "@/lib/wallet";
+import { ExternalLink } from "lucide-react";
 
 const COLORS = ["#f107a3", "#7b2ff7", "#ff6b00", "#3b82f6", "#10b981"];
 
@@ -131,6 +136,15 @@ export default function ModelDetail() {
                 <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-white/55">
                   <span>by</span>
                   <AddressChip address={model.owner} />
+                  <a
+                    href={`https://sepolia.etherscan.io/token/${ADDRESSES.ModelNFT}?a=${model.id}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-0.5 text-fuchsia-300 hover:underline"
+                    title="View token on Etherscan"
+                  >
+                    Etherscan <ExternalLink size={10} />
+                  </a>
                   <span>•</span>
                   <span>v{model.version}</span>
                   <span>•</span>
@@ -153,19 +167,22 @@ export default function ModelDetail() {
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-1.5">
+          <div className="mt-4 flex flex-wrap items-center gap-1.5">
             <Pill tone="brand">{model.pipeline}</Pill>
             <Pill tone="info">{model.framework}</Pill>
             <Pill>{model.license}</Pill>
             {model.tags.map((t) => (
               <Pill key={t}>{t}</Pill>
             ))}
+            <EncryptionBadge tokenId={model.id} />
           </div>
 
           <p className="mt-4 max-w-3xl text-sm leading-relaxed text-white/70">
             {model.description}
           </p>
         </Panel>
+
+        <ModelTimeline tokenId={model.id} />
 
         <Panel>
           <SectionTitle
@@ -344,6 +361,7 @@ export default function ModelDetail() {
 
         <SubscribePanel model={model} />
         <TeamManager model={model} />
+        <TransferOwnership model={model} onTransferred={refresh} />
       </aside>
     </div>
   );
