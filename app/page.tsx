@@ -3,6 +3,7 @@ import { HeroSection } from "@/components/HeroSection";
 import { GlobeSectionClient } from "@/components/GlobeSectionClient";
 import { StatsMarquee } from "@/components/StatsMarquee";
 import { AdvantagesSection } from "@/components/AdvantagesSection";
+import { InnovationShowcase } from "@/components/InnovationShowcase";
 import { IntegrationsSection } from "@/components/IntegrationsSection";
 import { DevelopmentSection } from "@/components/DevelopmentSection";
 import { SecuritySection } from "@/components/SecuritySection";
@@ -18,6 +19,7 @@ export default function Page() {
       <GlobeSectionClient />
       <StatsMarquee />
       <AdvantagesSection />
+      <InnovationShowcase />
       <IntegrationsSection />
       <DevelopmentSection />
       <SecuritySection />

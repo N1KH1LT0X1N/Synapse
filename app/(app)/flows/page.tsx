@@ -324,6 +324,18 @@ function Inner() {
         ...l,
         `✗ Flow aborted: ${e?.shortMessage || e?.message || String(e)}`,
       ]);
+      // Reset any nodes left in mining/running so the UI doesn't get stuck
+      setNodes((nds) =>
+        nds.map((n) => {
+          if (n.type === "modelNode") {
+            const d = n.data as ModelNodeData;
+            if (d.status === "mining" || d.status === "running") {
+              return { ...n, data: { ...d, status: "idle" as NodeRunStatus } };
+            }
+          }
+          return n;
+        })
+      );
     } finally {
       setRunning(false);
     }

@@ -21,6 +21,7 @@ import {
   Pickaxe,
   Zap,
   ChevronDown,
+  Network,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Logo } from "@/components/Logo";
@@ -46,6 +47,7 @@ const groups: NavGroup[] = [
       { label: "Run Inference", href: "/run", icon: Zap },
       { label: "Browse Models", href: "/browse", icon: Compass },
       { label: "Live Inferences", href: "/live", icon: Activity },
+      { label: "Architecture", href: "/architecture", icon: Network },
     ],
   },
   {

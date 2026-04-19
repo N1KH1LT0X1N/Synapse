@@ -450,7 +450,6 @@ export async function writePurchaseInference(args: {
     functionName: "purchaseInference",
     args: [BigInt(args.tokenId), args.maxTokens],
     value: args.escrowWei,
-    gas: 300000n, // explicit limit to prevent wallet over-estimation
   });
 }
 
