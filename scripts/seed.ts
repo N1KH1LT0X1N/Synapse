@@ -53,9 +53,9 @@ const SEED_MODELS: SeedModel[] = [
     framework: "huggingface",
     license: "apache-2.0",
     tags: ["sentiment", "nlp", "english"],
-    ppIn: 100_000_000_000n,
-    ppOut: 200_000_000_000n,
-    subDay: 100_000_000_000_000n,
+    ppIn: 1_000_000_000n,
+    ppOut: 2_000_000_000n,
+    subDay: 1_000_000_000_000_000n,
     prompts: [
       "the hackathon is going incredibly well",
       "I can't believe this failed at demo time",
@@ -70,9 +70,9 @@ const SEED_MODELS: SeedModel[] = [
     framework: "huggingface",
     license: "apache-2.0",
     tags: ["summarization", "news", "distilled"],
-    ppIn: 150_000_000_000n,
-    ppOut: 250_000_000_000n,
-    subDay: 150_000_000_000_000n,
+    ppIn: 1_000_000_000n,
+    ppOut: 2_000_000_000n,
+    subDay: 1_000_000_000_000_000n,
     prompts: [
       "The Synapse platform is a decentralized marketplace for AI models. Creators mint models as NFTs, buyers pay per inference, and compute nodes serve the requests.",
       "Scaffold-ETH 2 is a dev stack for building dapps on Ethereum. It bundles Hardhat, Next.js, wagmi, and viem.",
@@ -87,9 +87,9 @@ const SEED_MODELS: SeedModel[] = [
     framework: "huggingface",
     license: "mit",
     tags: ["generative", "creative", "classic"],
-    ppIn: 50_000_000_000n,
-    ppOut: 100_000_000_000n,
-    subDay: 50_000_000_000_000n,
+    ppIn: 1_000_000_000n,
+    ppOut: 2_000_000_000n,
+    subDay: 1_000_000_000_000_000n,
     prompts: [
       "The future of decentralized AI is",
       "In a surprising turn of events, the hackathon judges",
@@ -104,9 +104,9 @@ const SEED_MODELS: SeedModel[] = [
     framework: "huggingface",
     license: "apache-2.0",
     tags: ["qa", "squad", "english"],
-    ppIn: 100_000_000_000n,
-    ppOut: 200_000_000_000n,
-    subDay: 100_000_000_000_000n,
+    ppIn: 1_000_000_000n,
+    ppOut: 2_000_000_000n,
+    subDay: 1_000_000_000_000_000n,
     prompts: [
       // QA pipelines take {question, context}. We pack them as JSON so the
       // backend can parse — see 02_BACKEND §InferenceRequest.parameters.

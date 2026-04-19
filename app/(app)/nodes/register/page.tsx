@@ -62,9 +62,14 @@ function Inner() {
   }
 
   async function ping() {
-    if (!endpoint.startsWith("https://") || endpoint.length < 12) {
+    const isHttps = endpoint.startsWith("https://");
+    const isLocalHttp =
+      endpoint.startsWith("http://localhost") ||
+      endpoint.startsWith("http://127.0.0.1") ||
+      endpoint.startsWith("http://0.0.0.0");
+    if ((!isHttps && !isLocalHttp) || endpoint.length < 12) {
       setPingState("fail");
-      setPingInfo("HTTPS URL required.");
+      setPingInfo("HTTPS URL required (http:// allowed only for localhost).");
       return;
     }
     setPingState("pending");
@@ -112,8 +117,13 @@ function Inner() {
     }
   }
 
+  const isHttpsEndpoint = endpoint.startsWith("https://");
+  const isLocalHttpEndpoint =
+    endpoint.startsWith("http://localhost") ||
+    endpoint.startsWith("http://127.0.0.1") ||
+    endpoint.startsWith("http://0.0.0.0");
   const valid =
-    endpoint.startsWith("https://") &&
+    (isHttpsEndpoint || isLocalHttpEndpoint) &&
     endpoint.length > 14 &&
     stake >= minStakeEth &&
     pipelines.length > 0;
@@ -129,7 +139,7 @@ function Inner() {
         </div>
 
         <Panel>
-          <SectionTitle title="Endpoint" hint="HTTPS inference server. Must respond on /health." />
+          <SectionTitle title="Endpoint" hint="HTTPS inference server (http:// allowed for localhost). Must respond on /health." />
           <div className="flex gap-2">
             <input
               value={endpoint}

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import {
   Home,
   Compass,
@@ -17,26 +18,38 @@ import {
   PlusCircle,
   Swords,
   Dna,
-  Pickaxe
+  Pickaxe,
+  Zap,
+  ChevronDown
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { useWallet, shortAddress } from "@/lib/wallet";
 
 type NavItem = { label: string; href: string; icon: LucideIcon };
-type NavGroup = { label: string; items: NavItem[] };
+type NavGroup = {
+  label: string;
+  items: NavItem[];
+  /** If true, renders as a toggleable section. Persists open-state in localStorage. */
+  collapsible?: boolean;
+  /** Starting state for collapsible groups. */
+  defaultOpen?: boolean;
+};
 
+// Groups are ordered by consumer journey: Use → Build → Account → Operator → Arcade.
+// "Operator" is collapsed by default because first-time users are consumers.
 const groups: NavGroup[] = [
   {
-    label: "General",
+    label: "Use",
     items: [
       { label: "Home", href: "/", icon: Home },
+      { label: "Run Inference", href: "/run", icon: Zap },
       { label: "Browse Models", href: "/browse", icon: Compass },
       { label: "Live Inferences", href: "/live", icon: Activity }
     ]
   },
   {
-    label: "Models",
+    label: "Build",
     items: [
       { label: "Upload Model", href: "/upload", icon: Upload },
       { label: "Flows", href: "/flows", icon: Workflow },
@@ -44,7 +57,7 @@ const groups: NavGroup[] = [
     ]
   },
   {
-    label: "Personal",
+    label: "Account",
     items: [
       { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
       { label: "Profile", href: "/profile/me", icon: User },
@@ -52,9 +65,11 @@ const groups: NavGroup[] = [
     ]
   },
   {
-    label: "Compute",
+    label: "Operator",
+    collapsible: true,
+    defaultOpen: false,
     items: [
-      { label: "Nodes", href: "/nodes", icon: Server },
+      { label: "Providers", href: "/nodes", icon: Server },
       { label: "My Node", href: "/nodes/me", icon: Cpu },
       { label: "Register Node", href: "/nodes/register", icon: PlusCircle }
     ]
@@ -69,9 +84,54 @@ const groups: NavGroup[] = [
   }
 ];
 
+const OPEN_GROUPS_STORAGE_KEY = "synapse.sidebar.openGroups";
+
+function useOpenGroups(groups: NavGroup[], pathname: string | null) {
+  // Seed from group defaults; hydrate from localStorage on mount; auto-open a
+  // collapsed group if the active route lives inside it (so deep-links don't
+  // look orphaned).
+  const [open, setOpen] = useState<Record<string, boolean>>(() => {
+    const seed: Record<string, boolean> = {};
+    for (const g of groups) if (g.collapsible) seed[g.label] = !!g.defaultOpen;
+    return seed;
+  });
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(OPEN_GROUPS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Record<string, boolean>;
+        setOpen((prev) => ({ ...prev, ...parsed }));
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    if (!pathname) return;
+    for (const g of groups) {
+      if (!g.collapsible) continue;
+      const inside = g.items.some((it) => pathname.startsWith(it.href.split("?")[0]));
+      if (inside) setOpen((prev) => (prev[g.label] ? prev : { ...prev, [g.label]: true }));
+    }
+  }, [pathname, groups]);
+
+  const toggle = (label: string) => {
+    setOpen((prev) => {
+      const next = { ...prev, [label]: !prev[label] };
+      try {
+        localStorage.setItem(OPEN_GROUPS_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  return { open, toggle };
+}
+
 export function Sidebar() {
   const pathname = usePathname();
   const { address, ensName, isConnected } = useWallet();
+  const { open, toggle } = useOpenGroups(groups, pathname);
 
   return (
     <aside className="hidden h-screen w-[244px] flex-col border-r border-white/[0.06] bg-[#0a0a0c] lg:flex">
@@ -84,40 +144,58 @@ export function Sidebar() {
       </div>
 
       <nav className="flex-1 overflow-y-auto px-3 pb-4">
-        {groups.map((g) => (
-          <div key={g.label} className="mt-5 first:mt-0">
-            <div className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">
-              {g.label}
+        {groups.map((g) => {
+          const isOpen = g.collapsible ? !!open[g.label] : true;
+          return (
+            <div key={g.label} className="mt-5 first:mt-0">
+              {g.collapsible ? (
+                <button
+                  onClick={() => toggle(g.label)}
+                  className="flex w-full items-center gap-1 px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35 transition hover:text-white/70"
+                >
+                  <span className="flex-1 text-left">{g.label}</span>
+                  <ChevronDown
+                    size={12}
+                    className={`transition-transform ${isOpen ? "rotate-0" : "-rotate-90"}`}
+                  />
+                </button>
+              ) : (
+                <div className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">
+                  {g.label}
+                </div>
+              )}
+              {isOpen ? (
+                <ul className="space-y-1">
+                  {g.items.map((item) => {
+                    const isActive =
+                      item.href === "/"
+                        ? pathname === "/"
+                        : pathname?.startsWith(item.href.split("?")[0]);
+                    const Icon = item.icon;
+                    return (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          className={`group flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition ${
+                            isActive
+                              ? "bg-white/[0.06] text-white ring-1 ring-white/10"
+                              : "text-white/65 hover:bg-white/[0.03] hover:text-white"
+                          }`}
+                        >
+                          <Icon size={16} className={isActive ? "text-white" : "text-white/55"} />
+                          <span className="flex-1 truncate">{item.label}</span>
+                          {isActive ? (
+                            <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-[#ff6b00] to-[#f107a3] shadow-[0_0_8px_rgba(241,7,163,0.7)]" />
+                          ) : null}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
             </div>
-            <ul className="space-y-1">
-              {g.items.map((item) => {
-                const isActive =
-                  item.href === "/"
-                    ? pathname === "/"
-                    : pathname?.startsWith(item.href.split("?")[0]);
-                const Icon = item.icon;
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className={`group flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition ${
-                        isActive
-                          ? "bg-white/[0.06] text-white ring-1 ring-white/10"
-                          : "text-white/65 hover:bg-white/[0.03] hover:text-white"
-                      }`}
-                    >
-                      <Icon size={16} className={isActive ? "text-white" : "text-white/55"} />
-                      <span className="flex-1 truncate">{item.label}</span>
-                      {isActive ? (
-                        <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-[#ff6b00] to-[#f107a3] shadow-[0_0_8px_rgba(241,7,163,0.7)]" />
-                      ) : null}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+          );
+        })}
       </nav>
 
       <div className="border-t border-white/[0.06] p-3">

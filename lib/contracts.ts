@@ -68,9 +68,11 @@ export const ABI = {
 };
 
 export const SEPOLIA_CHAIN_ID = 11155111;
+// PublicNode: CORS-enabled, no API key required, generous rate limits.
+// Override via NEXT_PUBLIC_SEPOLIA_RPC if you have a dedicated key.
 export const SEPOLIA_RPC =
   process.env.NEXT_PUBLIC_SEPOLIA_RPC ??
-  "https://eth-sepolia.g.alchemy.com/v2/HV94ZZ7_plD4rGGrEThcY";
+  "https://eth-sepolia.g.alchemy.com/v2/Y2muOags1SPSDOHeWaF9T";
 
 // ---------------------------------------------------------------------------
 // Public (read) client — always available, no wallet needed
@@ -426,7 +428,8 @@ export async function writePurchaseInference(args: {
     abi: ABI.Marketplace,
     functionName: "purchaseInference",
     args: [BigInt(args.tokenId), args.maxTokens],
-    value: args.escrowWei
+    value: args.escrowWei,
+    gas: 300000n // explicit limit to prevent wallet over-estimation
   });
 }
 

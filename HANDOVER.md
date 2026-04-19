@@ -127,7 +127,7 @@ Both are mounted on `/dashboard` right-hand sidebar.
 
 ```bash
 NEXT_PUBLIC_ORCHESTRATOR_URL=http://localhost:8000
-NEXT_PUBLIC_SEPOLIA_RPC=https://eth-sepolia.g.alchemy.com/v2/HV94ZZ7_plD4rGGrEThcY
+NEXT_PUBLIC_SEPOLIA_RPC=https://eth-sepolia.g.alchemy.com/v2/Y2muOags1SPSDOHeWaF9T
 NEXT_PUBLIC_SIWE_DOMAIN=localhost:3000
 NEXT_PUBLIC_SIWE_URI=http://localhost:3000
 NEXT_PUBLIC_CHAIN_ID=11155111

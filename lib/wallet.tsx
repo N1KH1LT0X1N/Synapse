@@ -60,7 +60,7 @@ const publicClient = createPublicClient({
   chain: sepolia,
   transport: http(
     process.env.NEXT_PUBLIC_SEPOLIA_RPC ??
-      "https://eth-sepolia.g.alchemy.com/v2/HV94ZZ7_plD4rGGrEThcY"
+      "https://eth-sepolia.g.alchemy.com/v2/Y2muOags1SPSDOHeWaF9T"
   )
 });
 
