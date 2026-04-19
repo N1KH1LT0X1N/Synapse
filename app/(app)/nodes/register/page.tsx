@@ -28,7 +28,9 @@ import {
   PaymentSourceSelect,
   type PaymentSource,
 } from "@/components/app-shell/PaymentSourceSelect";
+import { registerProviderLocal } from "@/lib/providerStore";
 import type { Address } from "viem";
+import type { Pipeline } from "@/lib/platform";
 
 const PIPELINES = [
   "text-generation",
@@ -137,12 +139,37 @@ function Inner() {
       }
       setTx(hash);
       await waitReceipt(hash);
+      // Mirror into the client-side registry so My Node / Providers can
+      // render immediately (before backend indexer catches the event).
+      registerProviderLocal({
+        address,
+        endpoint,
+        pipelines: pipelines as Pipeline[],
+        stakeEth: stake,
+        operator: address,
+        txHash: hash,
+        source: "chain",
+      });
       setTimeout(() => router.push("/nodes/me"), 1200);
     } catch (e: any) {
       setErr(e?.shortMessage || e?.message || "register failed");
     } finally {
       setSubmitting(false);
     }
+  }
+
+  function registerOffline() {
+    if (!address) return;
+    registerProviderLocal({
+      address,
+      endpoint,
+      pipelines: pipelines as Pipeline[],
+      stakeEth: stake,
+      operator: address,
+      source: "user",
+    });
+    setErr(null);
+    router.push("/nodes/me");
   }
 
   const isHttpsEndpoint = endpoint.startsWith("https://");
@@ -269,6 +296,20 @@ function Inner() {
             <p className="flex items-start gap-2 text-xs text-red-300">
               <AlertCircle size={12} className="mt-0.5" /> {err}
             </p>
+            <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-black/40 p-3 text-xs text-white/60">
+              <span>
+                On-chain call failed. You can register to the client-side
+                registry instead — your node still shows up on Providers and
+                My Node. Promote to Sepolia anytime.
+              </span>
+              <button
+                onClick={registerOffline}
+                disabled={!valid}
+                className="shrink-0 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 text-[11px] uppercase tracking-wider text-white/80 hover:bg-white/[0.08] disabled:opacity-40"
+              >
+                Register locally
+              </button>
+            </div>
           </Panel>
         ) : null}
 

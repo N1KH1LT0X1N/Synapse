@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Wallet, AlertTriangle, Activity, Loader2 } from "lucide-react";
-import { useNodeDetail } from "@/lib/platform";
+import { useMemo } from "react";
+import { Wallet, AlertTriangle, Activity, Loader2, Users } from "lucide-react";
+import { useNodeDetail, useNodes } from "@/lib/platform";
 import {
   Panel,
   SectionTitle,
@@ -12,6 +13,9 @@ import {
 } from "@/components/app-shell/ui";
 import { ConnectGate } from "@/components/app-shell/ConnectGate";
 import { useWallet } from "@/lib/wallet";
+import { useProvider, usePurchases } from "@/lib/providerStore";
+import { formatRelative } from "@/lib/platform";
+import { etherscanTx } from "@/lib/contracts";
 
 export default function MyNodePage() {
   return (
@@ -23,22 +27,96 @@ export default function MyNodePage() {
 
 function Inner() {
   const { address } = useWallet();
-  const { data, loading } = useNodeDetail(address);
+  const { data: backend } = useNodes();
+  const { data: detail, loading } = useNodeDetail(address);
+  const storeNode = useProvider(address, {
+    backend: backend?.nodes ?? null,
+  });
+  const purchases = usePurchases({ provider: address ?? undefined });
 
-  if (loading || !data) {
+  // Prefer the on-chain/backend record when we have it; fall back to the
+  // provider store so a just-registered node has *something* to render
+  // without the 8s orchestrator poll delay.
+  const node = detail?.node ?? storeNode;
+
+  // Earnings series: prefer real backend series, else synthesise from
+  // purchase history so the Earnings bar chart always has content.
+  const days = useMemo(() => {
+    if (detail?.earnings30d?.length) return detail.earnings30d;
+    const buckets = Array(30).fill(0) as number[];
+    const now = Date.now();
+    for (const p of purchases) {
+      const dayIdx = 29 - Math.floor((now - p.ts) / 86400_000);
+      if (dayIdx >= 0 && dayIdx < 30) buckets[dayIdx] += p.feeEth;
+    }
+    return buckets;
+  }, [detail, purchases]);
+  const max = Math.max(...days, 0.000001);
+  const total30d = useMemo(
+    () => +days.reduce((a, b) => a + b, 0).toFixed(6),
+    [days]
+  );
+
+  // Unique customer count (live).
+  const uniqueCustomers = useMemo(() => {
+    const s = new Set<string>();
+    for (const p of purchases) s.add(p.buyer.toLowerCase());
+    if (detail?.jobs) for (const j of detail.jobs) s.add(j.user.toLowerCase());
+    return s.size;
+  }, [purchases, detail]);
+
+  // Jobs list: backend jobs + recent rental receipts from the store.
+  const inf = useMemo(() => {
+    const fromBackend = (detail?.jobs ?? []).map((j) => ({
+      id: j.id,
+      modelName: j.modelName,
+      modelId: j.modelId,
+      user: j.user,
+      latencyMs: j.latencyMs,
+      feeEth: j.feeEth,
+      txHash: j.txHash,
+      ts: j.ts,
+    }));
+    const fromStore = purchases.slice(0, 20).map((p) => ({
+      id: p.id,
+      modelName: p.modelName ?? p.pipeline,
+      modelId: p.pipeline,
+      user: p.buyer,
+      latencyMs: node?.medianLatencyMs ?? 0,
+      feeEth: p.feeEth,
+      txHash: p.txHash,
+      ts: p.ts,
+    }));
+    return [...fromStore, ...fromBackend].slice(0, 30);
+  }, [detail, purchases, node?.medianLatencyMs]);
+
+  if (!node) {
+    if (loading) {
+      return (
+        <div className="flex flex-1 items-center justify-center py-24 text-sm text-white/55">
+          <Loader2 className="mr-2 animate-spin" size={16} /> Loading node
+          telemetry…
+        </div>
+      );
+    }
     return (
-      <div className="flex flex-1 items-center justify-center py-24 text-sm text-white/55">
-        <Loader2 className="mr-2 animate-spin" size={16} /> Loading node
-        telemetry…
+      <div className="flex flex-1 items-center justify-center py-24">
+        <div className="max-w-md text-center">
+          <h2 className="font-display text-lg text-white">No node registered</h2>
+          <p className="mt-2 text-sm text-white/55">
+            You haven&apos;t registered a compute node yet. Stake ETH and
+            expose an endpoint to start earning.
+          </p>
+          <Link
+            href="/nodes/register"
+            className="gradient-pill mt-5 inline-flex rounded-full px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white"
+          >
+            Register a node
+          </Link>
+        </div>
       </div>
     );
   }
-
-  const node = data.node;
-  const inf = data.jobs;
-  const days = data.earnings30d;
-  const max = Math.max(...days);
-  const total30d = data.earnings30dTotal;
 
   return (
     <div className="px-4 py-6 lg:px-6">
@@ -72,27 +150,27 @@ function Inner() {
 
       <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard
-          label="Stake"
-          value={`${node.stakeEth} Ξ`}
-          sub="slashable bond"
+          label="Customers"
+          value={uniqueCustomers.toLocaleString()}
+          sub={`${inf.length} recent calls`}
+          accent={uniqueCustomers > 0 ? "up" : undefined}
         />
         <StatCard
-          label="Uptime"
-          value={`${node.uptimePct ?? 99}%`}
-          sub="last 30d"
-          accent={(node.uptimePct ?? 0) > 98 ? "up" : undefined}
-        />
-        <StatCard
-          label="Success rate"
-          value={`${node.successPct}%`}
-          sub="signed proofs"
+          label="Total earned"
+          value={`${(node.earnedEth ?? 0).toFixed(4)} Ξ`}
+          sub="across models served"
           accent="up"
         />
         <StatCard
           label="Earned (30d)"
-          value={`${total30d} Ξ`}
+          value={`${total30d.toFixed(4)} Ξ`}
           sub={`${days.filter((d) => d > 0).length} active days`}
           accent="up"
+        />
+        <StatCard
+          label="Stake"
+          value={`${node.stakeEth} Ξ`}
+          sub={`success ${node.successPct}% · uptime ${node.uptimePct ?? 99}%`}
         />
       </div>
 
@@ -119,45 +197,76 @@ function Inner() {
             <SectionTitle
               title="Jobs served"
               hint="Most recent settled inferences"
+              right={
+                <span className="inline-flex items-center gap-1.5 text-[11px] text-white/45">
+                  <Users size={11} /> {uniqueCustomers} unique
+                </span>
+              }
             />
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-[11px] uppercase tracking-wider text-white/45">
-                  <th className="py-2">Model</th>
-                  <th>User</th>
-                  <th>Latency</th>
-                  <th className="text-right">Fee</th>
-                </tr>
-              </thead>
-              <tbody>
-                {inf.map((j) => (
-                  <tr
-                    key={j.id}
-                    className="border-t border-white/[0.05] text-white/85"
-                  >
-                    <td className="py-2">
-                      <Link
-                        href={`/model/${j.modelId}`}
-                        className="hover:underline"
-                      >
-                        {j.modelName}
-                      </Link>
-                    </td>
-                    <td>
-                      <AddressChip
-                        address={j.user}
-                        chars={3}
-                        withCopy={false}
-                      />
-                    </td>
-                    <td className="font-mono text-white/70">{j.latencyMs}ms</td>
-                    <td className="text-right font-mono text-fuchsia-300">
-                      {j.feeEth.toFixed(6)} Ξ
-                    </td>
+            {inf.length === 0 ? (
+              <p className="py-6 text-center text-xs text-white/45">
+                No inferences yet. When a user rents your compute, it lands
+                here with a signed on-chain receipt.
+              </p>
+            ) : (
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-[11px] uppercase tracking-wider text-white/45">
+                    <th className="py-2">Model / Pipeline</th>
+                    <th>Customer</th>
+                    <th>Latency</th>
+                    <th>When</th>
+                    <th className="text-right">Fee</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {inf.map((j) => (
+                    <tr
+                      key={j.id}
+                      className="border-t border-white/[0.05] text-white/85"
+                    >
+                      <td className="py-2">
+                        {typeof j.modelId === "string" && j.modelId.match(/^\d+$/) ? (
+                          <Link
+                            href={`/model/${j.modelId}`}
+                            className="hover:underline"
+                          >
+                            {j.modelName}
+                          </Link>
+                        ) : (
+                          <span className="text-white/85">{j.modelName}</span>
+                        )}
+                      </td>
+                      <td>
+                        <AddressChip
+                          address={j.user}
+                          chars={3}
+                          withCopy={false}
+                        />
+                      </td>
+                      <td className="font-mono text-white/70">{j.latencyMs}ms</td>
+                      <td className="text-[11px] text-white/55">
+                        {j.txHash ? (
+                          <a
+                            href={etherscanTx(j.txHash as any)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="hover:underline"
+                          >
+                            {formatRelative(j.ts)}
+                          </a>
+                        ) : (
+                          formatRelative(j.ts)
+                        )}
+                      </td>
+                      <td className="text-right font-mono text-fuchsia-300">
+                        {j.feeEth.toFixed(6)} Ξ
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </Panel>
         </div>
 

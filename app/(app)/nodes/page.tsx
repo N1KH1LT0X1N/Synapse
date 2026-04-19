@@ -30,6 +30,11 @@ import {
 } from "lucide-react";
 import { useNodes, useNodesProbe, type PlatformNode, type NodeProbe } from "@/lib/platform";
 import {
+  useProviderNetwork,
+  type Provider as MergedProvider,
+} from "@/lib/providerStore";
+import { PurchaseComputeModal } from "@/components/app-shell/PurchaseComputeModal";
+import {
   Panel,
   SectionTitle,
   AddressChip,
@@ -77,7 +82,11 @@ function LivePill({ probe }: { probe?: NodeProbe }) {
 export default function NodesPage() {
   const { data, loading } = useNodes();
   const { data: probeData } = useNodesProbe();
-  const allNodes = data?.nodes ?? [];
+  const backendNodes = data?.nodes ?? [];
+  // Merged network: backend (if any) ⊕ user-registered ⊕ seed.
+  // Always non-empty so the Providers page is never dead.
+  const allNodes = useProviderNetwork({ backend: backendNodes });
+  const [rentTarget, setRentTarget] = useState<MergedProvider | null>(null);
   const probeMap = useMemo(() => {
     const m: Record<string, NodeProbe> = {};
     for (const p of probeData?.nodes ?? []) {
@@ -120,7 +129,7 @@ export default function NodesPage() {
     const filtered = effectiveShowDev
       ? allNodes
       : allNodes.filter((n) => !isDevEndpoint(n.endpoint));
-    const map: Record<SortKey, (n: PlatformNode) => number> = {
+    const map: Record<SortKey, (n: MergedProvider) => number> = {
       stake: (n) => n.stakeEth,
       uptime: (n) => n.uptimePct ?? 0,
       success: (n) => n.successPct,
@@ -352,7 +361,10 @@ export default function NodesPage() {
                     {view === "operator" ? (
                       <>
                         <td className="py-3">
-                          <AddressChip address={n.address} chars={4} />
+                          <div className="flex items-center gap-1.5">
+                            <AddressChip address={n.address} chars={4} />
+                            {n.local ? <Pill tone="brand">local</Pill> : null}
+                          </div>
                         </td>
                         <td className="py-3 font-mono text-xs text-white/55">
                           <span className="inline-flex items-center gap-1.5">
@@ -437,12 +449,12 @@ export default function NodesPage() {
                           {n.totalCalls.toLocaleString()}
                         </td>
                         <td className="py-3 text-right">
-                          <Link
-                            href="/run"
+                          <button
+                            onClick={() => setRentTarget(n)}
                             className="inline-flex items-center gap-1 rounded-full border border-fuchsia-500/30 bg-fuchsia-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-fuchsia-200 transition hover:bg-fuchsia-500/20"
                           >
-                            <Zap size={11} /> Try
-                          </Link>
+                            <Zap size={11} /> Rent
+                          </button>
                         </td>
                       </>
                     )}
@@ -472,6 +484,11 @@ export default function NodesPage() {
           </p>
         ) : null}
       </Panel>
+
+      <PurchaseComputeModal
+        provider={rentTarget}
+        onClose={() => setRentTarget(null)}
+      />
     </div>
   );
 }
