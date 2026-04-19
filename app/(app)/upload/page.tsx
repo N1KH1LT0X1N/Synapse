@@ -65,7 +65,7 @@ export default function UploadPage() {
 
 function Inner() {
   const router = useRouter();
-  const { address } = useWallet();
+  const { address, siwe } = useWallet();
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
   // step 1 — files
@@ -90,7 +90,8 @@ function Inner() {
   // submission state
   const [submitting, setSubmitting] = useState(false);
   const [submitStep, setSubmitStep] = useState<string>("");
-  const [cids, setCids] = useState<{ modelCID: string; metadataCID: string } | null>(null);
+  const [cids, setCids] = useState<{ modelCID: string; metadataCID: string; predictedTokenId: string } | null>(null);
+  const [tokenIdMismatch, setTokenIdMismatch] = useState<string | null>(null);
   const [mintTx, setMintTx] = useState<string | null>(null);
   const [listTx, setListTx] = useState<string | null>(null);
   const [collabTx, setCollabTx] = useState<string | null>(null);
@@ -120,9 +121,10 @@ function Inner() {
     if (!address) return;
     setSubmitting(true);
     setErr(null);
+    // Fire-and-forget SIWE precache so owner-only follow-up routes
+    // (version bump / download) are instant. Upload itself is unauthenticated.
+    siwe().catch(() => {});
     try {
-      // 1. Upload to IPFS via orchestrator --------------------------------
-      setSubmitStep("Uploading model to IPFS (Pinata) + encrypting via Lit…");
       const metadata = {
         name,
         version: "1",
@@ -136,54 +138,80 @@ function Inner() {
         }
       };
 
-      const uploadFile = file ?? new File([""], "placeholder.txt");
-      const canEncrypt = encrypt && !!file && !hfId;
-      const up = await uploadModel({
-        file: uploadFile,
-        filename: uploadFile.name || "model.bin",
-        metadata,
-        creator: address,
-        marketplaceAddress: ADDRESSES.Marketplace,
-        modelNFTAddress: ADDRESSES.ModelNFT,
-        encrypt: canEncrypt,
-        isTarArchive: (file?.name ?? "").toLowerCase().endsWith(".tar")
-      });
-      setCids({ modelCID: up.modelCID, metadataCID: up.metadataCID });
+      // 1. Upload to IPFS via orchestrator (skip if already done) ---------
+      let up = cids;
+      if (!up) {
+        setSubmitStep("Uploading model to IPFS (Pinata) + encrypting via Lit…");
+        // HF fast-path per HANDOVER §6 gotcha 10: empty Blob + hf_hub_id + encrypt=false.
+        const isHfOnly = !!hfId && !file;
+        const uploadFile: File | Blob = isHfOnly
+          ? new Blob([])
+          : (file ?? new File([""], "placeholder.txt"));
+        const canEncrypt = encrypt && !!file && !hfId;
+        const res = await uploadModel({
+          file: uploadFile,
+          filename: file?.name || (isHfOnly ? "placeholder.bin" : "model.bin"),
+          metadata,
+          creator: address,
+          marketplaceAddress: ADDRESSES.Marketplace,
+          modelNFTAddress: ADDRESSES.ModelNFT,
+          encrypt: canEncrypt,
+          isTarArchive: (file?.name ?? "").toLowerCase().endsWith(".tar")
+        });
+        up = {
+          modelCID: res.modelCID,
+          metadataCID: res.metadataCID,
+          predictedTokenId: res.predictedTokenId
+        };
+        setCids(up);
+      }
 
-      // 2. Mint the NFT ---------------------------------------------------
-      setSubmitStep(`Minting ModelNFT (fee ${formatEther(mintFee)} ETH)…`);
-      const mintHash = await writeMintModel({
-        account: address as Address,
-        modelCID: up.modelCID,
-        metadataCID: up.metadataCID,
-        framework: "huggingface",
-        pipelineTag: pipeline,
-        license,
-        tags: metadata.tags ?? [],
-        mintFeeWei: mintFee
-      });
-      setMintTx(mintHash);
-      setSubmitStep("Waiting for mint confirmation…");
-      const mintReceipt = await waitReceipt(mintHash);
-      const mintedId = parseMintedTokenId(mintReceipt);
-      if (!mintedId) throw new Error("could not parse tokenId from ModelMinted event");
-      setTokenId(mintedId);
+      // 2. Mint the NFT (skip if we already have a confirmed tokenId) -----
+      let mintedId = tokenId;
+      if (!mintedId) {
+        setSubmitStep(`Minting ModelNFT (fee ${formatEther(mintFee)} ETH)…`);
+        const mintHash = await writeMintModel({
+          account: address as Address,
+          modelCID: up.modelCID,
+          metadataCID: up.metadataCID,
+          framework: "huggingface",
+          pipelineTag: pipeline,
+          license,
+          tags: metadata.tags ?? [],
+          mintFeeWei: mintFee
+        });
+        setMintTx(mintHash);
+        setSubmitStep("Waiting for mint confirmation…");
+        const mintReceipt = await waitReceipt(mintHash);
+        mintedId = parseMintedTokenId(mintReceipt);
+        if (!mintedId) throw new Error("could not parse tokenId from ModelMinted event");
+        setTokenId(mintedId);
+        if (mintedId.toString() !== up.predictedTokenId) {
+          // Race with another mint: Lit ACL (if any) is bound to predictedTokenId,
+          // so decryption for this tokenId may fail. Surface loudly; mint still valid.
+          setTokenIdMismatch(
+            `Minted #${mintedId.toString()} but backend predicted #${up.predictedTokenId}. If you enabled encryption, re-upload is recommended.`
+          );
+        }
+      }
 
-      // 3. List on marketplace -------------------------------------------
-      setSubmitStep("Listing on Marketplace…");
-      const listHash = await writeListModel({
-        account: address as Address,
-        tokenId: mintedId,
-        pricePerInputTokenEth: ppIn,
-        pricePerOutputTokenEth: ppOut,
-        subscriptionPerDayEth: subDay
-      });
-      setListTx(listHash);
-      setSubmitStep("Waiting for list confirmation…");
-      await waitReceipt(listHash);
+      // 3. List on marketplace (skip if listTx already confirmed) --------
+      if (!listTx) {
+        setSubmitStep("Listing on Marketplace…");
+        const listHash = await writeListModel({
+          account: address as Address,
+          tokenId: mintedId,
+          pricePerInputTokenEth: ppIn,
+          pricePerOutputTokenEth: ppOut,
+          subscriptionPerDayEth: subDay
+        });
+        setListTx(listHash);
+        setSubmitStep("Waiting for list confirmation…");
+        await waitReceipt(listHash);
+      }
 
-      // 4. Team ownership via collaborators ------------------------------
-      if (collabs.length > 0 && splitsValid) {
+      // 4. Team ownership via collaborators (skip if already set) --------
+      if (collabs.length > 0 && splitsValid && !collabTx) {
         setSubmitStep("Registering team revenue split on-chain…");
         const payees: Address[] = [address as Address, ...collabs.map((c) => c.address as Address)];
         const bps = [creatorBps, ...collabs.map((c) => c.bps)];
@@ -199,7 +227,7 @@ function Inner() {
       }
 
       setSubmitStep("Done — navigating to your model…");
-      setTimeout(() => router.push(`/model/${mintedId.toString()}`), 1200);
+      setTimeout(() => router.push(`/model/${mintedId!.toString()}`), 1200);
     } catch (e: any) {
       console.error(e);
       setErr(e?.shortMessage || e?.message || "submit failed");
@@ -472,9 +500,23 @@ function Inner() {
                   <Loader2 size={12} className="animate-spin" /> {submitStep}
                 </div>
               ) : null}
+              {tokenIdMismatch ? (
+                <div className="flex items-start gap-2 text-amber-300">
+                  <AlertCircle size={12} className="mt-0.5" /> {tokenIdMismatch}
+                </div>
+              ) : null}
               {err ? (
-                <div className="flex items-start gap-2 text-red-300">
-                  <AlertCircle size={12} className="mt-0.5" /> {err}
+                <div className="space-y-2">
+                  <div className="flex items-start gap-2 text-red-300">
+                    <AlertCircle size={12} className="mt-0.5" /> {err}
+                  </div>
+                  <button
+                    onClick={submit}
+                    disabled={submitting}
+                    className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] uppercase tracking-wider text-white/80 hover:bg-white/[0.08] disabled:opacity-50"
+                  >
+                    Retry {cids ? (tokenId ? (listTx ? "collaborators" : "list") : "mint") : "upload"}
+                  </button>
                 </div>
               ) : null}
             </div>

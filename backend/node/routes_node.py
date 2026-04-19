@@ -37,7 +37,14 @@ log = logging.getLogger("synapse.node.execute")
 # collide on `get_transaction_count(...)`. One node = one signer = one lock.
 _tx_lock = asyncio.Lock()
 
-SESSION_LEN = 9  # (tokenId, user, node, escrow, maxTokens, inputTokens, outputTokens, createdAt, settled)
+# Session tuple layout — mirrors Marketplace.sol `struct Session` verbatim:
+#   (tokenId, user, maxTokens, inputTokens, outputTokens, node, createdAt,
+#    settled, escrow, ppInSnap, ppOutSnap)
+SESSION_LEN = 11
+_IDX_TOKEN_ID = 0
+_IDX_USER = 1
+_IDX_NODE = 5
+_IDX_SETTLED = 7
 
 
 # ---------------------------------------------------------------------------
@@ -88,10 +95,10 @@ async def execute(req: ExecuteRequest) -> ExecuteResponse:
     )
     if len(session) < SESSION_LEN:
         raise HTTPException(500, f"unexpected session struct length {len(session)} — ABI drift?")
-    token_id_onchain = session[0]
-    s_user = session[1]
-    s_node = session[2]
-    settled = session[8]
+    token_id_onchain = session[_IDX_TOKEN_ID]
+    s_user = session[_IDX_USER]
+    s_node = session[_IDX_NODE]
+    settled = session[_IDX_SETTLED]
     if settled:
         raise HTTPException(409, "already settled")
     if s_node.lower() != NODE_ACCOUNT.address.lower():

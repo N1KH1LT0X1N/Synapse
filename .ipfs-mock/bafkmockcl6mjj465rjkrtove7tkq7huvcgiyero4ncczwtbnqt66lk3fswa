@@ -1,0 +1,18 @@
+{
+  "name": "smoketest",
+  "version": "0.1.0",
+  "pipeline_tag": "text-generation",
+  "framework": "huggingface",
+  "license": "mit",
+  "tags": [
+    "test"
+  ],
+  "synapse": {
+    "framework": "huggingface",
+    "hf_hub_id": "gpt2",
+    "lit_network": "datil-dev",
+    "lit_token_id": "5",
+    "encrypted": false,
+    "model_cid": "bafkmockyctfx7ixzeyw34o3v4kv2rfwkyugjvfro4gvvh6ecaiieainmpeq"
+  }
+}

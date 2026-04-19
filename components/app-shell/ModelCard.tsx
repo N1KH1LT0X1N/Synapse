@@ -44,6 +44,22 @@ export function ModelCard({ model }: { model: PlatformModel }) {
         <Pill>{model.license}</Pill>
       </div>
 
+      {model.tags && model.tags.length > 0 ? (
+        <div className="mt-2 flex flex-wrap gap-1">
+          {model.tags.slice(0, 6).map((t) => (
+            <span
+              key={t}
+              className="rounded-full border border-white/5 bg-white/[0.03] px-1.5 py-0.5 text-[10px] text-white/55"
+            >
+              #{t}
+            </span>
+          ))}
+          {model.tags.length > 6 ? (
+            <span className="text-[10px] text-white/35">+{model.tags.length - 6}</span>
+          ) : null}
+        </div>
+      ) : null}
+
       <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-white/55">
         {model.description}
       </p>

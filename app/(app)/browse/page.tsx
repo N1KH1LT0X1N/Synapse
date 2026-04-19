@@ -2,8 +2,8 @@
 
 import { Suspense, useMemo, useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Search, SlidersHorizontal, Loader2 } from "lucide-react";
-import { useModels, useLiveInferences, type Pipeline, type License } from "@/lib/platform";
+import { Search, SlidersHorizontal, Loader2, X } from "lucide-react";
+import { useModels, useLiveInferences, type Pipeline, type License, type Framework } from "@/lib/platform";
 import { ModelCard } from "@/components/app-shell/ModelCard";
 import { Panel, SectionTitle, Pill, AddressChip } from "@/components/app-shell/ui";
 
@@ -16,6 +16,7 @@ const PIPELINES: Pipeline[] = [
   "translation"
 ];
 const LICENSES: License[] = ["apache-2.0", "mit", "gpl-3.0", "cc-by-4.0"];
+const FRAMEWORKS: Framework[] = ["huggingface", "onnx", "pytorch"];
 const SORTS = [
   { key: "popular", label: "Popular" },
   { key: "newest", label: "Newest" },
@@ -38,8 +39,14 @@ function BrowseInner() {
   const [q, setQ] = useState(sp.get("q") ?? "");
   const [pipeline, setPipeline] = useState<string | null>(sp.get("pipeline"));
   const [licenses, setLicenses] = useState<string[]>(sp.getAll("license"));
+  const [frameworks, setFrameworks] = useState<string[]>(sp.getAll("framework"));
+  const [selectedTags, setSelectedTags] = useState<string[]>(sp.getAll("tag"));
+  const [tagQuery, setTagQuery] = useState("");
   const [sort, setSort] = useState(sp.get("sort") ?? "popular");
-  const [minRating, setMinRating] = useState(0);
+  const [minRating, setMinRating] = useState(parseFloat(sp.get("minRating") ?? "0") || 0);
+  const [maxPrice, setMaxPrice] = useState(parseFloat(sp.get("maxPrice") ?? "0.001") || 0.001);
+  const [freeOnly, setFreeOnly] = useState(sp.get("free") === "1");
+  const [subOnly, setSubOnly] = useState(sp.get("sub") === "1");
 
   // keep URL in sync
   useEffect(() => {
@@ -47,9 +54,15 @@ function BrowseInner() {
     if (q) params.set("q", q);
     if (pipeline) params.set("pipeline", pipeline);
     licenses.forEach((l) => params.append("license", l));
+    frameworks.forEach((f) => params.append("framework", f));
+    selectedTags.forEach((t) => params.append("tag", t));
     if (sort !== "popular") params.set("sort", sort);
+    if (minRating > 0) params.set("minRating", String(minRating));
+    if (maxPrice !== 0.001) params.set("maxPrice", String(maxPrice));
+    if (freeOnly) params.set("free", "1");
+    if (subOnly) params.set("sub", "1");
     router.replace(`/browse${params.toString() ? "?" + params.toString() : ""}`, { scroll: false });
-  }, [q, pipeline, licenses, sort, router]);
+  }, [q, pipeline, licenses, frameworks, selectedTags, sort, minRating, maxPrice, freeOnly, subOnly, router]);
 
   const { data: modelsResp, loading: modelsLoading } = useModels(
     { pipeline: pipeline ?? undefined, q: q || undefined, sort },
@@ -57,13 +70,38 @@ function BrowseInner() {
   );
   const all = modelsResp?.models ?? [];
 
+  // Build the tag cloud from the currently-loaded models (HF-style: live facets).
+  const tagFacets = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const m of all) for (const t of m.tags ?? []) counts.set(t, (counts.get(t) ?? 0) + 1);
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  }, [all]);
+
   const filtered = useMemo(() => {
     return all.filter((m) => {
       if (licenses.length && !licenses.includes(m.license)) return false;
+      if (frameworks.length && !frameworks.includes(m.framework)) return false;
+      if (selectedTags.length && !selectedTags.every((t) => m.tags?.includes(t))) return false;
       if (m.ratingAvg < minRating) return false;
+      if (m.pricePerKOutputEth > maxPrice) return false;
+      if (freeOnly && m.pricePerKOutputEth > 0) return false;
+      if (subOnly && m.subscriptionPerDayEth <= 0) return false;
       return true;
     });
-  }, [all, licenses, minRating]);
+  }, [all, licenses, frameworks, selectedTags, minRating, maxPrice, freeOnly, subOnly]);
+
+  const activeCount =
+    (pipeline ? 1 : 0) + licenses.length + frameworks.length + selectedTags.length +
+    (minRating > 0 ? 1 : 0) + (maxPrice !== 0.001 ? 1 : 0) + (freeOnly ? 1 : 0) + (subOnly ? 1 : 0);
+
+  function clearAll() {
+    setQ(""); setPipeline(null); setLicenses([]); setFrameworks([]);
+    setSelectedTags([]); setMinRating(0); setMaxPrice(0.001);
+    setFreeOnly(false); setSubOnly(false); setSort("popular");
+  }
+  function toggle<T>(set: (v: T[]) => void, list: T[], v: T) {
+    set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+  }
 
   const { data: liveResp } = useLiveInferences({ limit: 6 }, 3000);
   const liveList = liveResp?.inferences ?? [];
@@ -73,10 +111,21 @@ function BrowseInner() {
     <div className="grid grid-cols-1 gap-6 px-4 py-6 lg:grid-cols-[260px_minmax(0,1fr)_320px] lg:px-6">
       {/* LEFT: filters */}
       <aside>
-        <Panel className="sticky top-20">
+        <Panel className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto">
           <div className="mb-4 flex items-center gap-2 text-sm text-white">
             <SlidersHorizontal size={14} className="text-fuchsia-400" />
             <span className="font-display font-semibold">Filters</span>
+            {activeCount > 0 ? (
+              <>
+                <Pill tone="brand">{activeCount}</Pill>
+                <button
+                  onClick={clearAll}
+                  className="ml-auto text-[10px] uppercase tracking-wider text-white/45 hover:text-white"
+                >
+                  Clear all
+                </button>
+              </>
+            ) : null}
           </div>
 
           <div className="mb-4">
@@ -92,8 +141,7 @@ function BrowseInner() {
             </div>
           </div>
 
-          <div className="mb-4">
-            <div className="mb-2 text-[11px] uppercase tracking-wider text-white/40">Pipeline tag</div>
+          <FilterGroup label="Pipeline tag">
             <div className="space-y-1">
               <button
                 onClick={() => setPipeline(null)}
@@ -111,28 +159,118 @@ function BrowseInner() {
                 </button>
               ))}
             </div>
-          </div>
+          </FilterGroup>
 
-          <div className="mb-4">
-            <div className="mb-2 text-[11px] uppercase tracking-wider text-white/40">License</div>
+          <FilterGroup label="Framework">
+            <div className="space-y-1">
+              {FRAMEWORKS.map((f) => (
+                <label key={f} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-xs text-white/70 hover:bg-white/[0.03]">
+                  <input
+                    type="checkbox"
+                    checked={frameworks.includes(f)}
+                    onChange={() => toggle(setFrameworks, frameworks, f)}
+                    className="accent-fuchsia-500"
+                  />
+                  {f}
+                </label>
+              ))}
+            </div>
+          </FilterGroup>
+
+          <FilterGroup label="License">
             <div className="space-y-1">
               {LICENSES.map((l) => (
                 <label key={l} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-xs text-white/70 hover:bg-white/[0.03]">
                   <input
                     type="checkbox"
                     checked={licenses.includes(l)}
-                    onChange={(e) =>
-                      setLicenses((prev) =>
-                        e.target.checked ? [...prev, l] : prev.filter((x) => x !== l)
-                      )
-                    }
+                    onChange={() => toggle(setLicenses, licenses, l)}
                     className="accent-fuchsia-500"
                   />
                   {l}
                 </label>
               ))}
             </div>
-          </div>
+          </FilterGroup>
+
+          <FilterGroup label={`Tags (${tagFacets.length})`}>
+            {selectedTags.length > 0 ? (
+              <div className="mb-2 flex flex-wrap gap-1">
+                {selectedTags.map((t) => (
+                  <button
+                    key={t}
+                    onClick={() => toggle(setSelectedTags, selectedTags, t)}
+                    className="inline-flex items-center gap-1 rounded-full bg-fuchsia-500/20 px-2 py-0.5 text-[10px] text-fuchsia-200 ring-1 ring-fuchsia-500/40 hover:bg-fuchsia-500/30"
+                  >
+                    #{t} <X size={10} />
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            <div className="mb-2 flex items-center gap-2 rounded-lg border border-white/10 bg-black/40 px-2 py-1">
+              <Search size={11} className="text-white/35" />
+              <input
+                value={tagQuery}
+                onChange={(e) => setTagQuery(e.target.value)}
+                placeholder="filter tags"
+                className="w-full bg-transparent text-[11px] text-white placeholder:text-white/30 focus:outline-none"
+              />
+            </div>
+            <div className="flex max-h-40 flex-wrap gap-1 overflow-y-auto">
+              {tagFacets
+                .filter(([t]) => !selectedTags.includes(t) && t.toLowerCase().includes(tagQuery.toLowerCase()))
+                .slice(0, 40)
+                .map(([t, n]) => (
+                  <button
+                    key={t}
+                    onClick={() => toggle(setSelectedTags, selectedTags, t)}
+                    className="rounded-full border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[10px] text-white/65 hover:border-fuchsia-500/40 hover:text-white"
+                  >
+                    #{t} <span className="text-white/35">{n}</span>
+                  </button>
+                ))}
+              {tagFacets.length === 0 ? (
+                <span className="text-[10px] text-white/35">No tags in current result set.</span>
+              ) : null}
+            </div>
+          </FilterGroup>
+
+          <FilterGroup label="Pricing">
+            <label className="mb-2 flex cursor-pointer items-center gap-2 text-xs text-white/70">
+              <input
+                type="checkbox"
+                checked={freeOnly}
+                onChange={(e) => setFreeOnly(e.target.checked)}
+                className="accent-fuchsia-500"
+              />
+              Free (0 ETH)
+            </label>
+            <label className="mb-2 flex cursor-pointer items-center gap-2 text-xs text-white/70">
+              <input
+                type="checkbox"
+                checked={subOnly}
+                onChange={(e) => setSubOnly(e.target.checked)}
+                className="accent-fuchsia-500"
+              />
+              Subscription offered
+            </label>
+            <div className="mt-2 text-[10px] uppercase tracking-wider text-white/40">
+              Max output (ETH / 1K tokens)
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={0.001}
+              step={0.00001}
+              value={maxPrice}
+              onChange={(e) => setMaxPrice(parseFloat(e.target.value))}
+              className="w-full accent-fuchsia-500"
+              disabled={freeOnly}
+            />
+            <div className="text-right font-mono text-xs text-white/55">
+              ≤ {maxPrice.toFixed(5)} Ξ
+            </div>
+          </FilterGroup>
 
           <div>
             <div className="mb-2 text-[11px] uppercase tracking-wider text-white/40">Min rating</div>
@@ -238,6 +376,15 @@ function BrowseInner() {
           </ul>
         </Panel>
       </aside>
+    </div>
+  );
+}
+
+function FilterGroup({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="mb-4 border-b border-white/[0.05] pb-3 last:border-0">
+      <div className="mb-2 text-[11px] uppercase tracking-wider text-white/40">{label}</div>
+      {children}
     </div>
   );
 }

@@ -1,0 +1,27 @@
+{
+  "name": "e2e-real-tinygpt2",
+  "version": "0.1.0",
+  "pipeline_tag": "text-generation",
+  "framework": "huggingface",
+  "license": "mit",
+  "tags": [
+    "e2e",
+    "real-upload"
+  ],
+  "input_spec": {
+    "type": "text",
+    "max_length": 512
+  },
+  "output_spec": {
+    "type": "task-shaped"
+  },
+  "max_tokens": 16,
+  "synapse": {
+    "encrypted": false,
+    "framework": "huggingface",
+    "lit_network": "datil-dev",
+    "lit_token_id": "7",
+    "is_tar_archive": true,
+    "model_cid": "bafkmockabz4jlplwg7gru3pc2ellcpeudob5jrqamqesaknsdvxwaiesx5a"
+  }
+}

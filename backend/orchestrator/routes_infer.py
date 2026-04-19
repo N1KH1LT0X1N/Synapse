@@ -21,9 +21,15 @@ from .deps import rate_limit_infer
 router = APIRouter()
 log = logging.getLogger("synapse.orchestrator.infer")
 
-# Session tuple layout (01_CONTRACTS.md §4.6 Marketplace.Session struct):
-#   (tokenId, user, node, escrow, maxTokens, inputTokens, outputTokens, createdAt, settled)
-SESSION_LEN = 9
+# Session tuple layout — matches `struct Session` in Marketplace.sol verbatim
+# (11 fields, in source order). Keep this in sync if the struct ever changes.
+#   (tokenId, user, maxTokens, inputTokens, outputTokens, node, createdAt,
+#    settled, escrow, ppInSnap, ppOutSnap)
+SESSION_LEN = 11
+_IDX_TOKEN_ID = 0
+_IDX_USER = 1
+_IDX_NODE = 5
+_IDX_SETTLED = 7
 
 
 @router.post("/infer", response_model=InferenceResponse)
@@ -44,7 +50,10 @@ async def infer(
             500, f"unexpected session tuple length {len(session)} — ABI drift?"
         )
 
-    token_id, s_user, s_node, _escrow, _max, _inp, _out, _created, settled = session[:SESSION_LEN]
+    token_id = session[_IDX_TOKEN_ID]
+    s_user = session[_IDX_USER]
+    s_node = session[_IDX_NODE]
+    settled = session[_IDX_SETTLED]
 
     # web3.py returns addresses as checksum-cased hex; compare numerically.
     if int(s_user, 16) == 0:

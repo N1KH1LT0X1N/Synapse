@@ -265,19 +265,22 @@ async def _onchain_model_count() -> int:
 
 
 async def _onchain_nodes() -> list[dict[str, Any]]:
-    """Fetch active nodes from ComputeRegistry. Tolerates absent contract."""
+    """Fetch nodes from ComputeRegistry. Uses the real `nodeListLength()` +
+    `nodeList(i)` getters (the contract does NOT expose
+    `activeNodeCount`/`activeNodes` — docs/01_CONTRACTS.md §4.2 lists the
+    available view fns). Tolerates absent contract / RPC flakes."""
     try:
         count = await anyio.to_thread.run_sync(
-            lambda: compute_registry.functions.activeNodeCount().call()
+            lambda: compute_registry.functions.nodeListLength().call()
         )
     except Exception as exc:
-        log.debug("activeNodeCount failed: %s", exc)
+        log.debug("nodeListLength failed: %s", exc)
         return []
     out: list[dict[str, Any]] = []
     for idx in range(int(count)):
         try:
             addr = await anyio.to_thread.run_sync(
-                lambda i=idx: compute_registry.functions.activeNodes(i).call()
+                lambda i=idx: compute_registry.functions.nodeList(i).call()
             )
             node_tuple = await anyio.to_thread.run_sync(
                 lambda a=addr: compute_registry.functions.node(a).call()
@@ -285,14 +288,16 @@ async def _onchain_nodes() -> list[dict[str, Any]]:
         except Exception as exc:
             log.debug("node lookup %d failed: %s", idx, exc)
             continue
-        # (endpoint, supportedTasks[], stake, totalCalls, successfulCalls, medianLatencyMs, active)
+        # Matches ComputeRegistry.sol::struct Node verbatim — 8 fields:
+        # (endpoint, supportedTasks[], stake, totalCalls, successfulCalls,
+        #  medianLatencyMs, openSessions, active).
         endpoint = node_tuple[0] if len(node_tuple) > 0 else ""
         tasks = list(node_tuple[1]) if len(node_tuple) > 1 else []
         stake = int(node_tuple[2]) if len(node_tuple) > 2 else 0
         total_calls = int(node_tuple[3]) if len(node_tuple) > 3 else 0
         success = int(node_tuple[4]) if len(node_tuple) > 4 else 0
         latency = int(node_tuple[5]) if len(node_tuple) > 5 else 0
-        active = bool(node_tuple[6]) if len(node_tuple) > 6 else True
+        active = bool(node_tuple[7]) if len(node_tuple) > 7 else True
         out.append(
             {
                 "address": addr,
