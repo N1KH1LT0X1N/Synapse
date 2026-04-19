@@ -24,11 +24,12 @@ import {
   toBytes,
   stringToHex,
   getAddress,
+  encodeFunctionData,
   type Address,
   type Hash,
   type Hex,
   type Log,
-  type TransactionReceipt
+  type TransactionReceipt,
 } from "viem";
 import { sepolia } from "viem/chains";
 
@@ -55,7 +56,7 @@ export const ADDRESSES = {
   Reputation: (process.env.NEXT_PUBLIC_REPUTATION_ADDRESS ??
     "0xf60252CB400A381DBe230cb6CA69c05290FeD52E") as Address,
   BadgeSBT: (process.env.NEXT_PUBLIC_BADGE_SBT_ADDRESS ??
-    "0xE786a3fe8f1EDf5989065b17685608477daE5d93") as Address
+    "0xE786a3fe8f1EDf5989065b17685608477daE5d93") as Address,
 } as const;
 
 export const ABI = {
@@ -64,7 +65,7 @@ export const ABI = {
   ComputeRegistry: ComputeRegistryArtifact.abi as any,
   UserWallet: UserWalletArtifact.abi as any,
   Reputation: ReputationArtifact.abi as any,
-  BadgeSBT: BadgeSBTArtifact.abi as any
+  BadgeSBT: BadgeSBTArtifact.abi as any,
 };
 
 export const SEPOLIA_CHAIN_ID = 11155111;
@@ -80,7 +81,7 @@ export const SEPOLIA_RPC =
 
 export const publicClient = createPublicClient({
   chain: sepolia,
-  transport: http(SEPOLIA_RPC)
+  transport: http(SEPOLIA_RPC),
 });
 
 // ---------------------------------------------------------------------------
@@ -99,7 +100,7 @@ export function getWalletClient(account: Address) {
   return createWalletClient({
     account,
     chain: sepolia,
-    transport: custom(getEthereum())
+    transport: custom(getEthereum()),
   });
 }
 
@@ -157,7 +158,7 @@ export async function ensureSepolia(): Promise<void> {
   try {
     await eth.request({
       method: "wallet_switchEthereumChain",
-      params: [{ chainId: "0xaa36a7" }]
+      params: [{ chainId: "0xaa36a7" }],
     });
   } catch (e: any) {
     if (e?.code === 4902) {
@@ -167,11 +168,15 @@ export async function ensureSepolia(): Promise<void> {
           {
             chainId: "0xaa36a7",
             chainName: "Sepolia",
-            nativeCurrency: { name: "Sepolia ETH", symbol: "ETH", decimals: 18 },
+            nativeCurrency: {
+              name: "Sepolia ETH",
+              symbol: "ETH",
+              decimals: 18,
+            },
             rpcUrls: [SEPOLIA_RPC],
-            blockExplorerUrls: ["https://sepolia.etherscan.io"]
-          }
-        ]
+            blockExplorerUrls: ["https://sepolia.etherscan.io"],
+          },
+        ],
       });
     } else {
       throw e;
@@ -188,7 +193,7 @@ export async function readModelMetadata(tokenId: bigint | number) {
     address: ADDRESSES.ModelNFT,
     abi: ABI.ModelNFT,
     functionName: "model",
-    args: [BigInt(tokenId)]
+    args: [BigInt(tokenId)],
   })) as {
     modelCID: string;
     metadataCID: string;
@@ -205,7 +210,7 @@ export async function readOwnerOf(tokenId: bigint | number): Promise<Address> {
     address: ADDRESSES.ModelNFT,
     abi: ABI.ModelNFT,
     functionName: "ownerOf",
-    args: [BigInt(tokenId)]
+    args: [BigInt(tokenId)],
   })) as Address;
 }
 
@@ -213,7 +218,7 @@ export async function readTotalSupply(): Promise<bigint> {
   return (await publicClient.readContract({
     address: ADDRESSES.ModelNFT,
     abi: ABI.ModelNFT,
-    functionName: "totalSupply"
+    functionName: "totalSupply",
   })) as bigint;
 }
 
@@ -221,7 +226,7 @@ export async function readMintFee(): Promise<bigint> {
   return (await publicClient.readContract({
     address: ADDRESSES.ModelNFT,
     abi: ABI.ModelNFT,
-    functionName: "mintFee"
+    functionName: "mintFee",
   })) as bigint;
 }
 
@@ -230,13 +235,13 @@ export async function readPricing(tokenId: bigint | number) {
     address: ADDRESSES.Marketplace,
     abi: ABI.Marketplace,
     functionName: "pricing",
-    args: [BigInt(tokenId)]
+    args: [BigInt(tokenId)],
   })) as readonly [bigint, bigint, boolean, bigint];
   return {
     pricePerInputToken: result[0],
     pricePerOutputToken: result[1],
     listed: result[2],
-    subscriptionPricePerDay: result[3]
+    subscriptionPricePerDay: result[3],
   };
 }
 
@@ -245,7 +250,7 @@ export async function readCollaborators(tokenId: bigint | number) {
     address: ADDRESSES.Marketplace,
     abi: ABI.Marketplace,
     functionName: "collaboratorsOf",
-    args: [BigInt(tokenId)]
+    args: [BigInt(tokenId)],
   })) as readonly [Address[], number[]];
   return { addresses: result[0], bps: result[1] };
 }
@@ -258,7 +263,7 @@ export async function readHasAccess(
     address: ADDRESSES.Marketplace,
     abi: ABI.Marketplace,
     functionName: "hasAccess",
-    args: [BigInt(tokenId), user]
+    args: [BigInt(tokenId), user],
   })) as boolean;
 }
 
@@ -270,7 +275,7 @@ export async function readSubscriptionExpiry(
     address: ADDRESSES.Marketplace,
     abi: ABI.Marketplace,
     functionName: "subscriptionExpiry",
-    args: [BigInt(tokenId), user]
+    args: [BigInt(tokenId), user],
   })) as bigint;
   return Number(exp);
 }
@@ -280,7 +285,7 @@ export async function readPendingWithdrawals(user: Address): Promise<bigint> {
     address: ADDRESSES.Marketplace,
     abi: ABI.Marketplace,
     functionName: "pendingWithdrawals",
-    args: [user]
+    args: [user],
   })) as bigint;
 }
 
@@ -289,7 +294,7 @@ export async function readUserWalletBalance(user: Address): Promise<bigint> {
     address: ADDRESSES.UserWallet,
     abi: ABI.UserWallet,
     functionName: "balance",
-    args: [user]
+    args: [user],
   })) as bigint;
 }
 
@@ -301,7 +306,7 @@ export async function readQuote(
     address: ADDRESSES.Marketplace,
     abi: ABI.Marketplace,
     functionName: "quote",
-    args: [BigInt(tokenId), maxTokens]
+    args: [BigInt(tokenId), maxTokens],
   })) as bigint;
 }
 
@@ -333,9 +338,9 @@ export async function writeMintModel(args: MintArgs): Promise<Hash> {
       toBytes32(args.framework),
       toBytes32(args.pipelineTag),
       toBytes32(args.license),
-      args.tags.map((t) => toBytes32(t))
+      args.tags.map((t) => toBytes32(t)),
     ],
-    value: args.mintFeeWei
+    value: args.mintFeeWei,
   });
 }
 
@@ -374,8 +379,8 @@ export async function writeListModel(args: {
       BigInt(args.tokenId),
       parseEther(args.pricePerInputTokenEth.toString()),
       parseEther(args.pricePerOutputTokenEth.toString()),
-      parseEther(args.subscriptionPerDayEth.toString())
-    ]
+      parseEther(args.subscriptionPerDayEth.toString()),
+    ],
   });
 }
 
@@ -394,7 +399,7 @@ export async function writeSetCollaborators(args: {
     address: ADDRESSES.Marketplace,
     abi: ABI.Marketplace,
     functionName: "setCollaborators",
-    args: [BigInt(args.tokenId), args.payees, args.bps]
+    args: [BigInt(args.tokenId), args.payees, args.bps],
   });
 }
 
@@ -411,7 +416,7 @@ export async function writeSubscribe(args: {
     abi: ABI.Marketplace,
     functionName: "subscribe",
     args: [BigInt(args.tokenId), args.daysCount],
-    value: args.costWei
+    value: args.costWei,
   });
 }
 
@@ -429,7 +434,7 @@ export async function writePurchaseInference(args: {
     functionName: "purchaseInference",
     args: [BigInt(args.tokenId), args.maxTokens],
     value: args.escrowWei,
-    gas: 300000n // explicit limit to prevent wallet over-estimation
+    gas: 300000n, // explicit limit to prevent wallet over-estimation
   });
 }
 
@@ -459,7 +464,7 @@ export async function writeMarketplaceWithdraw(
   return wallet.writeContract({
     address: ADDRESSES.Marketplace,
     abi: ABI.Marketplace,
-    functionName: "withdraw"
+    functionName: "withdraw",
   });
 }
 
@@ -473,7 +478,7 @@ export async function writeUserWalletDeposit(args: {
     address: ADDRESSES.UserWallet,
     abi: ABI.UserWallet,
     functionName: "deposit",
-    value: args.amountWei
+    value: args.amountWei,
   });
 }
 
@@ -487,7 +492,7 @@ export async function writeUserWalletWithdraw(args: {
     address: ADDRESSES.UserWallet,
     abi: ABI.UserWallet,
     functionName: "withdraw",
-    args: [args.amountWei]
+    args: [args.amountWei],
   });
 }
 
@@ -504,7 +509,12 @@ export async function writeAddVersion(args: {
     address: ADDRESSES.ModelNFT,
     abi: ABI.ModelNFT,
     functionName: "addVersion",
-    args: [BigInt(args.tokenId), args.modelCID, args.metadataCID, args.changelog]
+    args: [
+      BigInt(args.tokenId),
+      args.modelCID,
+      args.metadataCID,
+      args.changelog,
+    ],
   });
 }
 
@@ -521,7 +531,7 @@ export async function writeRegisterNode(args: {
     abi: ABI.ComputeRegistry,
     functionName: "registerNode",
     args: [args.endpoint, args.supportedTasks.map((t) => toBytes32(t))],
-    value: args.stakeWei
+    value: args.stakeWei,
   });
 }
 
@@ -529,7 +539,7 @@ export async function readMinStake(): Promise<bigint> {
   return (await publicClient.readContract({
     address: ADDRESSES.ComputeRegistry,
     abi: ABI.ComputeRegistry,
-    functionName: "MIN_STAKE"
+    functionName: "MIN_STAKE",
   })) as bigint;
 }
 
@@ -538,7 +548,7 @@ export async function readNodeInfo(node: Address) {
     address: ADDRESSES.ComputeRegistry,
     abi: ABI.ComputeRegistry,
     functionName: "node",
-    args: [node]
+    args: [node],
   })) as any;
 }
 
@@ -548,7 +558,7 @@ export async function writeDeregisterNode(account: Address): Promise<Hash> {
   return wallet.writeContract({
     address: ADDRESSES.ComputeRegistry,
     abi: ABI.ComputeRegistry,
-    functionName: "deregister"
+    functionName: "deregister",
   });
 }
 
@@ -563,9 +573,7 @@ export async function readInferenceSettled(
   resultHash: Hex;
 } | null> {
   const topic = keccak256(
-    toBytes(
-      "InferenceSettled(bytes32,uint32,uint32,uint256,uint256,bytes32)"
-    )
+    toBytes("InferenceSettled(bytes32,uint32,uint32,uint256,uint256,bytes32)")
   );
   const logs = await publicClient.getLogs({
     address: ADDRESSES.Marketplace,
@@ -578,12 +586,12 @@ export async function readInferenceSettled(
         { indexed: false, name: "outputTokens", type: "uint32" },
         { indexed: false, name: "charged", type: "uint256" },
         { indexed: false, name: "refunded", type: "uint256" },
-        { indexed: false, name: "resultHash", type: "bytes32" }
-      ]
+        { indexed: false, name: "resultHash", type: "bytes32" },
+      ],
     },
     args: { sessionId },
     fromBlock,
-    toBlock: "latest"
+    toBlock: "latest",
   });
   if (logs.length === 0) return null;
   const l: any = logs[0];
@@ -592,8 +600,188 @@ export async function readInferenceSettled(
     outputTokens: Number(l.args.outputTokens),
     charged: l.args.charged as bigint,
     refunded: l.args.refunded as bigint,
-    resultHash: l.args.resultHash as Hex
+    resultHash: l.args.resultHash as Hex,
   };
 }
 
 export { parseEther, formatEther };
+
+// ---------------------------------------------------------------------------
+// UserWallet — SCHEMA 0.3.0: limits, remaining, pay() relay
+// ---------------------------------------------------------------------------
+
+export async function readUserWalletLimits(
+  user: Address
+): Promise<{ dailyLimit: bigint; monthlyLimit: bigint }> {
+  const result = (await publicClient.readContract({
+    address: ADDRESSES.UserWallet,
+    abi: ABI.UserWallet,
+    functionName: "limits",
+    args: [user],
+  })) as readonly [bigint, bigint];
+  return { dailyLimit: result[0], monthlyLimit: result[1] };
+}
+
+export async function readUserWalletRemaining(
+  user: Address
+): Promise<{ daily: bigint; monthly: bigint }> {
+  const [daily, monthly] = await Promise.all([
+    publicClient.readContract({
+      address: ADDRESSES.UserWallet,
+      abi: ABI.UserWallet,
+      functionName: "remainingDaily",
+      args: [user],
+    }) as Promise<bigint>,
+    publicClient.readContract({
+      address: ADDRESSES.UserWallet,
+      abi: ABI.UserWallet,
+      functionName: "remainingMonthly",
+      args: [user],
+    }) as Promise<bigint>,
+  ]);
+  return { daily, monthly };
+}
+
+export async function writeSetLimits(args: {
+  account: Address;
+  dailyWei: bigint;
+  monthlyWei: bigint;
+}): Promise<Hash> {
+  await ensureSepolia();
+  const wallet = getWalletClient(args.account);
+  return wallet.writeContract({
+    address: ADDRESSES.UserWallet,
+    abi: ABI.UserWallet,
+    functionName: "setLimits",
+    args: [args.dailyWei, args.monthlyWei],
+  });
+}
+
+/** Generic `UserWallet.pay(target, amount, data)` write. */
+export async function writeWalletPay(args: {
+  account: Address;
+  target: Address;
+  amount: bigint;
+  data: Hex;
+}): Promise<Hash> {
+  await ensureSepolia();
+  const wallet = getWalletClient(args.account);
+  return wallet.writeContract({
+    address: ADDRESSES.UserWallet,
+    abi: ABI.UserWallet,
+    functionName: "pay",
+    args: [args.target, args.amount, args.data],
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Wallet-funded action wrappers — each encodes *For() calldata and routes
+// through UserWallet.pay(). The user signs ONE tx; UserWallet debits balance,
+// enforces limits, and forwards ETH to the target contract.
+// ---------------------------------------------------------------------------
+
+export async function writeSubscribeFromWallet(args: {
+  account: Address;
+  tokenId: bigint | number;
+  daysCount: number;
+  costWei: bigint;
+}): Promise<Hash> {
+  const data = encodeFunctionData({
+    abi: ABI.Marketplace,
+    functionName: "subscribeFor",
+    args: [args.account, BigInt(args.tokenId), args.daysCount],
+  });
+  return writeWalletPay({
+    account: args.account,
+    target: ADDRESSES.Marketplace,
+    amount: args.costWei,
+    data,
+  });
+}
+
+export async function writePurchaseInferenceFromWallet(args: {
+  account: Address;
+  tokenId: bigint | number;
+  maxTokens: number;
+  escrowWei: bigint;
+}): Promise<Hash> {
+  const data = encodeFunctionData({
+    abi: ABI.Marketplace,
+    functionName: "purchaseInferenceFor",
+    args: [args.account, BigInt(args.tokenId), args.maxTokens],
+  });
+  return writeWalletPay({
+    account: args.account,
+    target: ADDRESSES.Marketplace,
+    amount: args.escrowWei,
+    data,
+  });
+}
+
+export async function writeMintFromWallet(args: {
+  account: Address;
+  modelCID: string;
+  metadataCID: string;
+  framework: string;
+  pipelineTag: string;
+  license: string;
+  tags: string[];
+  mintFeeWei: bigint;
+}): Promise<Hash> {
+  const data = encodeFunctionData({
+    abi: ABI.ModelNFT,
+    functionName: "mintModelFor",
+    args: [
+      args.account,
+      args.modelCID,
+      args.metadataCID,
+      toBytes32(args.framework),
+      toBytes32(args.pipelineTag),
+      toBytes32(args.license),
+      args.tags.map((t) => toBytes32(t)),
+    ],
+  });
+  return writeWalletPay({
+    account: args.account,
+    target: ADDRESSES.ModelNFT,
+    amount: args.mintFeeWei,
+    data,
+  });
+}
+
+export async function writeRegisterNodeFromWallet(args: {
+  account: Address;
+  endpoint: string;
+  supportedTasks: string[];
+  stakeWei: bigint;
+}): Promise<Hash> {
+  const data = encodeFunctionData({
+    abi: ABI.ComputeRegistry,
+    functionName: "registerNodeFor",
+    args: [
+      args.account,
+      args.endpoint,
+      args.supportedTasks.map((t) => toBytes32(t)),
+    ],
+  });
+  return writeWalletPay({
+    account: args.account,
+    target: ADDRESSES.ComputeRegistry,
+    amount: args.stakeWei,
+    data,
+  });
+}
+
+/**
+ * Router helper: decides whether to pay from EOA or UserWallet.
+ * Returns `"wallet"` if the wallet has enough balance AND user prefers it;
+ * otherwise `"eoa"`.
+ */
+export function payBest(opts: {
+  preferWallet: boolean;
+  walletBalance: bigint;
+  costWei: bigint;
+}): "eoa" | "wallet" {
+  if (opts.preferWallet && opts.walletBalance >= opts.costWei) return "wallet";
+  return "eoa";
+}

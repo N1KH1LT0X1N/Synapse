@@ -28,5 +28,12 @@
     "lib/**/*.tsx",
     ".next/types/**/*.ts"
   ],
-  "exclude": ["node_modules", "src", "packages", "scripts", "services", "backend"]
+  "exclude": [
+    "node_modules",
+    "src",
+    "packages",
+    "scripts",
+    "services",
+    "backend"
+  ]
 }

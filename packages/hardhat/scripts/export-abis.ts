@@ -67,7 +67,11 @@ async function main() {
     const addrPath = path.join(sharedDir, `addresses.${network.name}.json`);
     fs.writeFileSync(
       addrPath,
-      JSON.stringify({ chainId: network.config.chainId ?? null, addresses: addrs }, null, 2)
+      JSON.stringify(
+        { chainId: network.config.chainId ?? null, addresses: addrs },
+        null,
+        2
+      )
     );
     console.log(`  → addresses.${network.name}.json`);
   }
@@ -86,7 +90,7 @@ async function main() {
     `Exported ${CONTRACTS.length} ABIs + index.ts →`,
     `\n  shared:  ${sharedDir}`,
     `\n  ponder:  ${ponderDir}`,
-    `\n  backend: ${backendDir}`,
+    `\n  backend: ${backendDir}`
   );
 }
 

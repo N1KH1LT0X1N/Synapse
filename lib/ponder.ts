@@ -15,7 +15,7 @@ import type {
   PlatformInference,
   Pipeline,
   License,
-  Framework
+  Framework,
 } from "./platform";
 
 export const PONDER_URL =
@@ -122,13 +122,16 @@ export async function gql<T>(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query, variables }),
       cache: opts.cache ?? "no-store",
-      signal: opts.signal
+      signal: opts.signal,
     });
     if (!r.ok) return null;
     const body = (await r.json()) as GqlResponse<T>;
     if (body.errors?.length) {
       // eslint-disable-next-line no-console
-      console.warn("[ponder] graphql errors:", body.errors.map((e) => e.message).join("; "));
+      console.warn(
+        "[ponder] graphql errors:",
+        body.errors.map((e) => e.message).join("; ")
+      );
       return null;
     }
     return body.data ?? null;
@@ -150,15 +153,24 @@ const MODEL_FIELDS = `
   subscriptionPricePerDay listed
 `;
 
-export async function queryModels(opts: {
-  limit?: number;
-  pipelineTag?: string;
-  creator?: string;
-  owner?: string;
-  orderBy?: "createdAt" | "totalInferences" | "averageRatingX100";
-  orderDirection?: "asc" | "desc";
-} = {}): Promise<PonderModel[]> {
-  const { limit = 64, pipelineTag, creator, owner, orderBy = "totalInferences", orderDirection = "desc" } = opts;
+export async function queryModels(
+  opts: {
+    limit?: number;
+    pipelineTag?: string;
+    creator?: string;
+    owner?: string;
+    orderBy?: "createdAt" | "totalInferences" | "averageRatingX100";
+    orderDirection?: "asc" | "desc";
+  } = {}
+): Promise<PonderModel[]> {
+  const {
+    limit = 64,
+    pipelineTag,
+    creator,
+    owner,
+    orderBy = "totalInferences",
+    orderDirection = "desc",
+  } = opts;
   const where: string[] = [];
   if (pipelineTag) where.push(`pipelineTag: "${pipelineTag}"`);
   if (creator) where.push(`creator: "${creator.toLowerCase()}"`);
@@ -166,7 +178,9 @@ export async function queryModels(opts: {
   const whereClause = where.length ? `where: { ${where.join(", ")} }` : "";
   const q = `
     query Models {
-      models(limit: ${limit}, orderBy: "${orderBy}", orderDirection: "${orderDirection}"${whereClause ? ", " + whereClause : ""}) {
+      models(limit: ${limit}, orderBy: "${orderBy}", orderDirection: "${orderDirection}"${
+    whereClause ? ", " + whereClause : ""
+  }) {
         items { ${MODEL_FIELDS} }
       }
     }
@@ -175,7 +189,9 @@ export async function queryModels(opts: {
   return data?.models.items ?? [];
 }
 
-export async function queryModel(id: string | number | bigint): Promise<PonderModel | null> {
+export async function queryModel(
+  id: string | number | bigint
+): Promise<PonderModel | null> {
   const q = `
     query Model($id: BigInt!) {
       model(id: $id) { ${MODEL_FIELDS} }
@@ -185,7 +201,9 @@ export async function queryModel(id: string | number | bigint): Promise<PonderMo
   return data?.model ?? null;
 }
 
-export async function queryModelTags(modelId: string | number): Promise<string[]> {
+export async function queryModelTags(
+  modelId: string | number
+): Promise<string[]> {
   const q = `
     query Tags($id: BigInt!) {
       modelTags(where: { modelId: $id }, limit: 20) {
@@ -193,11 +211,15 @@ export async function queryModelTags(modelId: string | number): Promise<string[]
       }
     }
   `;
-  const data = await gql<{ modelTags: Connection<{ tagName: string }> }>(q, { id: String(modelId) });
+  const data = await gql<{ modelTags: Connection<{ tagName: string }> }>(q, {
+    id: String(modelId),
+  });
   return data?.modelTags.items.map((t) => t.tagName) ?? [];
 }
 
-export async function queryModelVersions(modelId: string | number): Promise<PonderVersion[]> {
+export async function queryModelVersions(
+  modelId: string | number
+): Promise<PonderVersion[]> {
   const q = `
     query Versions($id: BigInt!) {
       versions(where: { modelId: $id }, orderBy: "versionIndex", orderDirection: "asc", limit: 64) {
@@ -205,11 +227,15 @@ export async function queryModelVersions(modelId: string | number): Promise<Pond
       }
     }
   `;
-  const data = await gql<{ versions: Connection<PonderVersion> }>(q, { id: String(modelId) });
+  const data = await gql<{ versions: Connection<PonderVersion> }>(q, {
+    id: String(modelId),
+  });
   return data?.versions.items ?? [];
 }
 
-export async function queryCollaborators(modelId: string | number): Promise<{ address: string; bps: number }[]> {
+export async function queryCollaborators(
+  modelId: string | number
+): Promise<{ address: string; bps: number }[]> {
   const q = `
     query Collabs($id: BigInt!) {
       collaborators(where: { modelId: $id }, limit: 16) {
@@ -217,11 +243,15 @@ export async function queryCollaborators(modelId: string | number): Promise<{ ad
       }
     }
   `;
-  const data = await gql<{ collaborators: Connection<{ address: string; bps: number }> }>(q, { id: String(modelId) });
+  const data = await gql<{
+    collaborators: Connection<{ address: string; bps: number }>;
+  }>(q, { id: String(modelId) });
   return data?.collaborators.items ?? [];
 }
 
-export async function queryNodes(opts: { limit?: number; active?: boolean } = {}): Promise<PonderNode[]> {
+export async function queryNodes(
+  opts: { limit?: number; active?: boolean } = {}
+): Promise<PonderNode[]> {
   const { limit = 32, active } = opts;
   const where = active === undefined ? "" : `where: { active: ${active} }, `;
   const q = `
@@ -235,7 +265,9 @@ export async function queryNodes(opts: { limit?: number; active?: boolean } = {}
   return data?.computeNodes.items ?? [];
 }
 
-export async function queryRecentInferences(opts: { limit?: number; user?: string; modelId?: string } = {}): Promise<PonderInference[]> {
+export async function queryRecentInferences(
+  opts: { limit?: number; user?: string; modelId?: string } = {}
+): Promise<PonderInference[]> {
   const { limit = 32, user, modelId } = opts;
   const where: string[] = [];
   if (user) where.push(`user: "${user.toLowerCase()}"`);
@@ -263,11 +295,16 @@ export async function queryUserBadges(user: string): Promise<PonderBadge[]> {
       }
     }
   `;
-  const data = await gql<{ badges: Connection<PonderBadge> }>(q, { u: user.toLowerCase() });
+  const data = await gql<{ badges: Connection<PonderBadge> }>(q, {
+    u: user.toLowerCase(),
+  });
   return data?.badges.items ?? [];
 }
 
-export async function queryUserActivity(user: string, limit = 128): Promise<PonderUserEvent[]> {
+export async function queryUserActivity(
+  user: string,
+  limit = 128
+): Promise<PonderUserEvent[]> {
   const q = `
     query Events($u: String!) {
       userEvents(where: { user: $u }, orderBy: "timestamp", orderDirection: "desc", limit: ${limit}) {
@@ -275,11 +312,17 @@ export async function queryUserActivity(user: string, limit = 128): Promise<Pond
       }
     }
   `;
-  const data = await gql<{ userEvents: Connection<PonderUserEvent> }>(q, { u: user.toLowerCase() });
+  const data = await gql<{ userEvents: Connection<PonderUserEvent> }>(q, {
+    u: user.toLowerCase(),
+  });
   return data?.userEvents.items ?? [];
 }
 
-export async function queryPlatformTotals(): Promise<{ models: number; nodes: number; inferences: number }> {
+export async function queryPlatformTotals(): Promise<{
+  models: number;
+  nodes: number;
+  inferences: number;
+}> {
   const q = `
     query Totals {
       models(limit: 1) { totalCount }
@@ -295,7 +338,7 @@ export async function queryPlatformTotals(): Promise<{ models: number; nodes: nu
   return {
     models: data?.models.totalCount ?? 0,
     nodes: data?.computeNodes.totalCount ?? 0,
-    inferences: data?.inferences.totalCount ?? 0
+    inferences: data?.inferences.totalCount ?? 0,
   };
 }
 
@@ -355,7 +398,9 @@ export function ponderModelToPlatform(
     version: Math.max(1, m.versionCount || 1),
     description:
       extras.description ??
-      `On-chain model #${m.id} · pipeline ${m.pipelineTag}. Model CID ${m.modelCID.slice(0, 12)}…`,
+      `On-chain model #${m.id} · pipeline ${
+        m.pipelineTag
+      }. Model CID ${m.modelCID.slice(0, 12)}…`,
     tags: extras.tags ?? [],
     ratingAvg,
     ratingCount,
@@ -366,12 +411,14 @@ export function ponderModelToPlatform(
     subscriptionPerDayEth: subscriptionPerDay,
     weeklyRoiPct: 0,
     weeklyVolumeEth: 0,
-    collaborators: extras.collaborators ?? [{ address: m.creator, bps: 10000, label: "Creator" }],
+    collaborators: extras.collaborators ?? [
+      { address: m.creator, bps: 10000, label: "Creator" },
+    ],
     benchmarks: [],
     readme:
       `# ${name}\n\nOn-chain model **#${m.id}**.\n\n` +
       `- Pipeline: \`${m.pipelineTag}\`\n- Framework: \`${m.framework}\`\n- License: \`${m.license}\`\n` +
-      `- Model CID: \`${m.modelCID}\`\n- Metadata CID: \`${m.metadataCID}\`\n`
+      `- Model CID: \`${m.modelCID}\`\n- Metadata CID: \`${m.metadataCID}\`\n`,
   };
 }
 
@@ -382,7 +429,9 @@ export function ponderNodeToPlatform(n: PonderNode): PlatformNode {
     address: n.address,
     endpoint: n.endpoint,
     stakeEth: weiToEth(n.stake),
-    successPct: totalCalls ? Math.round((success / totalCalls) * 1000) / 10 : 100,
+    successPct: totalCalls
+      ? Math.round((success / totalCalls) * 1000) / 10
+      : 100,
     medianLatencyMs: n.medianLatencyMs || 0,
     totalCalls,
     status: n.active ? "online" : "offline",
@@ -390,11 +439,14 @@ export function ponderNodeToPlatform(n: PonderNode): PlatformNode {
     uptimePct: 99.0,
     earnedEth: 0,
     pipelines: [],
-    tasks: []
+    tasks: [],
   };
 }
 
-export function ponderInferenceToPlatform(i: PonderInference, modelName?: string): PlatformInference {
+export function ponderInferenceToPlatform(
+  i: PonderInference,
+  modelName?: string
+): PlatformInference {
   const charged = weiToEth(i.charged);
   return {
     id: i.sessionId,
@@ -410,21 +462,23 @@ export function ponderInferenceToPlatform(i: PonderInference, modelName?: string
     ts: Number(i.requestedAt || "0") * 1000,
     prompt: undefined,
     output: undefined,
-    txHash: undefined
+    txHash: undefined,
   };
 }
 
 // Convenience: fetch a single model enriched with tags + collaborators.
-export async function fetchEnrichedModel(id: string | number): Promise<PlatformModel | null> {
+export async function fetchEnrichedModel(
+  id: string | number
+): Promise<PlatformModel | null> {
   const [m, tags, collabs] = await Promise.all([
     queryModel(id),
     queryModelTags(id),
-    queryCollaborators(id)
+    queryCollaborators(id),
   ]);
   if (!m) return null;
   return ponderModelToPlatform(m, {
     tags,
-    collaborators: collabs.map((c) => ({ address: c.address, bps: c.bps }))
+    collaborators: collabs.map((c) => ({ address: c.address, bps: c.bps })),
   });
 }
 

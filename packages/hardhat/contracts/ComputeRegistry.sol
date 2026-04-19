@@ -46,6 +46,7 @@ contract ComputeRegistry is Ownable, ReentrancyGuardTransient {
     error CR_StakeRefundFailed();
     error CR_HasOpenSessions(address node, uint32 openCount);
     error CR_OpenSessionUnderflow(address node);
+    error CR_NotUserWallet(address caller);
 
     // --- constants ---
     uint256 public constant MIN_STAKE = 0.001 ether;
@@ -57,12 +58,19 @@ contract ComputeRegistry is Ownable, ReentrancyGuardTransient {
 
     // --- storage ---
     address public marketplace;
+    /// @dev Canonical UserWallet. If non-zero, gates `registerNodeFor`. Wired post-deploy.
+    address public userWallet;
     address[] public nodeList;
     mapping(address => Node) private _nodes;
     mapping(bytes32 => address[]) public nodesByTask;
 
     modifier onlyMarketplace() {
         if (msg.sender != marketplace) revert CR_OnlyMarketplace();
+        _;
+    }
+
+    modifier onlyUserWallet() {
+        if (msg.sender != userWallet) revert CR_NotUserWallet(msg.sender);
         _;
     }
 
@@ -74,8 +82,31 @@ contract ComputeRegistry is Ownable, ReentrancyGuardTransient {
     /// @param endpoint HTTPS URL the Lit sidecar / orchestrator reaches the node at
     /// @param tasks    bytes32 pipeline tags this node serves (<= 16)
     function registerNode(string calldata endpoint, bytes32[] calldata tasks) external payable {
-        if (msg.value < MIN_STAKE) revert CR_BelowMinStake(msg.value, MIN_STAKE);
-        Node storage n = _nodes[msg.sender];
+        _registerNode(msg.sender, endpoint, tasks, msg.value);
+    }
+
+    /// @notice UserWallet-sponsored node registration. Stake is attributed to `operator` —
+    /// only the operator's own signature (via `UserWallet.pay`) can trigger this path, so
+    /// the allow-list is naturally per-user.
+    /// @dev `msg.value` arrives from `UserWallet.pay{value: stake}(...)`. UserWallet has
+    /// already debited `operator`'s balance and enforced daily/monthly limits. Stake
+    /// refunds (on `deregister`) go back to `operator` directly, NOT to the wallet.
+    function registerNodeFor(
+        address operator,
+        string calldata endpoint,
+        bytes32[] calldata tasks
+    ) external payable onlyUserWallet {
+        _registerNode(operator, endpoint, tasks, msg.value);
+    }
+
+    function _registerNode(
+        address operator,
+        string calldata endpoint,
+        bytes32[] calldata tasks,
+        uint256 msgValue
+    ) internal {
+        if (msgValue < MIN_STAKE) revert CR_BelowMinStake(msgValue, MIN_STAKE);
+        Node storage n = _nodes[operator];
         // Sentinel: an already-used address has endpoint length > 0 (even after dereg).
         if (bytes(n.endpoint).length != 0) revert CR_AlreadyRegistered();
         if (bytes(endpoint).length == 0) revert CR_EmptyEndpoint();
@@ -86,17 +117,17 @@ contract ComputeRegistry is Ownable, ReentrancyGuardTransient {
 
         n.endpoint = endpoint;
         n.supportedTasks = tasks;
-        n.stake = uint128(msg.value);
+        n.stake = uint128(msgValue);
         n.active = true;
         n.medianLatencyMs = DEFAULT_MEDIAN_LATENCY_MS; // A1b seed
 
-        nodeList.push(msg.sender);
+        nodeList.push(operator);
         for (uint256 i; i < tlen; ) {
-            nodesByTask[tasks[i]].push(msg.sender);
+            nodesByTask[tasks[i]].push(operator);
             unchecked { ++i; } // bounded by MAX_TASKS_PER_NODE
         }
 
-        emit NodeRegistered(msg.sender, endpoint, tasks, uint128(msg.value));
+        emit NodeRegistered(operator, endpoint, tasks, uint128(msgValue));
     }
 
     /// @notice Deregister and refund stake. CEI + nonReentrant.
@@ -207,5 +238,11 @@ contract ComputeRegistry is Ownable, ReentrancyGuardTransient {
     function setMarketplace(address mp) external onlyOwner {
         if (mp == address(0)) revert CR_ZeroAddress();
         marketplace = mp;
+    }
+
+    /// @notice Wire UserWallet so operators can stake via the sponsored `registerNodeFor` path.
+    /// @dev address(0) disables `registerNodeFor`. Idempotent-safe (see deploy/04_Wiring.ts).
+    function setUserWallet(address w) external onlyOwner {
+        userWallet = w;
     }
 }

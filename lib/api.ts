@@ -56,8 +56,13 @@ export async function health(): Promise<HealthResponse> {
   return r.json();
 }
 
-export async function apiHealth(): Promise<{ status: string; version: string }> {
-  const r = await fetch(`${ORCHESTRATOR_URL}/api/health`, { cache: "no-store" });
+export async function apiHealth(): Promise<{
+  status: string;
+  version: string;
+}> {
+  const r = await fetch(`${ORCHESTRATOR_URL}/api/health`, {
+    cache: "no-store",
+  });
   if (!r.ok) throw new Error(`api/health ${r.status}`);
   return r.json();
 }
@@ -73,7 +78,7 @@ export async function infer(
     prompt: req.prompt,
     maxTokens: req.maxTokens ?? 128,
     sessionId: req.sessionId ?? "0x" + "0".repeat(64),
-    user: req.user ?? tok.address
+    user: req.user ?? tok.address,
   };
   if (req.parameters) body.parameters = req.parameters;
 
@@ -81,9 +86,9 @@ export async function infer(
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: siweAuthHeader(tok)
+      Authorization: siweAuthHeader(tok),
     },
-    body: JSON.stringify(body)
+    body: JSON.stringify(body),
   });
   const text = await r.text();
   if (!r.ok) {
@@ -96,10 +101,9 @@ export async function downloadModel(
   tokenId: number,
   tok: SiweToken
 ): Promise<Blob> {
-  const r = await fetch(
-    `${ORCHESTRATOR_URL}/api/models/${tokenId}/download`,
-    { headers: { Authorization: siweAuthHeader(tok) } }
-  );
+  const r = await fetch(`${ORCHESTRATOR_URL}/api/models/${tokenId}/download`, {
+    headers: { Authorization: siweAuthHeader(tok) },
+  });
   if (!r.ok) throw new Error(`download ${r.status}`);
   return r.blob();
 }
@@ -152,7 +156,7 @@ export async function uploadModel(args: {
     args.file instanceof File
       ? args.file
       : new File([args.file], args.filename, {
-          type: "application/octet-stream"
+          type: "application/octet-stream",
         });
   fd.append("file", asFile, args.filename);
   fd.append("metadata_json", JSON.stringify(args.metadata));
@@ -164,7 +168,7 @@ export async function uploadModel(args: {
 
   const r = await fetch(`${ORCHESTRATOR_URL}/api/models/upload`, {
     method: "POST",
-    body: fd
+    body: fd,
   });
   const text = await r.text();
   if (!r.ok) throw new Error(`upload ${r.status}: ${text}`);

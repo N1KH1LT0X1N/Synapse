@@ -11,7 +11,9 @@ describe("Reputation", () => {
   ) {
     const ceiling = 100n * 3_000_000_000n;
     const rc = await (
-      await d.marketplace.connect(user).purchaseInference(tokenId, 100, { value: ceiling })
+      await d.marketplace
+        .connect(user)
+        .purchaseInference(tokenId, 100, { value: ceiling })
     ).wait();
     const sid = rc!.logs
       .map((l) => d.marketplace.interface.parseLog(l as any))
@@ -69,7 +71,9 @@ describe("Reputation", () => {
   it("onInferenceServed is onlyMarketplace", async () => {
     const d = await loadFixture(deployAll);
     await expect(
-      d.reputation.connect(d.bob).onInferenceServed(1n, await d.bob.getAddress())
+      d.reputation
+        .connect(d.bob)
+        .onInferenceServed(1n, await d.bob.getAddress())
     ).to.be.revertedWithCustomError(d.reputation, "Rep_OnlyMarketplace");
   });
 });

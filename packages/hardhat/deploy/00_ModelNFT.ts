@@ -18,7 +18,8 @@ const deploy: DeployFunction = async function (hre: HardhatRuntimeEnvironment) {
     waitConfirmations: hre.network.name === "hardhat" ? 0 : 2,
   });
 
-  if (res.newlyDeployed) log(`  ↳ ModelNFT @ ${res.address} treasury=${treasury}`);
+  if (res.newlyDeployed)
+    log(`  ↳ ModelNFT @ ${res.address} treasury=${treasury}`);
 };
 
 deploy.id = "ModelNFT";

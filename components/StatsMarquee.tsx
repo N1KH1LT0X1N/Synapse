@@ -9,7 +9,7 @@ const stats = [
   { value: "120+", label: "Partners Worldwide" },
   { value: "$9.6B", label: "Marketplace Volume" },
   { value: "450K", label: "Active Models" },
-  { value: "38K", label: "Contributors" }
+  { value: "38K", label: "Contributors" },
 ];
 
 function StatPill({ value, label }: { value: string; label: string }) {
@@ -23,7 +23,7 @@ function StatPill({ value, label }: { value: string; label: string }) {
             "linear-gradient(90deg, #ff6b00 0%, #f107a3 55%, #7b2ff7 100%)",
           WebkitBackgroundClip: "text",
           backgroundClip: "text",
-          color: "transparent"
+          color: "transparent",
         }}
       >
         {value}

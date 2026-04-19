@@ -20,6 +20,10 @@ import {
   computeNode,
   userEvent,
   badge,
+  walletSpend,
+  walletDeposit,
+  walletWithdraw,
+  walletLimits,
 } from "ponder:schema";
 
 import { b32str, ue, ZERO_BYTES32, badgeKindName } from "./utils";
@@ -30,8 +34,15 @@ import { b32str, ue, ZERO_BYTES32, badgeKindName } from "./utils";
 
 ponder.on("ModelNFT:ModelMinted", async ({ event, context }) => {
   // License was added to ModelMinted in review round 2 — see docs/00_OVERVIEW.md §5.2.
-  const { tokenId, creator, modelCID, metadataCID, pipelineTag, framework, license } =
-    event.args;
+  const {
+    tokenId,
+    creator,
+    modelCID,
+    metadataCID,
+    pipelineTag,
+    framework,
+    license,
+  } = event.args;
 
   await context.db
     .insert(model)
@@ -66,7 +77,8 @@ ponder.on("ModelNFT:VersionAdded", async ({ event, context }) => {
   // `metadataCID` was added to VersionAdded in review round 2 so the UI can
   // surface per-version model cards (different changelogs, different
   // hf_hub_ids per version).
-  const { tokenId, versionIndex, modelCID, metadataCID, changelog } = event.args;
+  const { tokenId, versionIndex, modelCID, metadataCID, changelog } =
+    event.args;
 
   await context.db
     .insert(version)
@@ -112,7 +124,10 @@ ponder.on("ModelNFT:ModelTagged", async ({ event, context }) => {
       .update(tag, { name })
       .set((t) => ({ modelCount: t.modelCount + 1 }));
   } else {
-    await context.db.insert(tag).values({ name, modelCount: 1 }).onConflictDoNothing();
+    await context.db
+      .insert(tag)
+      .values({ name, modelCount: 1 })
+      .onConflictDoNothing();
   }
 
   await context.db
@@ -217,7 +232,10 @@ ponder.on("Marketplace:Subscribed", async ({ event, context }) => {
       kind: "SUBSCRIBE",
       modelId: tokenId,
       timestamp: event.block.timestamp,
-      meta: JSON.stringify({ expiry: expiry.toString(), paid: paid.toString() }),
+      meta: JSON.stringify({
+        expiry: expiry.toString(),
+        paid: paid.toString(),
+      }),
     })
     .onConflictDoNothing();
 });
@@ -254,8 +272,14 @@ ponder.on("Marketplace:InferenceRequested", async ({ event, context }) => {
 });
 
 ponder.on("Marketplace:InferenceSettled", async ({ event, context }) => {
-  const { sessionId, inputTokens, outputTokens, charged, refunded, resultHash } =
-    event.args;
+  const {
+    sessionId,
+    inputTokens,
+    outputTokens,
+    charged,
+    refunded,
+    resultHash,
+  } = event.args;
 
   const inf = await context.db.find(inference, { sessionId });
   // Stale event (shouldn't happen; InferenceRequested is always emitted first).
@@ -417,6 +441,123 @@ ponder.on("BadgeSBT:BadgeAwarded", async ({ event, context }) => {
       kind: "BADGE",
       timestamp: event.block.timestamp,
       meta: JSON.stringify({ badgeKind: badgeKindName(kind) }),
+    })
+    .onConflictDoNothing();
+});
+
+// =========================================================================
+// UserWallet (SCHEMA 0.3.0)
+// =========================================================================
+
+ponder.on("UserWallet:WalletSpend", async ({ event, context }) => {
+  const { user, target, amount, selector, newBalance } = event.args;
+
+  await context.db
+    .insert(walletSpend)
+    .values({
+      id: ue(event.transaction.hash, event.log.logIndex),
+      user,
+      target,
+      amount,
+      selector,
+      newBalance,
+      timestamp: event.block.timestamp,
+    })
+    .onConflictDoNothing();
+
+  await context.db
+    .insert(userEvent)
+    .values({
+      id: `ws-${ue(event.transaction.hash, event.log.logIndex)}`,
+      user,
+      kind: "WALLET_SPEND",
+      timestamp: event.block.timestamp,
+      meta: JSON.stringify({ target, amount: amount.toString(), selector }),
+    })
+    .onConflictDoNothing();
+});
+
+ponder.on("UserWallet:LimitsSet", async ({ event, context }) => {
+  const { user, dailyLimit, monthlyLimit } = event.args;
+
+  await context.db
+    .insert(walletLimits)
+    .values({
+      id: user,
+      dailyLimit,
+      monthlyLimit,
+      updatedAt: event.block.timestamp,
+    })
+    .onConflictDoUpdate({
+      dailyLimit,
+      monthlyLimit,
+      updatedAt: event.block.timestamp,
+    });
+});
+
+ponder.on("UserWallet:Deposited", async ({ event, context }) => {
+  const { user, amount, newBalance } = event.args;
+
+  await context.db
+    .insert(walletDeposit)
+    .values({
+      id: ue(event.transaction.hash, event.log.logIndex),
+      user,
+      amount,
+      newBalance,
+      timestamp: event.block.timestamp,
+    })
+    .onConflictDoNothing();
+
+  await context.db
+    .insert(userEvent)
+    .values({
+      id: `wd-${ue(event.transaction.hash, event.log.logIndex)}`,
+      user,
+      kind: "WALLET_DEPOSIT",
+      timestamp: event.block.timestamp,
+      meta: JSON.stringify({ amount: amount.toString() }),
+    })
+    .onConflictDoNothing();
+});
+
+ponder.on("UserWallet:Withdrew", async ({ event, context }) => {
+  const { user, amount, newBalance } = event.args;
+
+  await context.db
+    .insert(walletWithdraw)
+    .values({
+      id: ue(event.transaction.hash, event.log.logIndex),
+      user,
+      amount,
+      newBalance,
+      timestamp: event.block.timestamp,
+    })
+    .onConflictDoNothing();
+
+  await context.db
+    .insert(userEvent)
+    .values({
+      id: `ww-${ue(event.transaction.hash, event.log.logIndex)}`,
+      user,
+      kind: "WALLET_WITHDRAW",
+      timestamp: event.block.timestamp,
+      meta: JSON.stringify({ amount: amount.toString() }),
+    })
+    .onConflictDoNothing();
+});
+
+ponder.on("UserWallet:Credited", async ({ event, context }) => {
+  const { user, amount } = event.args;
+
+  await context.db
+    .insert(userEvent)
+    .values({
+      id: `wc-${ue(event.transaction.hash, event.log.logIndex)}`,
+      user,
+      kind: "WALLET_CREDITED",
+      timestamp: event.block.timestamp,
+      meta: JSON.stringify({ amount: amount.toString() }),
     })
     .onConflictDoNothing();
 });

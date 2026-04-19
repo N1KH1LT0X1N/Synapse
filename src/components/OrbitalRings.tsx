@@ -1,15 +1,15 @@
-import { useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
-import * as THREE from 'three'
+import { useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import * as THREE from "three";
 
 export default function OrbitalRings() {
-  const ring1 = useRef<THREE.Group>(null)
-  const ring2 = useRef<THREE.Group>(null)
+  const ring1 = useRef<THREE.Group>(null);
+  const ring2 = useRef<THREE.Group>(null);
 
   useFrame(() => {
-    if (ring1.current) ring1.current.rotation.z += 0.003
-    if (ring2.current) ring2.current.rotation.z -= 0.002
-  })
+    if (ring1.current) ring1.current.rotation.z += 0.003;
+    if (ring2.current) ring2.current.rotation.z -= 0.002;
+  });
 
   return (
     <>
@@ -35,5 +35,5 @@ export default function OrbitalRings() {
         </group>
       </group>
     </>
-  )
+  );
 }

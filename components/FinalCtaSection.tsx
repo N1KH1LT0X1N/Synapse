@@ -25,7 +25,7 @@ export function FinalCtaSection() {
           className="pointer-events-none absolute inset-x-0 bottom-0 h-[85%]"
           style={{
             background:
-              "radial-gradient(60% 80% at 50% 100%, rgba(255,107,0,0.55) 0%, rgba(241,7,163,0.45) 25%, rgba(123,47,247,0.35) 50%, rgba(0,0,0,0) 80%)"
+              "radial-gradient(60% 80% at 50% 100%, rgba(255,107,0,0.55) 0%, rgba(241,7,163,0.45) 25%, rgba(123,47,247,0.35) 50%, rgba(0,0,0,0) 80%)",
           }}
         />
 
@@ -35,7 +35,7 @@ export function FinalCtaSection() {
             style={{
               background:
                 "linear-gradient(180deg, rgba(200,220,255,0.9) 0%, rgba(140,170,255,0.55) 30%, rgba(120,140,255,0.2) 60%, rgba(0,0,0,0) 100%)",
-              filter: "blur(0.5px)"
+              filter: "blur(0.5px)",
             }}
           />
           <div
@@ -43,7 +43,7 @@ export function FinalCtaSection() {
             style={{
               background:
                 "radial-gradient(ellipse at top, rgba(160,190,255,0.45) 0%, rgba(100,130,240,0.18) 35%, rgba(0,0,0,0) 70%)",
-              filter: "blur(10px)"
+              filter: "blur(10px)",
             }}
           />
           <motion.div
@@ -53,7 +53,7 @@ export function FinalCtaSection() {
                 "conic-gradient(from 90deg at 50% 50%, rgba(255,255,255,0) 0deg, rgba(180,200,255,0.35) 180deg, rgba(255,255,255,0) 360deg)",
               borderRadius: "50%",
               filter: "blur(18px)",
-              mixBlendMode: "screen"
+              mixBlendMode: "screen",
             }}
             animate={{ rotate: [0, 360] }}
             transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
@@ -89,9 +89,8 @@ export function FinalCtaSection() {
             transition={{ duration: 0.7, ease: "easeOut", delay: 0.15 }}
             className="mt-6 max-w-xl text-[15px] leading-relaxed text-white/80 sm:text-base"
           >
-            Highly scalable, fast and secure decentralized platform for AI
-            model distribution, enterprise inference and permissionless
-            monetization.
+            Highly scalable, fast and secure decentralized platform for AI model
+            distribution, enterprise inference and permissionless monetization.
           </motion.p>
 
           <motion.div

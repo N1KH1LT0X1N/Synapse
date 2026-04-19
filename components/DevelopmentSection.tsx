@@ -14,7 +14,7 @@ export function DevelopmentSection() {
       bullets={[
         "On-chain attestation acts as the backbone for model provenance.",
         "Self-executing contracts settle inference payments on each call.",
-        "Distributed compute nodes scale horizontally with demand."
+        "Distributed compute nodes scale horizontally with demand.",
       ]}
     />
   );

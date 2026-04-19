@@ -83,3 +83,6 @@ packages/hardhat/deployments/hardhat
 docs/
 .venv-backend/
 
+RUNBOOK.md
+SECRETS_FOR_FRIEND.md
+.ipfs-mock/

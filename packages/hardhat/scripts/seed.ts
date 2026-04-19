@@ -28,9 +28,24 @@ async function main() {
   // 1. Mint 3 models under Alice.
   const mintFee = await modelNFT.mintFee();
   const models = [
-    { modelCID: "QmModelTextGen", metaCID: "QmMetaTextGen", pipeline: "text-generation", tags: ["nlp", "gpt-style"] },
-    { modelCID: "QmModelImgClf", metaCID: "QmMetaImgClf", pipeline: "image-classification", tags: ["vision", "cnn"] },
-    { modelCID: "QmModelSpeech", metaCID: "QmMetaSpeech", pipeline: "automatic-speech-recognition", tags: ["audio"] },
+    {
+      modelCID: "QmModelTextGen",
+      metaCID: "QmMetaTextGen",
+      pipeline: "text-generation",
+      tags: ["nlp", "gpt-style"],
+    },
+    {
+      modelCID: "QmModelImgClf",
+      metaCID: "QmMetaImgClf",
+      pipeline: "image-classification",
+      tags: ["vision", "cnn"],
+    },
+    {
+      modelCID: "QmModelSpeech",
+      metaCID: "QmMetaSpeech",
+      pipeline: "automatic-speech-recognition",
+      tags: ["audio"],
+    },
   ];
   for (let i = 0; i < models.length; i++) {
     const m = models[i];
@@ -52,13 +67,15 @@ async function main() {
   // 2. List all 3 with varied pricing.
   const pricings = [
     { ppIn: 1_000_000_000n, ppOut: 2_000_000_000n, subDay: 10_000_000_000n }, // text-gen
-    { ppIn: 500_000_000n, ppOut: 500_000_000n, subDay: 5_000_000_000n },      // img-clf
-    { ppIn: 3_000_000_000n, ppOut: 1_000_000_000n, subDay: 0n },              // speech (no sub)
+    { ppIn: 500_000_000n, ppOut: 500_000_000n, subDay: 5_000_000_000n }, // img-clf
+    { ppIn: 3_000_000_000n, ppOut: 1_000_000_000n, subDay: 0n }, // speech (no sub)
   ];
   for (let i = 0; i < pricings.length; i++) {
     const p = pricings[i];
     await (
-      await marketplace.connect(alice).list(BigInt(i + 1), p.ppIn, p.ppOut, p.subDay)
+      await marketplace
+        .connect(alice)
+        .list(BigInt(i + 1), p.ppIn, p.ppOut, p.subDay)
     ).wait();
     console.log(`  model ${i + 1} listed`);
   }
@@ -66,26 +83,32 @@ async function main() {
   // 3. Register 2 nodes.
   const minStake = await registry.MIN_STAKE();
   await (
-    await registry.connect(nodeA).registerNode(
-      "https://node-a.synapse.demo",
-      [tag("text-generation"), tag("image-classification")],
-      { value: minStake }
-    )
+    await registry
+      .connect(nodeA)
+      .registerNode(
+        "https://node-a.synapse.demo",
+        [tag("text-generation"), tag("image-classification")],
+        { value: minStake }
+      )
   ).wait();
   console.log(`  nodeA registered (${await nodeA.getAddress()})`);
 
   await (
-    await registry.connect(nodeB).registerNode(
-      "https://node-b.synapse.demo",
-      [tag("text-generation"), tag("automatic-speech-recognition")],
-      { value: minStake * 2n }
-    )
+    await registry
+      .connect(nodeB)
+      .registerNode(
+        "https://node-b.synapse.demo",
+        [tag("text-generation"), tag("automatic-speech-recognition")],
+        { value: minStake * 2n }
+      )
   ).wait();
   console.log(`  nodeB registered (${await nodeB.getAddress()})`);
 
   // 4. Grant EARLY_ADOPTER to first few demo wallets.
   for (const s of [alice, bob, charlie]) {
-    await (await badges.connect(deployer).awardEarlyAdopter(await s.getAddress())).wait();
+    await (
+      await badges.connect(deployer).awardEarlyAdopter(await s.getAddress())
+    ).wait();
   }
   console.log("  3 EARLY_ADOPTER badges granted");
 

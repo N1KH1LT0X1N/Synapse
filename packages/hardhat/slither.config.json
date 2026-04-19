@@ -5,7 +5,5 @@
   "disable_color": false,
   "hardhat_ignore_compile": false,
   "legacy_ast": false,
-  "solc_remaps": [
-    "@openzeppelin=node_modules/@openzeppelin"
-  ]
+  "solc_remaps": ["@openzeppelin=node_modules/@openzeppelin"]
 }

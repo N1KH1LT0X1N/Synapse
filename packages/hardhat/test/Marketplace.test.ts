@@ -13,7 +13,10 @@
 
 import { expect } from "chai";
 import { ethers } from "hardhat";
-import { loadFixture, time } from "@nomicfoundation/hardhat-toolbox/network-helpers";
+import {
+  loadFixture,
+  time,
+} from "@nomicfoundation/hardhat-toolbox/network-helpers";
 import { deployAll, mintListAndRegisterNode, tag } from "./fixtures";
 
 describe("Marketplace", () => {
@@ -23,7 +26,9 @@ describe("Marketplace", () => {
       const mintFee = await d.modelNFT.mintFee();
       await d.modelNFT
         .connect(d.alice)
-        .mintModel("Q", "Q", tag("p"), tag("t"), tag("MIT"), [], { value: mintFee });
+        .mintModel("Q", "Q", tag("p"), tag("t"), tag("MIT"), [], {
+          value: mintFee,
+        });
       await expect(
         d.marketplace.connect(d.alice).list(1n, 0n, 0n, 0n)
       ).to.be.revertedWithCustomError(d.marketplace, "MP_ZeroPriceNotAllowed");
@@ -102,7 +107,9 @@ describe("Marketplace", () => {
         .connect(d.alice)
         .list(tokenId, 100_000_000_000n, 100_000_000_000n, 10_000_000_000n);
 
-      const bobEthBefore = await ethers.provider.getBalance(await d.bob.getAddress());
+      const bobEthBefore = await ethers.provider.getBalance(
+        await d.bob.getAddress()
+      );
       await (
         await d.marketplace
           .connect(d.nodeA)
@@ -157,7 +164,9 @@ describe("Marketplace", () => {
       // collab A: 2723 * 3333 / 10000 = 907; B: 907; C: 2723 * 3334 / 10000 = 907.
       // distributed = 907*3 = 2721. dust = 2.
       // dust credited to NFT owner Alice.
-      const aliceBal = await d.marketplace.pendingWithdrawals(await d.alice.getAddress());
+      const aliceBal = await d.marketplace.pendingWithdrawals(
+        await d.alice.getAddress()
+      );
       expect(aliceBal).to.equal(2n);
 
       // Invariant: sum of all pendingWithdrawals credits == charged.
@@ -168,7 +177,9 @@ describe("Marketplace", () => {
         d.marketplace.pendingWithdrawals(await d.nodeA.getAddress()),
         d.marketplace.pendingWithdrawals(await d.treasury.getAddress()),
       ]);
-      expect(charlieB + nodeBB + nodeCB + nodeAB + treasB + aliceBal).to.equal(3300n);
+      expect(charlieB + nodeBB + nodeCB + nodeAB + treasB + aliceBal).to.equal(
+        3300n
+      );
     });
 
     it("subscriber must send zero msg.value on purchaseInference", async () => {
@@ -178,17 +189,26 @@ describe("Marketplace", () => {
       // Subscribe 1 day.
       const subCost = 1n * 10_000_000_000n;
       await (
-        await d.marketplace.connect(d.bob).subscribe(tokenId, 1, { value: subCost })
+        await d.marketplace
+          .connect(d.bob)
+          .subscribe(tokenId, 1, { value: subCost })
       ).wait();
 
       // Try to purchase with msg.value > 0 during active sub → revert.
       await expect(
-        d.marketplace.connect(d.bob).purchaseInference(tokenId, 10, { value: 1n })
-      ).to.be.revertedWithCustomError(d.marketplace, "MP_SubscriberMustPayZero");
+        d.marketplace
+          .connect(d.bob)
+          .purchaseInference(tokenId, 10, { value: 1n })
+      ).to.be.revertedWithCustomError(
+        d.marketplace,
+        "MP_SubscriberMustPayZero"
+      );
 
       // Now with value=0 → succeeds, zero-cost session.
       await expect(
-        d.marketplace.connect(d.bob).purchaseInference(tokenId, 10, { value: 0n })
+        d.marketplace
+          .connect(d.bob)
+          .purchaseInference(tokenId, 10, { value: 0n })
       ).to.emit(d.marketplace, "InferenceRequested");
     });
 
@@ -214,7 +234,10 @@ describe("Marketplace", () => {
         d.marketplace
           .connect(d.nodeA)
           .settleInference(sessionId, 1, 1, 1, ethers.ZeroHash)
-      ).to.be.revertedWithCustomError(d.marketplace, "MP_SessionAlreadySettled");
+      ).to.be.revertedWithCustomError(
+        d.marketplace,
+        "MP_SessionAlreadySettled"
+      );
     });
 
     it("only the selected node can settle", async () => {
@@ -260,7 +283,9 @@ describe("Marketplace", () => {
 
       // Anyone can reclaim now; escrow credits back to Bob's wallet.
       const balBefore = await d.wallet.balance(await d.bob.getAddress());
-      await (await d.marketplace.connect(d.charlie).reclaimExpiredSession(sessionId)).wait();
+      await (
+        await d.marketplace.connect(d.charlie).reclaimExpiredSession(sessionId)
+      ).wait();
       const balAfter = await d.wallet.balance(await d.bob.getAddress());
       expect(balAfter - balBefore).to.equal(ceiling);
     });
@@ -275,14 +300,20 @@ describe("Marketplace", () => {
           .connect(d.bob)
           .subscribe(tokenId, 10, { value: 10n * 10_000_000_000n })
       ).wait();
-      const e1 = await d.marketplace.subscriptionExpiry(tokenId, await d.bob.getAddress());
+      const e1 = await d.marketplace.subscriptionExpiry(
+        tokenId,
+        await d.bob.getAddress()
+      );
 
       await (
         await d.marketplace
           .connect(d.bob)
           .subscribe(tokenId, 5, { value: 5n * 10_000_000_000n })
       ).wait();
-      const e2 = await d.marketplace.subscriptionExpiry(tokenId, await d.bob.getAddress());
+      const e2 = await d.marketplace.subscriptionExpiry(
+        tokenId,
+        await d.bob.getAddress()
+      );
 
       expect(e2 - e1).to.equal(5n * 86400n);
     });
@@ -310,7 +341,9 @@ describe("Marketplace", () => {
       // Purchase → open session created → counter bumps to 1.
       const ceiling = 100n * 3_000_000_000n;
       await (
-        await d.marketplace.connect(d.bob).purchaseInference(tokenId, 100, { value: ceiling })
+        await d.marketplace
+          .connect(d.bob)
+          .purchaseInference(tokenId, 100, { value: ceiling })
       ).wait();
       expect((await d.registry.node(nodeAddr)).openSessions).to.equal(1n);
 
@@ -327,7 +360,9 @@ describe("Marketplace", () => {
 
       const ceiling = 100n * 3_000_000_000n;
       const rc = await (
-        await d.marketplace.connect(d.bob).purchaseInference(tokenId, 100, { value: ceiling })
+        await d.marketplace
+          .connect(d.bob)
+          .purchaseInference(tokenId, 100, { value: ceiling })
       ).wait();
       const sid = rc!.logs
         .map((l) => d.marketplace.interface.parseLog(l as any))
@@ -354,18 +389,24 @@ describe("Marketplace", () => {
 
       const ceiling = 100n * 3_000_000_000n;
       await (
-        await d.marketplace.connect(d.bob).purchaseInference(tokenId, 100, { value: ceiling })
+        await d.marketplace
+          .connect(d.bob)
+          .purchaseInference(tokenId, 100, { value: ceiling })
       ).wait();
 
       // Fast-forward past SESSION_TIMEOUT (1 hour) and reclaim.
       const rc = await d.marketplace.interface;
       void rc; // silence
       const sid = (
-        await d.marketplace.queryFilter(d.marketplace.filters.InferenceRequested())
+        await d.marketplace.queryFilter(
+          d.marketplace.filters.InferenceRequested()
+        )
       ).slice(-1)[0].args.sessionId;
 
       await time.increase(3601);
-      await (await d.marketplace.connect(d.bob).reclaimExpiredSession(sid)).wait();
+      await (
+        await d.marketplace.connect(d.bob).reclaimExpiredSession(sid)
+      ).wait();
       expect((await d.registry.node(nodeAddr)).openSessions).to.equal(0n);
 
       await expect(d.registry.connect(d.nodeA).deregister()).to.emit(
@@ -379,16 +420,18 @@ describe("Marketplace", () => {
     it("setFees enforces absolute cap MAX_FEE_SUM_BPS", async () => {
       const d = await loadFixture(deployAll);
       // 4000 total > 3000 absolute cap — rejected regardless of delta.
-      await expect(d.marketplace.connect(d.owner).setFees(2000, 2000)).to.be
-        .revertedWithCustomError(d.marketplace, "MP_FeeTooHigh");
+      await expect(
+        d.marketplace.connect(d.owner).setFees(2000, 2000)
+      ).to.be.revertedWithCustomError(d.marketplace, "MP_FeeTooHigh");
     });
 
     it("setFees rejects per-call delta > MAX_FEE_DELTA_BPS", async () => {
       const d = await loadFixture(deployAll);
       // Current fees: protocol=250, node=1500. Try protocol 250 → 500 (+250 bps, +1.5pp) —
       // exceeds +1pp cap → MP_FeeJumpTooLarge.
-      await expect(d.marketplace.connect(d.owner).setFees(500, 1500)).to.be
-        .revertedWithCustomError(d.marketplace, "MP_FeeJumpTooLarge");
+      await expect(
+        d.marketplace.connect(d.owner).setFees(500, 1500)
+      ).to.be.revertedWithCustomError(d.marketplace, "MP_FeeJumpTooLarge");
     });
 
     it("setFees allows exact +MAX_FEE_DELTA_BPS increase per call (soft timelock)", async () => {
@@ -398,7 +441,8 @@ describe("Marketplace", () => {
         .to.emit(d.marketplace, "FeesChanged")
         .withArgs(250, 1500, 350, 1500, await d.owner.getAddress());
       // Subsequent call 350 → 450 also fine.
-      await expect(d.marketplace.connect(d.owner).setFees(450, 1500)).to.not.be.reverted;
+      await expect(d.marketplace.connect(d.owner).setFees(450, 1500)).to.not.be
+        .reverted;
       expect(await d.marketplace.protocolFeeBps()).to.equal(450);
     });
 
@@ -413,7 +457,9 @@ describe("Marketplace", () => {
 
     it("non-owner cannot pause", async () => {
       const d = await loadFixture(deployAll);
-      await expect(d.marketplace.connect(d.bob).pause()).to.be.revertedWithCustomError(
+      await expect(
+        d.marketplace.connect(d.bob).pause()
+      ).to.be.revertedWithCustomError(
         d.marketplace,
         "OwnableUnauthorizedAccount"
       );
@@ -436,7 +482,9 @@ describe("Marketplace", () => {
 
       // list/subscribe/purchase blocked.
       await expect(
-        d.marketplace.connect(d.bob).purchaseInference(tokenId, 10, { value: 1n })
+        d.marketplace
+          .connect(d.bob)
+          .purchaseInference(tokenId, 10, { value: 1n })
       ).to.be.revertedWithCustomError(d.marketplace, "EnforcedPause");
 
       // settle allowed.

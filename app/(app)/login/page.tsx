@@ -43,7 +43,9 @@ function LoginInner() {
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#7b2ff7] via-[#f107a3] to-[#ff6b00]">
             <Wallet size={20} />
           </div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight">Connect to Synapse</h1>
+          <h1 className="font-display text-2xl font-semibold tracking-tight">
+            Connect to Synapse
+          </h1>
           <p className="mt-1 text-sm text-white/55">
             One wallet is your account, your inventory and your billing.
           </p>
@@ -53,7 +55,7 @@ function LoginInner() {
           {[
             { name: "MetaMask", color: "from-[#f97316] to-[#ea580c]" },
             { name: "WalletConnect", color: "from-[#3b82f6] to-[#1d4ed8]" },
-            { name: "Coinbase Wallet", color: "from-[#2563eb] to-[#1e3a8a]" }
+            { name: "Coinbase Wallet", color: "from-[#2563eb] to-[#1e3a8a]" },
           ].map((w) => (
             <button
               key={w.name}
@@ -62,10 +64,14 @@ function LoginInner() {
               className="group flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 transition hover:border-white/20 hover:bg-white/[0.06] disabled:opacity-60"
             >
               <span className="flex items-center gap-3 text-sm text-white">
-                <span className={`h-7 w-7 rounded-md bg-gradient-to-br ${w.color}`} />
+                <span
+                  className={`h-7 w-7 rounded-md bg-gradient-to-br ${w.color}`}
+                />
                 {w.name}
               </span>
-              <span className="text-xs text-white/45 group-hover:text-white">→</span>
+              <span className="text-xs text-white/45 group-hover:text-white">
+                →
+              </span>
             </button>
           ))}
         </div>
@@ -83,7 +89,12 @@ function LoginInner() {
 
         <p className="mt-5 text-center text-[11px] text-white/40">
           Don&apos;t have a wallet? Try{" "}
-          <a className="text-white/70 underline" href="https://metamask.io" target="_blank" rel="noreferrer">
+          <a
+            className="text-white/70 underline"
+            href="https://metamask.io"
+            target="_blank"
+            rel="noreferrer"
+          >
             MetaMask
           </a>{" "}
           or{" "}

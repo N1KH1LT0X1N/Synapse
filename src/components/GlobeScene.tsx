@@ -1,17 +1,17 @@
-import { useRef } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
-import * as THREE from 'three'
-import StarField from './StarField'
-import GlobeDots from './GlobeDots'
-import OrbitalRings from './OrbitalRings'
-import ArcLine from './ArcLine'
+import { useRef } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import * as THREE from "three";
+import StarField from "./StarField";
+import GlobeDots from "./GlobeDots";
+import OrbitalRings from "./OrbitalRings";
+import ArcLine from "./ArcLine";
 
 function SpinningGlobe() {
-  const globeRef = useRef<THREE.Group>(null)
+  const globeRef = useRef<THREE.Group>(null);
 
   useFrame(() => {
-    if (globeRef.current) globeRef.current.rotation.y += 0.0018
-  })
+    if (globeRef.current) globeRef.current.rotation.y += 0.0018;
+  });
 
   return (
     <group ref={globeRef} rotation={[0.2, 0, 0]}>
@@ -20,14 +20,14 @@ function SpinningGlobe() {
       <ArcLine start={[35, 139]} end={[37, -122]} duration={3.2} delay={1.5} />
       <ArcLine start={[-33, 151]} end={[1, 103]} duration={2.8} delay={2.5} />
     </group>
-  )
+  );
 }
 
 export default function GlobeScene() {
   return (
     <Canvas
       camera={{ position: [0, 0, 2.8], fov: 45 }}
-      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+      style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
       gl={{ antialias: true, alpha: true }}
       frameloop="always"
       onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
@@ -43,5 +43,5 @@ export default function GlobeScene() {
         <OrbitalRings />
       </group>
     </Canvas>
-  )
+  );
 }

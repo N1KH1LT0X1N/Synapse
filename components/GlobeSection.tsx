@@ -18,7 +18,7 @@ export function GlobeSection() {
         className="pointer-events-none absolute inset-x-0 top-1/2 -z-10 h-[60%] -translate-y-1/2"
         style={{
           background:
-            "radial-gradient(50% 40% at 50% 50%, rgba(74,168,255,0.18) 0%, rgba(0,0,0,0) 70%)"
+            "radial-gradient(50% 40% at 50% 50%, rgba(74,168,255,0.18) 0%, rgba(0,0,0,0) 70%)",
         }}
       />
 

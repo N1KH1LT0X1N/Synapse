@@ -7,7 +7,7 @@ import { shortAddress } from "@/lib/wallet";
 export function Panel({
   children,
   className = "",
-  bracket = false
+  bracket = false,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -33,7 +33,7 @@ export function Panel({
 export function SectionTitle({
   title,
   hint,
-  right
+  right,
 }: {
   title: string;
   hint?: string;
@@ -56,7 +56,7 @@ export function AddressChip({
   address,
   chars = 4,
   withCopy = true,
-  className = ""
+  className = "",
 }: {
   address: string;
   chars?: number;
@@ -88,7 +88,7 @@ export function AddressChip({
 
 export function Pill({
   children,
-  tone = "neutral"
+  tone = "neutral",
 }: {
   children: React.ReactNode;
   tone?: "neutral" | "success" | "warn" | "danger" | "info" | "brand";
@@ -99,7 +99,7 @@ export function Pill({
     warn: "border-amber-400/20 bg-amber-400/10 text-amber-300",
     danger: "border-red-500/20 bg-red-500/10 text-red-300",
     info: "border-sky-500/20 bg-sky-500/10 text-sky-300",
-    brand: "border-fuchsia-500/30 bg-fuchsia-500/10 text-fuchsia-200"
+    brand: "border-fuchsia-500/30 bg-fuchsia-500/10 text-fuchsia-200",
   };
   return (
     <span
@@ -114,7 +114,7 @@ export function StatCard({
   label,
   value,
   sub,
-  accent
+  accent,
 }: {
   label: string;
   value: React.ReactNode;
@@ -123,7 +123,9 @@ export function StatCard({
 }) {
   return (
     <div className="rounded-xl border border-white/[0.06] bg-[#0d0d10] p-4">
-      <div className="text-[11px] uppercase tracking-wider text-white/45">{label}</div>
+      <div className="text-[11px] uppercase tracking-wider text-white/45">
+        {label}
+      </div>
       <div className="mt-1 font-display text-2xl font-semibold tracking-tight text-white">
         {value}
       </div>

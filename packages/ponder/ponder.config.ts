@@ -9,6 +9,7 @@ import MarketplaceDeployment from "./abis/Marketplace.json" with { type: "json" 
 import ComputeRegistryDeployment from "./abis/ComputeRegistry.json" with { type: "json" };
 import ReputationDeployment from "./abis/Reputation.json" with { type: "json" };
 import BadgeSBTDeployment from "./abis/BadgeSBT.json" with { type: "json" };
+import UserWalletDeployment from "./abis/UserWallet.json" with { type: "json" };
 
 // ---------------------------------------------------------------------------
 // Env helpers — fail loudly if a required var is missing. Silent defaults
@@ -29,11 +30,7 @@ const MARKETPLACE = required("MARKETPLACE_ADDRESS") as `0x${string}`;
 const COMPUTE_REGISTRY = required("COMPUTE_REGISTRY_ADDRESS") as `0x${string}`;
 const REPUTATION = required("REPUTATION_ADDRESS") as `0x${string}`;
 const BADGE_SBT = required("BADGE_SBT_ADDRESS") as `0x${string}`;
-
-// UserWallet deliberately NOT indexed: it only emits `Withdrawable` /
-// `Withdrew` which the UI can derive from `Distributed`. Adding it doubles
-// event throughput for no user-visible gain. Re-enable later if the profile
-// page needs per-withdrawal rows.
+const USER_WALLET = required("USER_WALLET_ADDRESS") as `0x${string}`;
 
 export default createConfig({
   chains: {
@@ -68,6 +65,12 @@ export default createConfig({
       abi: BadgeSBTDeployment.abi,
       chain: "sepolia",
       address: BADGE_SBT,
+      startBlock: START_BLOCK,
+    },
+    UserWallet: {
+      abi: UserWalletDeployment.abi,
+      chain: "sepolia",
+      address: USER_WALLET,
       startBlock: START_BLOCK,
     },
   },

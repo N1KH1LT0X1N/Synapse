@@ -13,11 +13,11 @@ Produced by `packages/hardhat/scripts/export-abis.ts`. The same script ALSO writ
 
 ### What's here
 
-| File | Purpose | When it updates |
-|---|---|---|
-| `abis/<ContractName>.json` | Raw Solidity ABI for each of the 6 contracts | Whenever contracts change + Person A runs export |
-| `abis/addresses.<network>.json` | `{ ContractName: "0x..." }` map per deployed network | Whenever Person A deploys |
-| `abis/index.ts` | Barrel import for TS consumers (ponder + Next.js) | Regenerated on every export run |
+| File                            | Purpose                                              | When it updates                                  |
+| ------------------------------- | ---------------------------------------------------- | ------------------------------------------------ |
+| `abis/<ContractName>.json`      | Raw Solidity ABI for each of the 6 contracts         | Whenever contracts change + Person A runs export |
+| `abis/addresses.<network>.json` | `{ ContractName: "0x..." }` map per deployed network | Whenever Person A deploys                        |
+| `abis/index.ts`                 | Barrel import for TS consumers (ponder + Next.js)    | Regenerated on every export run                  |
 
 ### How to consume
 

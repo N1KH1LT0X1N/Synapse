@@ -194,3 +194,53 @@ export const badge = onchainTable(
   }),
   (t) => ({ idxUser: index().on(t.user) })
 );
+
+// ---------- UserWallet (SCHEMA 0.3.0) ----------
+
+export const walletSpend = onchainTable(
+  "walletSpend",
+  (t) => ({
+    id: t.text().primaryKey(), // `${txHash}-${logIndex}`
+    user: t.hex().notNull(),
+    target: t.hex().notNull(),
+    amount: t.bigint().notNull(),
+    selector: t.text().notNull(), // 4-byte selector hex, e.g. "0x12345678"
+    newBalance: t.bigint().notNull(),
+    timestamp: t.bigint().notNull(),
+  }),
+  (t) => ({
+    idxUser: index().on(t.user),
+    idxTarget: index().on(t.target),
+  })
+);
+
+export const walletDeposit = onchainTable(
+  "walletDeposit",
+  (t) => ({
+    id: t.text().primaryKey(), // `${txHash}-${logIndex}`
+    user: t.hex().notNull(),
+    amount: t.bigint().notNull(),
+    newBalance: t.bigint().notNull(),
+    timestamp: t.bigint().notNull(),
+  }),
+  (t) => ({ idxUser: index().on(t.user) })
+);
+
+export const walletWithdraw = onchainTable(
+  "walletWithdraw",
+  (t) => ({
+    id: t.text().primaryKey(), // `${txHash}-${logIndex}`
+    user: t.hex().notNull(),
+    amount: t.bigint().notNull(),
+    newBalance: t.bigint().notNull(),
+    timestamp: t.bigint().notNull(),
+  }),
+  (t) => ({ idxUser: index().on(t.user) })
+);
+
+export const walletLimits = onchainTable("walletLimits", (t) => ({
+  id: t.hex().primaryKey(), // user address (upserted)
+  dailyLimit: t.bigint().notNull(),
+  monthlyLimit: t.bigint().notNull(),
+  updatedAt: t.bigint().notNull(),
+}));

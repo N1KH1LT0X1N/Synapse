@@ -29,7 +29,13 @@ import {
   EyeOff
 } from "lucide-react";
 import { useNodes, type PlatformNode } from "@/lib/platform";
-import { Panel, SectionTitle, AddressChip, Pill, StatCard } from "@/components/app-shell/ui";
+import {
+  Panel,
+  SectionTitle,
+  AddressChip,
+  Pill,
+  StatCard,
+} from "@/components/app-shell/ui";
 
 type ConsumerSortKey = "success" | "latency" | "calls";
 type OperatorSortKey = ConsumerSortKey | "stake" | "uptime" | "earned";
@@ -90,7 +96,7 @@ export default function NodesPage() {
       success: (n) => n.successPct,
       latency: (n) => n.medianLatencyMs,
       calls: (n) => n.totalCalls,
-      earned: (n) => n.earnedEth ?? 0
+      earned: (n) => n.earnedEth ?? 0,
     };
     return [...filtered].sort((a, b) => {
       const va = map[sort](a);
@@ -117,7 +123,13 @@ export default function NodesPage() {
       >
         <span className="inline-flex items-center gap-1">
           {label}
-          {active ? (dir === "asc" ? <ChevronUp size={10} /> : <ChevronDown size={10} />) : null}
+          {active ? (
+            dir === "asc" ? (
+              <ChevronUp size={10} />
+            ) : (
+              <ChevronDown size={10} />
+            )
+          ) : null}
         </span>
       </th>
     );

@@ -1,0 +1,16 @@
+.next
+.venv
+.hf-cache
+.hf-cache-*
+.ipfs-mock
+node_modules
+dist
+build
+coverage
+typechain-types
+artifacts
+cache
+deployments
+*.log
+*.tmp
+__pycache__

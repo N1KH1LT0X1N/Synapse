@@ -6,9 +6,16 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useState
+  useState,
 } from "react";
-import { createPublicClient, createWalletClient, custom, http, formatEther, type Address } from "viem";
+import {
+  createPublicClient,
+  createWalletClient,
+  custom,
+  http,
+  formatEther,
+  type Address,
+} from "viem";
 import { sepolia } from "viem/chains";
 
 // ------------------------------------------------------------------
@@ -61,7 +68,7 @@ const publicClient = createPublicClient({
   transport: http(
     process.env.NEXT_PUBLIC_SEPOLIA_RPC ??
       "https://eth-sepolia.g.alchemy.com/v2/Y2muOags1SPSDOHeWaF9T"
-  )
+  ),
 });
 
 function b64url(s: string): string {
@@ -135,13 +142,16 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
         "No Ethereum wallet detected. Install MetaMask or a compatible wallet extension."
       );
     }
-    const wallet = createWalletClient({ chain: sepolia, transport: custom(eth) });
+    const wallet = createWalletClient({
+      chain: sepolia,
+      transport: custom(eth),
+    });
     const [addr] = await wallet.requestAddresses();
     // Try to switch to Sepolia; users can dismiss (chain-id mismatch still useful for read).
     try {
       await eth.request?.({
         method: "wallet_switchEthereumChain",
-        params: [{ chainId: "0xaa36a7" }]
+        params: [{ chainId: "0xaa36a7" }],
       });
     } catch {
       /* ignore — user may cancel */
@@ -183,7 +193,9 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       (typeof window !== "undefined" ? window.location.host : "localhost:3000");
     const uri =
       process.env.NEXT_PUBLIC_SIWE_URI ??
-      (typeof window !== "undefined" ? window.location.origin : "http://localhost:3000");
+      (typeof window !== "undefined"
+        ? window.location.origin
+        : "http://localhost:3000");
 
     const nonce = Math.random().toString(36).slice(2, 14);
     const issuedAt = new Date(now).toISOString();
@@ -198,14 +210,17 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       chainId: 11155111,
       nonce,
       issuedAt,
-      expirationTime
+      expirationTime,
     });
     const message = msg.prepareMessage();
 
-    const wallet = createWalletClient({ chain: sepolia, transport: custom(eth) });
+    const wallet = createWalletClient({
+      chain: sepolia,
+      transport: custom(eth),
+    });
     const signature = await wallet.signMessage({
       account: address as Address,
-      message
+      message,
     });
 
     const tok: SiweToken = { address, message, signature, issuedAt: now };
@@ -226,7 +241,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       connect,
       disconnect,
       siwe,
-      getSiwe
+      getSiwe,
     }),
     [address, balanceEth, chainId, connect, disconnect, siwe, getSiwe]
   );
@@ -240,7 +255,10 @@ export function useWallet(): WalletState {
   return v;
 }
 
-export function shortAddress(addr: string | null | undefined, chars = 4): string {
+export function shortAddress(
+  addr: string | null | undefined,
+  chars = 4
+): string {
   if (!addr) return "";
   return `${addr.slice(0, 2 + chars)}…${addr.slice(-chars)}`;
 }

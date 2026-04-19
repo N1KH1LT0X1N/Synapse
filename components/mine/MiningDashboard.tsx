@@ -15,7 +15,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Pickaxe, Cpu, Zap, Pause, Play, Trophy, Share2 } from "lucide-react";
 import { keccak256, stringToBytes, toHex } from "viem";
-import { Panel, Pill, SectionTitle, AddressChip, StatCard } from "@/components/app-shell/ui";
+import {
+  Panel,
+  Pill,
+  SectionTitle,
+  AddressChip,
+  StatCard,
+} from "@/components/app-shell/ui";
 import { useWallet } from "@/lib/wallet";
 import { useLiveInferences, usePlatformStats } from "@/lib/platform";
 
@@ -132,7 +138,9 @@ export function MiningDashboard() {
   const { address } = useWallet();
   const [difficulty, setDifficulty] = useState<number>(18); // zero bits
   const [workerCount, setWorkerCount] = useState<number>(
-    typeof navigator !== "undefined" ? Math.min(4, Math.max(1, navigator.hardwareConcurrency || 2)) : 2
+    typeof navigator !== "undefined"
+      ? Math.min(4, Math.max(1, navigator.hardwareConcurrency || 2))
+      : 2
   );
   const [mining, setMining] = useState(false);
   const [hashrate, setHashrate] = useState(0); // H/s across all workers
@@ -143,7 +151,10 @@ export function MiningDashboard() {
   const { data: stats } = usePlatformStats(6000);
 
   const workersRef = useRef<Worker[]>([]);
-  const hashCounterRef = useRef<{ n: number; t: number }>({ n: 0, t: performance.now() });
+  const hashCounterRef = useRef<{ n: number; t: number }>({
+    n: 0,
+    t: performance.now(),
+  });
   const currentJobRef = useRef<Job | null>(null);
 
   useEffect(() => {
@@ -178,7 +189,12 @@ export function MiningDashboard() {
     for (let i = 0; i < n; i++) {
       const w = makeWorker();
       w.onmessage = (e: MessageEvent) => {
-        const msg = e.data as { type: string; hashes: number; found: { nonce: number; hash: number } | null; challenge: string };
+        const msg = e.data as {
+          type: string;
+          hashes: number;
+          found: { nonce: number; hash: number } | null;
+          challenge: string;
+        };
         if (msg.type === "tick") {
           hashCounterRef.current.n += msg.hashes;
           if (msg.found) {
@@ -186,7 +202,7 @@ export function MiningDashboard() {
               nonce: msg.found.nonce,
               hash: msg.found.hash,
               challenge: msg.challenge,
-              ts: Date.now()
+              ts: Date.now(),
             };
             setFound((prev) => {
               const next = [rec, ...prev].slice(0, 50);
@@ -194,7 +210,8 @@ export function MiningDashboard() {
               return next;
             });
             // Credits scale with difficulty (exponential reward).
-            const reward = Math.round(Math.pow(2, Math.max(0, difficulty - 16)) * 10) / 10;
+            const reward =
+              Math.round(Math.pow(2, Math.max(0, difficulty - 16)) * 10) / 10;
             const key = address?.toLowerCase() || "anon";
             setCredits((prev) => {
               const next = { ...prev, [key]: (prev[key] || 0) + reward };
@@ -251,7 +268,10 @@ export function MiningDashboard() {
   const myKey = address?.toLowerCase() || "anon";
   const myCredits = credits[myKey] || 0;
   const leaderboard = useMemo(
-    () => Object.entries(credits).sort((a, b) => b[1] - a[1]).slice(0, 8),
+    () =>
+      Object.entries(credits)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8),
     [credits]
   );
 
@@ -266,7 +286,7 @@ export function MiningDashboard() {
       const eth = window.ethereum;
       const sig = await eth.request({
         method: "personal_sign",
-        params: [toHex(stringToBytes(msg)), address]
+        params: [toHex(stringToBytes(msg)), address],
       });
       alert(`Claim signed.\n\nhash = ${keccak256(stringToBytes(msg + sig))}`);
     } catch (e) {
@@ -288,12 +308,17 @@ export function MiningDashboard() {
                   Proof-of-Inference Mining
                 </h1>
                 <p className="mt-0.5 text-xs text-white/55">
-                  Spin your CPU to verify inference sessions and earn Synapse credits.
+                  Spin your CPU to verify inference sessions and earn Synapse
+                  credits.
                 </p>
               </div>
             </div>
             <Pill tone={mining ? "success" : "neutral"}>
-              <span className={`mr-1 inline-block h-1.5 w-1.5 rounded-full ${mining ? "bg-emerald-400 animate-pulse" : "bg-white/50"}`} />
+              <span
+                className={`mr-1 inline-block h-1.5 w-1.5 rounded-full ${
+                  mining ? "bg-emerald-400 animate-pulse" : "bg-white/50"
+                }`}
+              />
               {mining ? "mining" : "idle"}
             </Pill>
           </div>
@@ -302,7 +327,11 @@ export function MiningDashboard() {
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           <StatCard
             label="Hashrate"
-            value={hashrate >= 1e6 ? `${(hashrate / 1e6).toFixed(2)} MH/s` : `${(hashrate / 1e3).toFixed(1)} kH/s`}
+            value={
+              hashrate >= 1e6
+                ? `${(hashrate / 1e6).toFixed(2)} MH/s`
+                : `${(hashrate / 1e3).toFixed(1)} kH/s`
+            }
             sub={mining ? `${workersRef.current.length} workers` : "paused"}
             accent={mining ? "up" : undefined}
           />
@@ -352,7 +381,9 @@ export function MiningDashboard() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
               <div className="mb-2 flex items-center justify-between text-xs">
-                <span className="text-white/55">Difficulty (leading zero bits)</span>
+                <span className="text-white/55">
+                  Difficulty (leading zero bits)
+                </span>
                 <span className="font-mono text-white">{difficulty}</span>
               </div>
               <input
@@ -364,7 +395,8 @@ export function MiningDashboard() {
                 className="w-full accent-amber-500"
               />
               <div className="mt-1 font-mono text-[10px] text-white/45">
-                expected attempts / share ≈ 2^{difficulty} = {(2 ** difficulty).toLocaleString()}
+                expected attempts / share ≈ 2^{difficulty} ={" "}
+                {(2 ** difficulty).toLocaleString()}
               </div>
             </div>
             <div>
@@ -382,7 +414,10 @@ export function MiningDashboard() {
                 disabled={mining}
               />
               <div className="mt-1 font-mono text-[10px] text-white/45">
-                browser cores available: {typeof navigator !== "undefined" ? navigator.hardwareConcurrency ?? "?" : "?"}
+                browser cores available:{" "}
+                {typeof navigator !== "undefined"
+                  ? navigator.hardwareConcurrency ?? "?"
+                  : "?"}
               </div>
             </div>
           </div>
@@ -416,15 +451,22 @@ export function MiningDashboard() {
           ) : (
             <ul className="divide-y divide-white/[0.05]">
               {found.slice(0, 20).map((f) => (
-                <li key={f.ts + "-" + f.nonce} className="flex items-center justify-between gap-3 py-2 text-xs">
+                <li
+                  key={f.ts + "-" + f.nonce}
+                  className="flex items-center justify-between gap-3 py-2 text-xs"
+                >
                   <div className="min-w-0">
                     <div className="truncate font-mono text-white">
                       nonce {f.nonce.toString(16)}
                     </div>
-                    <div className="truncate text-[10px] text-white/45">{f.challenge}</div>
+                    <div className="truncate text-[10px] text-white/45">
+                      {f.challenge}
+                    </div>
                   </div>
                   <div className="text-right">
-                    <div className="font-mono text-emerald-300">hash {f.hash.toString(16).padStart(8, "0")}</div>
+                    <div className="font-mono text-emerald-300">
+                      hash {f.hash.toString(16).padStart(8, "0")}
+                    </div>
                     <div className="text-[10px] text-white/45">
                       {Math.round((Date.now() - f.ts) / 1000)}s ago
                     </div>
@@ -444,7 +486,9 @@ export function MiningDashboard() {
             right={<Trophy size={14} className="text-amber-400" />}
           />
           {leaderboard.length === 0 ? (
-            <p className="text-xs text-white/45">Be the first miner in this browser.</p>
+            <p className="text-xs text-white/45">
+              Be the first miner in this browser.
+            </p>
           ) : (
             <ol className="space-y-2">
               {leaderboard.map(([addr, credit], i) => (
@@ -460,7 +504,9 @@ export function MiningDashboard() {
                       <span className="text-white/55">anon</span>
                     )}
                   </div>
-                  <span className="font-mono text-amber-300">{credit.toFixed(1)}</span>
+                  <span className="font-mono text-amber-300">
+                    {credit.toFixed(1)}
+                  </span>
                 </li>
               ))}
             </ol>
@@ -477,8 +523,11 @@ export function MiningDashboard() {
             <li>
               <span className="mr-2 font-mono text-amber-300">2.</span>
               Find a nonce such that{" "}
-              <code className="rounded bg-white/5 px-1">hash(sessionId ‖ nonce)</code> has{" "}
-              <code className="rounded bg-white/5 px-1">{difficulty}</code> leading zero bits.
+              <code className="rounded bg-white/5 px-1">
+                hash(sessionId ‖ nonce)
+              </code>{" "}
+              has <code className="rounded bg-white/5 px-1">{difficulty}</code>{" "}
+              leading zero bits.
             </li>
             <li>
               <span className="mr-2 font-mono text-amber-300">3.</span>

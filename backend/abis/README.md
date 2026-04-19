@@ -17,11 +17,11 @@ function in the backend, first make sure Hardhat emits it in the ABI; the next
 
 ### Function / event coverage (as of SCHEMA_VERSION 0.4.1)
 
-| Contract | Functions | Events |
-|---|---|---|
-| `ModelNFT` | `totalSupply`, `ownerOf`, `model` | `ModelMinted`, `VersionAdded`, `ModelTagged` |
-| `Marketplace` | `sessions`, `hasAccess`, `settleInference`, `purchaseInference`, `quote`, `list`, `pricing` | `ModelListed`, `Subscribed`, `InferenceRequested`, `InferenceSettled`, `Distributed`, `Withdrawable` |
-| `ComputeRegistry` | `node`, `selectNode`, `isActiveNode`, `registerNode`, `recordCall`, `deregister` | `NodeRegistered`, `NodeDeregistered`, `CallRecorded` |
-| `Reputation` | `hasUsed`, `onInferenceServed`, `rateModel`, `averageRating` | `ModelRated` |
-| `UserWallet` | `balance`, `deposit`, `withdraw`, `credit`, `spendAndCheck`, `limits` | — |
-| `BadgeSBT` | `has`, `checkAndAward`, `locked` | `BadgeAwarded`, `Locked` |
+| Contract          | Functions                                                                                   | Events                                                                                               |
+| ----------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `ModelNFT`        | `totalSupply`, `ownerOf`, `model`                                                           | `ModelMinted`, `VersionAdded`, `ModelTagged`                                                         |
+| `Marketplace`     | `sessions`, `hasAccess`, `settleInference`, `purchaseInference`, `quote`, `list`, `pricing` | `ModelListed`, `Subscribed`, `InferenceRequested`, `InferenceSettled`, `Distributed`, `Withdrawable` |
+| `ComputeRegistry` | `node`, `selectNode`, `isActiveNode`, `registerNode`, `recordCall`, `deregister`            | `NodeRegistered`, `NodeDeregistered`, `CallRecorded`                                                 |
+| `Reputation`      | `hasUsed`, `onInferenceServed`, `rateModel`, `averageRating`                                | `ModelRated`                                                                                         |
+| `UserWallet`      | `balance`, `deposit`, `withdraw`, `credit`, `spendAndCheck`, `limits`                       | —                                                                                                    |
+| `BadgeSBT`        | `has`, `checkAndAward`, `locked`                                                            | `BadgeAwarded`, `Locked`                                                                             |

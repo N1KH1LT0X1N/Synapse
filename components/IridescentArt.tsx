@@ -24,7 +24,7 @@ function iridescentMaterial() {
     clearcoatRoughness: 0.25,
     sheen: 0.6,
     sheenColor: new THREE.Color("#ff4fd8"),
-    envMapIntensity: 1
+    envMapIntensity: 1,
   });
   mat.iridescenceThicknessRange = [200, 780];
   return mat;
@@ -91,7 +91,7 @@ function RoundedSquareRing(props: ThreeElements["mesh"] & { size?: number }) {
       bevelThickness: s * 0.08,
       bevelSize: s * 0.08,
       bevelSegments: 8,
-      curveSegments: 24
+      curveSegments: 24,
     });
     geo.center();
     return geo;
@@ -107,9 +107,21 @@ function RoundedSquareRing(props: ThreeElements["mesh"] & { size?: number }) {
 function IntegrationsShape() {
   return (
     <group>
-      <RoundedSquareRing size={1} position={[-0.55, 0.4, 0]} rotation={[0.2, -0.3, 0.6]} />
-      <RoundedSquareRing size={1} position={[0.15, -0.05, 0.1]} rotation={[-0.1, 0.4, -0.2]} />
-      <RoundedSquareRing size={1} position={[0.75, -0.5, -0.1]} rotation={[0.3, -0.2, 0.8]} />
+      <RoundedSquareRing
+        size={1}
+        position={[-0.55, 0.4, 0]}
+        rotation={[0.2, -0.3, 0.6]}
+      />
+      <RoundedSquareRing
+        size={1}
+        position={[0.15, -0.05, 0.1]}
+        rotation={[-0.1, 0.4, -0.2]}
+      />
+      <RoundedSquareRing
+        size={1}
+        position={[0.75, -0.5, -0.1]}
+        rotation={[0.3, -0.2, 0.8]}
+      />
     </group>
   );
 }
@@ -117,8 +129,16 @@ function IntegrationsShape() {
 function DevelopmentShape() {
   return (
     <group>
-      <RoundedSquareRing size={1.2} position={[-0.35, 0.1, 0]} rotation={[0.15, 0.5, 0.9]} />
-      <RoundedSquareRing size={1.2} position={[0.35, -0.1, 0.2]} rotation={[-0.2, -0.4, -0.3]} />
+      <RoundedSquareRing
+        size={1.2}
+        position={[-0.35, 0.1, 0]}
+        rotation={[0.15, 0.5, 0.9]}
+      />
+      <RoundedSquareRing
+        size={1.2}
+        position={[0.35, -0.1, 0.2]}
+        rotation={[-0.2, -0.4, -0.3]}
+      />
     </group>
   );
 }
@@ -132,7 +152,11 @@ function SecurityShape() {
       <mesh geometry={geometry} scale={[1, 1.1, 1]}>
         <primitive object={iridescentMaterial()} attach="material" />
       </mesh>
-      <mesh geometry={geometry} scale={[0.55, 0.6, 0.55]} rotation={[0.5, 0.5, 0.5]}>
+      <mesh
+        geometry={geometry}
+        scale={[0.55, 0.6, 0.55]}
+        rotation={[0.5, 0.5, 0.5]}
+      >
         <primitive object={iridescentMaterial()} attach="material" />
       </mesh>
     </group>
@@ -141,7 +165,7 @@ function SecurityShape() {
 
 function Spinner({
   children,
-  hover
+  hover,
 }: {
   children: React.ReactNode;
   hover: boolean;
@@ -188,10 +212,34 @@ function Scene({ variant, hover }: { variant: Variant; hover: boolean }) {
     <>
       <color attach="background" args={["#000000"]} />
       <ambientLight intensity={0.45} />
-      <pointLight position={[3, 3, 4]} intensity={12} color="#ff5db1" distance={14} decay={2} />
-      <pointLight position={[-3, -2, 3]} intensity={14} color="#4aa8ff" distance={14} decay={2} />
-      <pointLight position={[0, 3, -2]} intensity={10} color="#b45cff" distance={14} decay={2} />
-      <pointLight position={[2, -3, 2]} intensity={8} color="#ffb347" distance={14} decay={2} />
+      <pointLight
+        position={[3, 3, 4]}
+        intensity={12}
+        color="#ff5db1"
+        distance={14}
+        decay={2}
+      />
+      <pointLight
+        position={[-3, -2, 3]}
+        intensity={14}
+        color="#4aa8ff"
+        distance={14}
+        decay={2}
+      />
+      <pointLight
+        position={[0, 3, -2]}
+        intensity={10}
+        color="#b45cff"
+        distance={14}
+        decay={2}
+      />
+      <pointLight
+        position={[2, -3, 2]}
+        intensity={8}
+        color="#ffb347"
+        distance={14}
+        decay={2}
+      />
       <directionalLight position={[0, 0, 6]} intensity={0.4} color="#ffffff" />
       <BackdropGrid />
       <Float speed={1.6} rotationIntensity={0.3} floatIntensity={0.7}>
@@ -226,7 +274,11 @@ export function IridescentArt({ variant }: { variant: Variant }) {
       <Canvas
         camera={{ position: [0, 0, 4.5], fov: 45 }}
         dpr={[1, 1.5]}
-        gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
+        gl={{
+          antialias: true,
+          alpha: false,
+          powerPreference: "high-performance",
+        }}
         frameloop="always"
       >
         <Scene variant={variant} hover={hover} />

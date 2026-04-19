@@ -39,6 +39,7 @@ contract ModelNFT is ERC721, ERC721Enumerable, ERC721URIStorage, Ownable, Reentr
     error ModelNFT_NotTokenOwner();
     error ModelNFT_NothingToWithdraw();
     error ModelNFT_WithdrawFailed();
+    error ModelNFT_NotUserWallet(address caller);
 
     // --- storage ---
     /// @dev packed: address(20B) | uint96(12B) = 32B single slot
@@ -46,12 +47,21 @@ contract ModelNFT is ERC721, ERC721Enumerable, ERC721URIStorage, Ownable, Reentr
     uint96 public mintFee;
 
     IBadgeSBT public badges;
+    /// @dev Address of the canonical UserWallet. If non-zero, gates `mintModelFor`.
+    /// Wired post-deployment via `setUserWallet` (see deploy/04_Wiring.ts). Remains
+    /// optional — the standard `mintModel(...)` path from EOAs is unaffected.
+    address public userWallet;
     uint256 private _nextTokenId = 1;
 
     mapping(uint256 => IModelNFT.ModelMetadata) private _models;
     mapping(uint256 => Version[]) private _versions;
     mapping(uint256 => bytes32[]) private _tags;
     mapping(address => uint256) public pendingWithdrawals;
+
+    modifier onlyUserWallet() {
+        if (msg.sender != userWallet) revert ModelNFT_NotUserWallet(msg.sender);
+        _;
+    }
 
     constructor(address payable _treasury)
         ERC721("Synapse Model", "SMODEL")
@@ -78,9 +88,39 @@ contract ModelNFT is ERC721, ERC721Enumerable, ERC721URIStorage, Ownable, Reentr
         bytes32 license,
         bytes32[] calldata tags_
     ) external payable nonReentrant returns (uint256 tokenId) {
+        return _mintModel(msg.sender, modelCID, metadataCID, framework, pipelineTag, license, tags_, msg.value);
+    }
+
+    /// @notice UserWallet-sponsored mint. Minted to `creator`, fee + overpayment routed
+    /// to `creator`'s `pendingWithdrawals` as with the standard path.
+    /// @dev Gated to UserWallet via `onlyUserWallet`. `msg.value` arrives from
+    /// `UserWallet.pay{value:...}(...)` which has already debited `creator`'s balance
+    /// and enforced daily/monthly limits.
+    function mintModelFor(
+        address creator,
+        string calldata modelCID,
+        string calldata metadataCID,
+        bytes32 framework,
+        bytes32 pipelineTag,
+        bytes32 license,
+        bytes32[] calldata tags_
+    ) external payable nonReentrant onlyUserWallet returns (uint256 tokenId) {
+        return _mintModel(creator, modelCID, metadataCID, framework, pipelineTag, license, tags_, msg.value);
+    }
+
+    function _mintModel(
+        address creator,
+        string calldata modelCID,
+        string calldata metadataCID,
+        bytes32 framework,
+        bytes32 pipelineTag,
+        bytes32 license,
+        bytes32[] calldata tags_,
+        uint256 msgValue
+    ) internal returns (uint256 tokenId) {
         if (bytes(modelCID).length == 0 || bytes(metadataCID).length == 0) revert ModelNFT_EmptyCID();
         uint256 fee = mintFee;
-        if (msg.value < fee) revert ModelNFT_InsufficientMintFee(msg.value, fee);
+        if (msgValue < fee) revert ModelNFT_InsufficientMintFee(msgValue, fee);
         uint256 tlen = tags_.length;
         if (tlen > MAX_TAGS) revert ModelNFT_TooManyTags(tlen, MAX_TAGS);
 
@@ -90,24 +130,24 @@ contract ModelNFT is ERC721, ERC721Enumerable, ERC721URIStorage, Ownable, Reentr
         _models[tokenId] = IModelNFT.ModelMetadata({
             modelCID:    modelCID,
             metadataCID: metadataCID,
-            creator:     msg.sender,
+            creator:     creator,
             createdAt:   uint32(block.timestamp),
             framework:   framework,
             pipelineTag: pipelineTag,
             license:     license
         });
 
-        // Pull-payment: credit mint fee to treasury; refund any overpayment to caller.
+        // Pull-payment: credit mint fee to treasury; refund any overpayment to creator.
         pendingWithdrawals[treasury] += fee;
-        if (msg.value > fee) {
-            unchecked { pendingWithdrawals[msg.sender] += msg.value - fee; }
+        if (msgValue > fee) {
+            unchecked { pendingWithdrawals[creator] += msgValue - fee; }
         }
 
         // _safeMint rejects unsafe contract recipients — correct for tradeable NFTs.
-        _safeMint(msg.sender, tokenId);
+        _safeMint(creator, tokenId);
         _setTokenURI(tokenId, string.concat("ipfs://", metadataCID));
 
-        emit ModelMinted(tokenId, msg.sender, modelCID, metadataCID, pipelineTag, framework, license);
+        emit ModelMinted(tokenId, creator, modelCID, metadataCID, pipelineTag, framework, license);
 
         if (tlen > 0) {
             _tags[tokenId] = tags_;
@@ -119,7 +159,7 @@ contract ModelNFT is ERC721, ERC721Enumerable, ERC721URIStorage, Ownable, Reentr
 
         // Fire creator-centric badge hook. try/catch so a broken BadgeSBT can't brick minting.
         if (address(badges) != address(0)) {
-            try badges.checkAndAward(msg.sender, tokenId) {} catch {}
+            try badges.checkAndAward(creator, tokenId) {} catch {}
         }
     }
 
@@ -174,6 +214,12 @@ contract ModelNFT is ERC721, ERC721Enumerable, ERC721URIStorage, Ownable, Reentr
     }
 
     function setMintFee(uint96 f) external onlyOwner { mintFee = f; }
+
+    /// @notice Wire UserWallet so users can mint via the sponsored `mintModelFor` path.
+    /// @dev Passing address(0) disables `mintModelFor`. Idempotent-safe (see deploy/04_Wiring.ts).
+    function setUserWallet(address w) external onlyOwner {
+        userWallet = w;
+    }
 
     // --- views ---
 

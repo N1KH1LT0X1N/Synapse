@@ -1,7 +1,7 @@
-import { useMemo } from 'react'
-import * as THREE from 'three'
+import { useMemo } from "react";
+import * as THREE from "three";
 
-type Continent = { lat: number; lon: number; rLat: number; rLon: number }
+type Continent = { lat: number; lon: number; rLat: number; rLon: number };
 
 const continents: Continent[] = [
   { lat: 60, lon: -100, rLat: 12, rLon: 35 },
@@ -40,18 +40,18 @@ const continents: Continent[] = [
   { lat: -7, lon: 140, rLat: 4, rLon: 8 },
   { lat: -25, lon: 135, rLat: 10, rLon: 18 },
   { lat: -42, lon: 172, rLat: 5, rLon: 5 },
-  { lat: -82, lon: 0, rLat: 8, rLon: 180 }
-]
+  { lat: -82, lon: 0, rLat: 8, rLon: 180 },
+];
 
 function isLand(latDeg: number, lonDeg: number): boolean {
   for (let i = 0; i < continents.length; i++) {
-    const c = continents[i]
-    const dLat = (latDeg - c.lat) / c.rLat
-    const dLonRaw = ((lonDeg - c.lon + 540) % 360) - 180
-    const dLon = dLonRaw / c.rLon
-    if (dLat * dLat + dLon * dLon <= 1) return true
+    const c = continents[i];
+    const dLat = (latDeg - c.lat) / c.rLat;
+    const dLonRaw = ((lonDeg - c.lon + 540) % 360) - 180;
+    const dLon = dLonRaw / c.rLon;
+    if (dLat * dLat + dLon * dLon <= 1) return true;
   }
-  return false
+  return false;
 }
 
 const vertexShader = `
@@ -60,7 +60,7 @@ const vertexShader = `
     vNormal = normalize(normalMatrix * normal);
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
-`
+`;
 
 const fragmentShader = `
   uniform vec3 glowColor;
@@ -71,70 +71,76 @@ const fragmentShader = `
     float fresnel = pow(1.0 - max(dot(vNormal, vec3(0.0, 0.0, 1.0)), 0.0), power);
     gl_FragColor = vec4(glowColor, fresnel * intensity);
   }
-`
+`;
 
 export default function GlobeDots() {
   const { landGeom, oceanGeom } = useMemo(() => {
-    const landPositions: number[] = []
-    const oceanPositions: number[] = []
-    const radius = 1.2
-    const samples = 14000
+    const landPositions: number[] = [];
+    const oceanPositions: number[] = [];
+    const radius = 1.2;
+    const samples = 14000;
 
     for (let i = 0; i < samples; i++) {
-      const y = 1 - (i / (samples - 1)) * 2
-      const r = Math.sqrt(1 - y * y)
-      const theta = Math.PI * (1 + Math.sqrt(5)) * i
-      const x = Math.cos(theta) * r
-      const z = Math.sin(theta) * r
+      const y = 1 - (i / (samples - 1)) * 2;
+      const r = Math.sqrt(1 - y * y);
+      const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+      const x = Math.cos(theta) * r;
+      const z = Math.sin(theta) * r;
 
-      const latDeg = (Math.asin(y) * 180) / Math.PI
-      const lonDeg = (Math.atan2(z, x) * 180) / Math.PI
+      const latDeg = (Math.asin(y) * 180) / Math.PI;
+      const lonDeg = (Math.atan2(z, x) * 180) / Math.PI;
 
-      const px = x * radius
-      const py = y * radius
-      const pz = z * radius
+      const px = x * radius;
+      const py = y * radius;
+      const pz = z * radius;
 
       if (isLand(latDeg, lonDeg)) {
-        landPositions.push(px, py, pz)
+        landPositions.push(px, py, pz);
       } else if (Math.random() < 0.18) {
-        oceanPositions.push(px, py, pz)
+        oceanPositions.push(px, py, pz);
       }
     }
 
-    const lg = new THREE.BufferGeometry()
-    lg.setAttribute('position', new THREE.Float32BufferAttribute(landPositions, 3))
+    const lg = new THREE.BufferGeometry();
+    lg.setAttribute(
+      "position",
+      new THREE.Float32BufferAttribute(landPositions, 3)
+    );
 
-    const og = new THREE.BufferGeometry()
-    og.setAttribute('position', new THREE.Float32BufferAttribute(oceanPositions, 3))
+    const og = new THREE.BufferGeometry();
+    og.setAttribute(
+      "position",
+      new THREE.Float32BufferAttribute(oceanPositions, 3)
+    );
 
-    return { landGeom: lg, oceanGeom: og }
-  }, [])
+    return { landGeom: lg, oceanGeom: og };
+  }, []);
 
   const landMaterial = useMemo(
     () =>
       new THREE.PointsMaterial({
-        color: new THREE.Color('#b9a0ff'),
+        color: new THREE.Color("#b9a0ff"),
         size: 0.014,
         sizeAttenuation: true,
         transparent: true,
         opacity: 1.0,
-        depthWrite: false
+        depthWrite: false,
       }),
     []
-  )
+  );
 
   const oceanMaterial = useMemo(
     () =>
       new THREE.PointsMaterial({
-        color: new THREE.Color('#3b1f8c'),
+        color: new THREE.Color("#3b1f8c"),
         size: 0.006,
         sizeAttenuation: true,
         transparent: true,
         opacity: 0.28,
-        depthWrite: false
+        depthWrite: false,
       }),
     []
-  )
+  );
 
   const innerGlow = useMemo(
     () =>
@@ -142,17 +148,17 @@ export default function GlobeDots() {
         uniforms: {
           glowColor: { value: new THREE.Color(0.55, 0.28, 1.0) },
           intensity: { value: 0.9 },
-          power: { value: 3.0 }
+          power: { value: 3.0 },
         },
         vertexShader,
         fragmentShader,
         side: THREE.BackSide,
         transparent: true,
         depthWrite: false,
-        blending: THREE.AdditiveBlending
+        blending: THREE.AdditiveBlending,
       }),
     []
-  )
+  );
 
   const outerGlow = useMemo(
     () =>
@@ -160,17 +166,17 @@ export default function GlobeDots() {
         uniforms: {
           glowColor: { value: new THREE.Color(0.35, 0.12, 0.95) },
           intensity: { value: 0.4 },
-          power: { value: 2.2 }
+          power: { value: 2.2 },
         },
         vertexShader,
         fragmentShader,
         side: THREE.BackSide,
         transparent: true,
         depthWrite: false,
-        blending: THREE.AdditiveBlending
+        blending: THREE.AdditiveBlending,
       }),
     []
-  )
+  );
 
   return (
     <group>
@@ -185,5 +191,5 @@ export default function GlobeDots() {
         <primitive object={outerGlow} attach="material" />
       </mesh>
     </group>
-  )
+  );
 }

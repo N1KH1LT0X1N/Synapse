@@ -16,14 +16,14 @@ export function SecuritySection() {
           icon: Globe,
           title: "Network Security",
           description:
-            "Zero-knowledge proofs verify inference correctness without exposing model weights."
+            "Zero-knowledge proofs verify inference correctness without exposing model weights.",
         },
         {
           icon: Layers,
           title: "Ethical Conduct",
           description:
-            "Transparent provenance and royalty routing for every derivative model."
-        }
+            "Transparent provenance and royalty routing for every derivative model.",
+        },
       ]}
     />
   );

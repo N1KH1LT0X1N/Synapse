@@ -49,7 +49,12 @@ export type PlatformModel = {
   weeklyRoiPct: number;
   weeklyVolumeEth: number;
   collaborators: { address: string; bps: number; label?: string }[];
-  benchmarks: { task: string; dataset: string; metric: string; value: number }[];
+  benchmarks: {
+    task: string;
+    dataset: string;
+    metric: string;
+    value: number;
+  }[];
   readme: string;
 };
 
@@ -136,15 +141,23 @@ export type NodeDetailPayload = {
 // Low-level fetch helpers
 // ---------------------------------------------------------------------------
 
-async function getJSON<T>(path: string, params?: Record<string, string | number | undefined>): Promise<T> {
+async function getJSON<T>(
+  path: string,
+  params?: Record<string, string | number | undefined>
+): Promise<T> {
   const qs = params
     ? "?" +
       Object.entries(params)
         .filter(([, v]) => v !== undefined && v !== null && v !== "")
-        .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`)
+        .map(
+          ([k, v]) =>
+            `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`
+        )
         .join("&")
     : "";
-  const r = await fetch(`${ORCHESTRATOR_URL}${path}${qs}`, { cache: "no-store" });
+  const r = await fetch(`${ORCHESTRATOR_URL}${path}${qs}`, {
+    cache: "no-store",
+  });
   if (!r.ok) {
     throw new Error(`GET ${path} failed: ${r.status}`);
   }
@@ -155,43 +168,49 @@ export function fetchStats() {
   return getJSON<PlatformStats>("/api/platform/stats");
 }
 
-export function fetchModels(opts: {
-  pipeline?: string | null;
-  license?: string | null;
-  owner?: string | null;
-  q?: string;
-  sort?: string;
-  limit?: number;
-} = {}) {
+export function fetchModels(
+  opts: {
+    pipeline?: string | null;
+    license?: string | null;
+    owner?: string | null;
+    q?: string;
+    sort?: string;
+    limit?: number;
+  } = {}
+) {
   return getJSON<{ models: PlatformModel[] }>("/api/platform/models", {
     pipeline: opts.pipeline ?? undefined,
     license: opts.license ?? undefined,
     owner: opts.owner ?? undefined,
     q: opts.q ?? undefined,
     sort: opts.sort ?? undefined,
-    limit: opts.limit ?? undefined
+    limit: opts.limit ?? undefined,
   });
 }
 
 export function fetchModel(id: string) {
-  return getJSON<PlatformModel>(`/api/platform/models/${encodeURIComponent(id)}`);
+  return getJSON<PlatformModel>(
+    `/api/platform/models/${encodeURIComponent(id)}`
+  );
 }
 
 export function fetchNodes() {
   return getJSON<{ nodes: PlatformNode[] }>("/api/platform/nodes");
 }
 
-export function fetchInferences(opts: {
-  limit?: number;
-  modelId?: string;
-  address?: string;
-} = {}) {
+export function fetchInferences(
+  opts: {
+    limit?: number;
+    modelId?: string;
+    address?: string;
+  } = {}
+) {
   return getJSON<{ inferences: PlatformInference[] }>(
     "/api/platform/inferences/recent",
     {
       limit: opts.limit,
       modelId: opts.modelId,
-      address: opts.address
+      address: opts.address,
     }
   );
 }
@@ -252,7 +271,10 @@ export function useLive<T>(
   useEffect(() => {
     mountedRef.current = true;
     refresh();
-    if (intervalMs <= 0) return () => { mountedRef.current = false; };
+    if (intervalMs <= 0)
+      return () => {
+        mountedRef.current = false;
+      };
     const id = setInterval(refresh, intervalMs);
     return () => {
       mountedRef.current = false;
@@ -307,24 +329,36 @@ export function useLiveInferences(
   );
 }
 
-export function useProfile(address: string | null | undefined, intervalMs = 6000) {
+export function useProfile(
+  address: string | null | undefined,
+  intervalMs = 6000
+) {
   return useLive<ProfilePayload>(
-    () => (address ? fetchProfile(address) : Promise.reject(new Error("no address"))),
+    () =>
+      address ? fetchProfile(address) : Promise.reject(new Error("no address")),
     [address],
     address ? intervalMs : 0
   );
 }
 
-export function useDashboard(address: string | null | undefined, intervalMs = 5000) {
+export function useDashboard(
+  address: string | null | undefined,
+  intervalMs = 5000
+) {
   return useLive<DashboardPayload>(
     () =>
-      address ? fetchDashboard(address) : Promise.reject(new Error("no address")),
+      address
+        ? fetchDashboard(address)
+        : Promise.reject(new Error("no address")),
     [address],
     address ? intervalMs : 0
   );
 }
 
-export function useNodeDetail(address: string | null | undefined, intervalMs = 6000) {
+export function useNodeDetail(
+  address: string | null | undefined,
+  intervalMs = 6000
+) {
   return useLive<NodeDetailPayload>(
     () =>
       address

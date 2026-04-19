@@ -45,7 +45,7 @@ export function SiwePanel() {
             tokenId: 1,
             prompt: "hello from frontend",
             pipelineTag: "text-generation",
-            maxTokens: 16
+            maxTokens: 16,
           },
           tok
         );

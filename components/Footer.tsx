@@ -7,11 +7,11 @@ import { CornerBrackets } from "./CornerBrackets";
 const columns: { heading: string; links: string[] }[] = [
   {
     heading: "Main Pages",
-    links: ["Home", "About Us", "Contact", "Pricing", "Blog"]
+    links: ["Home", "About Us", "Contact", "Pricing", "Blog"],
   },
   {
     heading: "Company",
-    links: ["Pricing Single", "Blog Single", "Technology", "FAQ", "Reviews"]
+    links: ["Pricing Single", "Blog Single", "Technology", "FAQ", "Reviews"],
   },
   {
     heading: "Template",
@@ -20,18 +20,18 @@ const columns: { heading: string; links: string[] }[] = [
       "Password Protected",
       "Changelog",
       "License",
-      "Style Guide"
-    ]
+      "Style Guide",
+    ],
   },
   {
     heading: "Social",
-    links: ["Twitter (X)", "LinkedIn", "Discord", "GitHub", "Telegram"]
-  }
+    links: ["Twitter (X)", "LinkedIn", "Discord", "GitHub", "Telegram"],
+  },
 ];
 
 function ContactRow({
   icon: Icon,
-  children
+  children,
 }: {
   icon: typeof Mail;
   children: React.ReactNode;

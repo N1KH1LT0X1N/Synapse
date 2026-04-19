@@ -38,7 +38,12 @@ const deploy: DeployFunction = async function (hre: HardhatRuntimeEnvironment) {
   }
 
   // Each peripheral points to Marketplace.
-  await wireIfNeeded("ComputeRegistry", "marketplace", "setMarketplace", mpAddr);
+  await wireIfNeeded(
+    "ComputeRegistry",
+    "marketplace",
+    "setMarketplace",
+    mpAddr
+  );
   await wireIfNeeded("Reputation", "marketplace", "setMarketplace", mpAddr);
   await wireIfNeeded("UserWallet", "marketplace", "setMarketplace", mpAddr);
   await wireIfNeeded("BadgeSBT", "marketplace", "setMarketplace", mpAddr);
@@ -46,6 +51,36 @@ const deploy: DeployFunction = async function (hre: HardhatRuntimeEnvironment) {
   // ModelNFT points to BadgeSBT.
   const badges = await get("BadgeSBT");
   await wireIfNeeded("ModelNFT", "badges", "setBadgeSBT", badges.address);
+
+  // --- SCHEMA 0.3.0 ---
+  // Wire UserWallet into ModelNFT + ComputeRegistry so users can fund mint fees and
+  // node stakes from their on-chain credit via `UserWallet.pay(...)`.
+  const wallet = await get("UserWallet");
+  const walletAddr = wallet.address;
+  await wireIfNeeded("ModelNFT", "userWallet", "setUserWallet", walletAddr);
+  await wireIfNeeded(
+    "ComputeRegistry",
+    "userWallet",
+    "setUserWallet",
+    walletAddr
+  );
+
+  // Allow-list ModelNFT + ComputeRegistry on UserWallet for the `pay()` relay.
+  // Marketplace is auto-allow-listed by setMarketplace.
+  const walletContract = new ethers.Contract(walletAddr, wallet.abi, signer);
+  for (const [name, addr] of [
+    ["ModelNFT", (await get("ModelNFT")).address],
+    ["ComputeRegistry", (await get("ComputeRegistry")).address],
+  ] as const) {
+    const already: boolean = await walletContract.sponsoredTargets(addr);
+    if (already) {
+      log(`  · UserWallet.sponsoredTargets[${name}] already true`);
+      continue;
+    }
+    log(`  → UserWallet.setSponsoredTarget(${name}=${addr}, true)`);
+    const tx = await walletContract.setSponsoredTarget(addr, true);
+    await tx.wait(hre.network.name === "hardhat" ? 0 : 2);
+  }
 
   log("  ✓ wiring complete");
 };

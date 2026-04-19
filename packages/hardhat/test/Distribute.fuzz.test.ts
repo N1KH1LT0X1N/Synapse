@@ -130,7 +130,10 @@ describe("Marketplace._distribute (property tests)", () => {
         fc.bigInt({ min: 1n, max: 500n }), // maxTokens
         async (bpsA, split, maxTokens) => {
           const rest = 10_000 - bpsA;
-          const bpsB = Math.min(rest - 1, Math.max(1, Math.floor((rest * split) / 10_000)));
+          const bpsB = Math.min(
+            rest - 1,
+            Math.max(1, Math.floor((rest * split) / 10_000))
+          );
           const bpsC = rest - bpsB;
           if (bpsB <= 0 || bpsC <= 0) return; // skip degenerate inputs
           const r = await runScenario(

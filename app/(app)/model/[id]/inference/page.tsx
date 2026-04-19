@@ -17,7 +17,13 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { Zap, ArrowLeft, Check, Loader2, AlertCircle } from "lucide-react";
 import { useModel, useNodes } from "@/lib/platform";
-import { Panel, SectionTitle, Pill, AddressChip, TxLink } from "@/components/app-shell/ui";
+import {
+  Panel,
+  SectionTitle,
+  Pill,
+  AddressChip,
+  TxLink,
+} from "@/components/app-shell/ui";
 import { ConnectGate } from "@/components/app-shell/ConnectGate";
 import { useWallet } from "@/lib/wallet";
 import { infer as callInfer, type InferenceResponse } from "@/lib/api";
@@ -26,14 +32,28 @@ import {
   readQuote,
   readHasAccess,
   writePurchaseInference,
+  writePurchaseInferenceFromWallet,
   waitReceipt,
   parseSessionId,
   readInferenceSettled,
-  formatEther
+  formatEther,
+  parseEther,
 } from "@/lib/contracts";
+import {
+  PaymentSourceSelect,
+  type PaymentSource,
+} from "@/components/app-shell/PaymentSourceSelect";
 import type { Address, Hex } from "viem";
 
-type Step = "idle" | "approving" | "purchasing" | "mining" | "running" | "settling" | "done" | "error";
+type Step =
+  | "idle"
+  | "approving"
+  | "purchasing"
+  | "mining"
+  | "running"
+  | "settling"
+  | "done"
+  | "error";
 
 export default function InferencePage() {
   const params = useParams<{ id: string }>();
@@ -45,7 +65,11 @@ export default function InferencePage() {
 }
 
 function Inner({ modelId }: { modelId: string }) {
-  const { data: model, loading: modelLoading, error: modelError } = useModel(modelId);
+  const {
+    data: model,
+    loading: modelLoading,
+    error: modelError,
+  } = useModel(modelId);
   const { data: nodesResp } = useNodes();
   const { address, siwe } = useWallet();
 
@@ -63,6 +87,7 @@ function Inner({ modelId }: { modelId: string }) {
   const [result, setResult] = useState<InferenceResponse | null>(null);
   const [settleTx, setSettleTx] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [paySource, setPaySource] = useState<PaymentSource>("eoa");
 
   // Live quote + subscription check whenever inputs change
   useEffect(() => {
@@ -102,18 +127,31 @@ function Inner({ modelId }: { modelId: string }) {
       setStep("purchasing");
       const escrow = hasSub ? 0n : quoteWei ?? 0n;
       const fromBlock = await publicClient.getBlockNumber();
-      const txHash = await writePurchaseInference({
-        account: address as Address,
-        tokenId: BigInt(model.id),
-        maxTokens,
-        escrowWei: escrow
-      });
+      let txHash;
+      if (!hasSub && paySource === "wallet") {
+        txHash = await writePurchaseInferenceFromWallet({
+          account: address as Address,
+          tokenId: BigInt(model.id),
+          maxTokens,
+          escrowWei: escrow,
+        });
+      } else {
+        txHash = await writePurchaseInference({
+          account: address as Address,
+          tokenId: BigInt(model.id),
+          maxTokens,
+          escrowWei: escrow,
+        });
+      }
       setPurchaseTx(txHash);
 
       setStep("mining");
       const receipt = await waitReceipt(txHash);
       const sid = parseSessionId(receipt);
-      if (!sid) throw new Error("could not parse sessionId from InferenceRequested event");
+      if (!sid)
+        throw new Error(
+          "could not parse sessionId from InferenceRequested event"
+        );
       setSessionId(sid);
 
       // 2. SIWE + orchestrator call --------------------------------------
@@ -126,7 +164,7 @@ function Inner({ modelId }: { modelId: string }) {
           pipelineTag: model.pipeline as any,
           maxTokens,
           sessionId: sid,
-          user: address
+          user: address,
         },
         tok
       );
@@ -189,13 +227,17 @@ function Inner({ modelId }: { modelId: string }) {
         <Panel bracket>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="font-display text-xl font-semibold tracking-tight">{model.name}</h1>
+              <h1 className="font-display text-xl font-semibold tracking-tight">
+                {model.name}
+              </h1>
               <div className="mt-1 flex items-center gap-2 text-xs text-white/55">
                 <Pill tone="brand">{model.pipeline}</Pill>
                 <Pill tone="info">{model.framework}</Pill>
                 <span>by</span>
                 <AddressChip address={model.owner} chars={3} withCopy={false} />
-                {hasSub ? <Pill tone="success">subscriber · free calls</Pill> : null}
+                {hasSub ? (
+                  <Pill tone="success">subscriber · free calls</Pill>
+                ) : null}
               </div>
             </div>
             <div className="text-right">
@@ -206,7 +248,9 @@ function Inner({ modelId }: { modelId: string }) {
                 {hasSub ? "0 Ξ" : `${totalEth.toFixed(6)} Ξ`}
               </div>
               <div className="text-[10px] text-white/45">
-                {hasSub ? "no per-call charge" : `~$${totalUsd.toFixed(2)} USD max, refund on settle`}
+                {hasSub
+                  ? "no per-call charge"
+                  : `~$${totalUsd.toFixed(2)} USD max, refund on settle`}
               </div>
             </div>
           </div>
@@ -218,7 +262,9 @@ function Inner({ modelId }: { modelId: string }) {
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             rows={6}
-            disabled={step === "purchasing" || step === "mining" || step === "running"}
+            disabled={
+              step === "purchasing" || step === "mining" || step === "running"
+            }
             className="w-full resize-y rounded-lg border border-white/10 bg-black/40 p-3 text-sm text-white placeholder:text-white/35 focus:border-fuchsia-500/40 focus:outline-none disabled:opacity-60"
           />
 
@@ -236,52 +282,85 @@ function Inner({ modelId }: { modelId: string }) {
                 value={maxTokens}
                 onChange={(e) => setMaxTokens(parseInt(e.target.value))}
                 className="w-full accent-fuchsia-500"
-                disabled={step !== "idle" && step !== "done" && step !== "error"}
+                disabled={
+                  step !== "idle" && step !== "done" && step !== "error"
+                }
               />
             </div>
             <div className="rounded-lg border border-white/10 bg-black/40 p-3 text-xs text-white/65">
               <div className="flex justify-between">
                 <span>Quoted ceiling</span>
-                <span className="font-mono text-white">{totalEth.toFixed(6)} Ξ</span>
+                <span className="font-mono text-white">
+                  {totalEth.toFixed(6)} Ξ
+                </span>
               </div>
               <div className="mt-1 flex justify-between">
                 <span>Subscription active</span>
-                <span className="font-mono text-white">{hasSub ? "yes" : "no"}</span>
+                <span className="font-mono text-white">
+                  {hasSub ? "yes" : "no"}
+                </span>
               </div>
               <div className="mt-2 border-t border-white/[0.05] pt-2 flex justify-between text-white">
                 <span>You pay now</span>
-                <span className="font-mono">{hasSub ? "0" : totalEth.toFixed(6)} Ξ</span>
+                <span className="font-mono">
+                  {hasSub ? "0" : totalEth.toFixed(6)} Ξ
+                </span>
               </div>
             </div>
           </div>
 
-          <div className="mt-5 flex items-center gap-3">
-            <button
-              onClick={run}
-              disabled={step === "purchasing" || step === "mining" || step === "running" || step === "settling"}
-              className="gradient-pill inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-60"
-            >
-              {step === "idle" || step === "done" || step === "error" ? (
-                <Zap size={14} />
-              ) : (
-                <Loader2 size={14} className="animate-spin" />
-              )}
-              {step === "idle" || step === "done" || step === "error" ? "Run inference" : "Running…"}
-            </button>
-            {(step === "done" || step === "error") && (
-              <button
-                onClick={reset}
-                className="rounded-full border border-white/15 px-4 py-2 text-xs uppercase tracking-wider text-white/75 hover:bg-white/5"
-              >
-                Reset
-              </button>
+          <div className="mt-5 space-y-4">
+            {!hasSub && (
+              <PaymentSourceSelect
+                costWei={quoteWei ?? 0n}
+                value={paySource}
+                onChange={setPaySource}
+                hide={hasSub}
+              />
             )}
+            <div className="flex items-center gap-3">
+              <button
+                onClick={run}
+                disabled={
+                  step === "purchasing" ||
+                  step === "mining" ||
+                  step === "running" ||
+                  step === "settling"
+                }
+                className="gradient-pill inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-60"
+              >
+                {step === "idle" || step === "done" || step === "error" ? (
+                  <Zap size={14} />
+                ) : (
+                  <Loader2 size={14} className="animate-spin" />
+                )}
+                {step === "idle" || step === "done" || step === "error"
+                  ? "Run inference"
+                  : "Running…"}
+              </button>
+              {(step === "done" || step === "error") && (
+                <button
+                  onClick={reset}
+                  className="rounded-full border border-white/15 px-4 py-2 text-xs uppercase tracking-wider text-white/75 hover:bg-white/5"
+                >
+                  Reset
+                </button>
+              )}
+            </div>
           </div>
         </Panel>
 
         <Panel>
-          <SectionTitle title="Transaction status" hint={`Caller ${address?.slice(0, 10)}…`} />
-          <Stepper step={step} purchaseTx={purchaseTx} sessionId={sessionId} nodeAddress={result?.node ?? null} />
+          <SectionTitle
+            title="Transaction status"
+            hint={`Caller ${address?.slice(0, 10)}…`}
+          />
+          <Stepper
+            step={step}
+            purchaseTx={purchaseTx}
+            sessionId={sessionId}
+            nodeAddress={result?.node ?? null}
+          />
           {err ? (
             <p className="mt-3 flex items-start gap-2 text-xs text-red-300">
               <AlertCircle size={12} className="mt-0.5" /> {err}
@@ -293,7 +372,10 @@ function Inner({ modelId }: { modelId: string }) {
           <Panel>
             <SectionTitle
               title="Result"
-              hint={`${result.latencyMs}ms on node ${result.node.slice(0, 10)}… — resultHash ${result.resultHash.slice(0, 10)}…`}
+              hint={`${result.latencyMs}ms on node ${result.node.slice(
+                0,
+                10
+              )}… — resultHash ${result.resultHash.slice(0, 10)}…`}
             />
             <pre className="whitespace-pre-wrap rounded-lg border border-white/10 bg-black/50 p-4 font-mono text-sm leading-relaxed text-emerald-100">
               {result.output}
@@ -311,11 +393,30 @@ function Inner({ modelId }: { modelId: string }) {
         <Panel>
           <SectionTitle title="How this works" />
           <ol className="space-y-3 text-xs text-white/65">
-            <li><span className="mr-2 font-mono text-fuchsia-300">1.</span> Wallet signs Marketplace.purchaseInference with <code className="rounded bg-white/5 px-1">msg.value ≥ quote</code>.</li>
-            <li><span className="mr-2 font-mono text-fuchsia-300">2.</span> Contract emits InferenceRequested(sessionId).</li>
-            <li><span className="mr-2 font-mono text-fuchsia-300">3.</span> Orchestrator verifies session on-chain, routes to the pinned staked node.</li>
-            <li><span className="mr-2 font-mono text-fuchsia-300">4.</span> Node runs the HF pipeline, returns signed result.</li>
-            <li><span className="mr-2 font-mono text-fuchsia-300">5.</span> Node calls Marketplace.settleInference — refunds unused escrow, pays collaborators, updates reputation.</li>
+            <li>
+              <span className="mr-2 font-mono text-fuchsia-300">1.</span> Wallet
+              signs Marketplace.purchaseInference with{" "}
+              <code className="rounded bg-white/5 px-1">msg.value ≥ quote</code>
+              .
+            </li>
+            <li>
+              <span className="mr-2 font-mono text-fuchsia-300">2.</span>{" "}
+              Contract emits InferenceRequested(sessionId).
+            </li>
+            <li>
+              <span className="mr-2 font-mono text-fuchsia-300">3.</span>{" "}
+              Orchestrator verifies session on-chain, routes to the pinned
+              staked node.
+            </li>
+            <li>
+              <span className="mr-2 font-mono text-fuchsia-300">4.</span> Node
+              runs the HF pipeline, returns signed result.
+            </li>
+            <li>
+              <span className="mr-2 font-mono text-fuchsia-300">5.</span> Node
+              calls Marketplace.settleInference — refunds unused escrow, pays
+              collaborators, updates reputation.
+            </li>
           </ol>
         </Panel>
 
@@ -326,13 +427,21 @@ function Inner({ modelId }: { modelId: string }) {
               .filter((n) => n.status === "online")
               .slice(0, 4)
               .map((n) => (
-                <li key={n.address} className="flex items-center justify-between rounded-md bg-white/[0.02] px-2 py-1.5">
+                <li
+                  key={n.address}
+                  className="flex items-center justify-between rounded-md bg-white/[0.02] px-2 py-1.5"
+                >
                   <AddressChip address={n.address} chars={4} withCopy={false} />
-                  <span className="font-mono text-white/70">{n.medianLatencyMs}ms</span>
+                  <span className="font-mono text-white/70">
+                    {n.medianLatencyMs}ms
+                  </span>
                 </li>
               ))}
-            {(nodesResp?.nodes ?? []).filter((n) => n.status === "online").length === 0 ? (
-              <li className="text-center text-white/45">No online nodes yet.</li>
+            {(nodesResp?.nodes ?? []).filter((n) => n.status === "online")
+              .length === 0 ? (
+              <li className="text-center text-white/45">
+                No online nodes yet.
+              </li>
             ) : null}
           </ul>
         </Panel>
@@ -345,7 +454,7 @@ function Stepper({
   step,
   purchaseTx,
   sessionId,
-  nodeAddress
+  nodeAddress,
 }: {
   step: Step;
   purchaseTx: string | null;
@@ -357,7 +466,7 @@ function Stepper({
     { key: "mining", label: "Mining · opening session on-chain" },
     { key: "running", label: "Node executing inference" },
     { key: "settling", label: "Settling on-chain (refund + revenue split)" },
-    { key: "done", label: "Done" }
+    { key: "done", label: "Done" },
   ];
   const order = ["purchasing", "mining", "running", "settling", "done"];
   const idx = order.indexOf(step);
@@ -386,7 +495,9 @@ function Stepper({
               )}
             </span>
             <div>
-              <div className={reached ? "text-white" : "text-white/45"}>{it.label}</div>
+              <div className={reached ? "text-white" : "text-white/45"}>
+                {it.label}
+              </div>
               {it.key === "mining" && purchaseTx ? (
                 <div className="mt-0.5 text-xs">
                   <TxLink hash={purchaseTx} />
@@ -399,7 +510,12 @@ function Stepper({
               ) : null}
               {it.key === "running" && nodeAddress ? (
                 <div className="mt-0.5 text-xs text-white/55">
-                  Node <AddressChip address={nodeAddress} chars={4} withCopy={false} />
+                  Node{" "}
+                  <AddressChip
+                    address={nodeAddress}
+                    chars={4}
+                    withCopy={false}
+                  />
                 </div>
               ) : null}
             </div>

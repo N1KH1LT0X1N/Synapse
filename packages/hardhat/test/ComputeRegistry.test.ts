@@ -59,10 +59,9 @@ describe("ComputeRegistry", () => {
 
   it("selectNode reverts when no nodes serve the tag", async () => {
     const d = await loadFixture(deployAll);
-    await expect(d.registry.selectNode(tag("nonexistent"))).to.be.revertedWithCustomError(
-      d.registry,
-      "CR_NoNodeAvailable"
-    );
+    await expect(
+      d.registry.selectNode(tag("nonexistent"))
+    ).to.be.revertedWithCustomError(d.registry, "CR_NoNodeAvailable");
   });
 
   it("selectNode returns a registered node", async () => {
@@ -80,7 +79,9 @@ describe("ComputeRegistry", () => {
         .registerNode("https://b", [t], { value: minStake })
     ).wait();
     const picked = await d.registry.selectNode(t);
-    expect([await d.nodeA.getAddress(), await d.nodeB.getAddress()]).to.include(picked);
+    expect([await d.nodeA.getAddress(), await d.nodeB.getAddress()]).to.include(
+      picked
+    );
   });
 
   it("recordCall is onlyMarketplace", async () => {
@@ -107,7 +108,9 @@ describe("ComputeRegistry", () => {
         .registerNode("https://a", [tag("t")], { value: minStake })
     ).wait();
     await expect(
-      d.registry.connect(d.bob).bumpOpenSessions(await d.nodeA.getAddress(), true)
+      d.registry
+        .connect(d.bob)
+        .bumpOpenSessions(await d.nodeA.getAddress(), true)
     ).to.be.revertedWithCustomError(d.registry, "CR_OnlyMarketplace");
   });
 
@@ -126,11 +129,15 @@ describe("ComputeRegistry", () => {
     // Pretend to be the marketplace: impersonate + fund.
     const mpAddr = await d.marketplace.getAddress();
     await ethers.provider.send("hardhat_impersonateAccount", [mpAddr]);
-    await ethers.provider.send("hardhat_setBalance", [mpAddr, "0x3635c9adc5dea00000"]);
+    await ethers.provider.send("hardhat_setBalance", [
+      mpAddr,
+      "0x3635c9adc5dea00000",
+    ]);
     const mpSigner = await ethers.getSigner(mpAddr);
 
-    await expect(d.registry.connect(mpSigner).bumpOpenSessions(nodeAddr, false))
-      .to.be.revertedWithCustomError(d.registry, "CR_OpenSessionUnderflow");
+    await expect(
+      d.registry.connect(mpSigner).bumpOpenSessions(nodeAddr, false)
+    ).to.be.revertedWithCustomError(d.registry, "CR_OpenSessionUnderflow");
 
     await ethers.provider.send("hardhat_stopImpersonatingAccount", [mpAddr]);
   });

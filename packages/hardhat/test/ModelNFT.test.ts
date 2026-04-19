@@ -53,7 +53,9 @@ describe("ModelNFT", () => {
     await (
       await d.modelNFT
         .connect(d.alice)
-        .mintModel("Q1", "M1", tag("p"), tag("t"), tag("MIT"), [], { value: fee })
+        .mintModel("Q1", "M1", tag("p"), tag("t"), tag("MIT"), [], {
+          value: fee,
+        })
     ).wait();
 
     await expect(
@@ -75,7 +77,9 @@ describe("ModelNFT", () => {
     await expect(
       d.modelNFT
         .connect(d.alice)
-        .mintModel("Q", "Qm", tag("p"), tag("t"), tag("MIT"), tooMany, { value: fee })
+        .mintModel("Q", "Qm", tag("p"), tag("t"), tag("MIT"), tooMany, {
+          value: fee,
+        })
     ).to.be.revertedWithCustomError(d.modelNFT, "ModelNFT_TooManyTags");
   });
 

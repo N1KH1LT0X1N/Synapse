@@ -7,7 +7,7 @@ import { useWallet } from "@/lib/wallet";
 
 export function ConnectGate({
   children,
-  title = "Wallet required"
+  title = "Wallet required",
 }: {
   children: React.ReactNode;
   title?: string;
@@ -31,7 +31,8 @@ export function ConnectGate({
         </div>
         <h2 className="font-display text-xl text-white">{title}</h2>
         <p className="mt-2 text-sm text-white/60">
-          Connect a wallet to access this page. We&apos;ll generate a Sepolia session for the demo.
+          Connect a wallet to access this page. We&apos;ll generate a Sepolia
+          session for the demo.
         </p>
         <div className="mt-6 flex items-center justify-center gap-3">
           <button

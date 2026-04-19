@@ -3,7 +3,12 @@
 import Link from "next/link";
 import { Dna, Loader2 } from "lucide-react";
 import { useModels } from "@/lib/platform";
-import { Panel, Pill, SectionTitle, AddressChip } from "@/components/app-shell/ui";
+import {
+  Panel,
+  Pill,
+  SectionTitle,
+  AddressChip,
+} from "@/components/app-shell/ui";
 
 export default function DNAIndex() {
   const { data, loading } = useModels({ sort: "popular", limit: 64 }, 10000);
@@ -27,7 +32,10 @@ export default function DNAIndex() {
       </Panel>
 
       <div className="mt-6">
-        <SectionTitle title="Catalog" hint={`${models.length} models indexed`} />
+        <SectionTitle
+          title="Catalog"
+          hint={`${models.length} models indexed`}
+        />
         {loading && models.length === 0 ? (
           <Panel className="flex items-center justify-center gap-2 text-sm text-white/55">
             <Loader2 size={14} className="animate-spin" /> Loading…
@@ -41,7 +49,9 @@ export default function DNAIndex() {
                 className="group rounded-xl border border-white/[0.06] bg-[#0d0d10] p-4 transition hover:border-fuchsia-500/30"
               >
                 <div className="flex items-center justify-between">
-                  <div className="font-display text-sm font-semibold text-white">{m.name}</div>
+                  <div className="font-display text-sm font-semibold text-white">
+                    {m.name}
+                  </div>
                   <Pill tone="brand">{m.pipeline}</Pill>
                 </div>
                 <div className="mt-2 flex items-center gap-2 text-[11px] text-white/55">

@@ -17,7 +17,7 @@ export function FeatureCard({
   title,
   description,
   index = 0,
-  className = ""
+  className = "",
 }: FeatureCardProps) {
   return (
     <motion.article

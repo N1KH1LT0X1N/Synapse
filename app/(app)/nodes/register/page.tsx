@@ -4,17 +4,30 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Server, Sparkles, ShieldCheck, Cpu, Loader2, AlertCircle, Check } from "lucide-react";
+import {
+  Server,
+  Sparkles,
+  ShieldCheck,
+  Cpu,
+  Loader2,
+  AlertCircle,
+  Check,
+} from "lucide-react";
 import { Panel, SectionTitle, TxLink } from "@/components/app-shell/ui";
 import { ConnectGate } from "@/components/app-shell/ConnectGate";
 import { useWallet } from "@/lib/wallet";
 import {
   writeRegisterNode,
+  writeRegisterNodeFromWallet,
   waitReceipt,
   readMinStake,
   parseEther,
-  formatEther
+  formatEther,
 } from "@/lib/contracts";
+import {
+  PaymentSourceSelect,
+  type PaymentSource,
+} from "@/components/app-shell/PaymentSourceSelect";
 import type { Address } from "viem";
 
 const PIPELINES = [
@@ -22,7 +35,7 @@ const PIPELINES = [
   "summarization",
   "text-classification",
   "question-answering",
-  "translation"
+  "translation",
 ];
 
 export default function RegisterNodePage() {
@@ -39,12 +52,15 @@ function Inner() {
   const [endpoint, setEndpoint] = useState("https://");
   const [stake, setStake] = useState(1);
   const [pipelines, setPipelines] = useState<string[]>(["text-generation"]);
-  const [pingState, setPingState] = useState<"idle" | "ok" | "fail" | "pending">("idle");
+  const [pingState, setPingState] = useState<
+    "idle" | "ok" | "fail" | "pending"
+  >("idle");
   const [pingInfo, setPingInfo] = useState<string>("");
   const [submitting, setSubmitting] = useState(false);
   const [tx, setTx] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [minStakeEth, setMinStakeEth] = useState<number>(1);
+  const [paySource, setPaySource] = useState<PaymentSource>("eoa");
 
   useEffect(() => {
     readMinStake()
@@ -58,7 +74,9 @@ function Inner() {
   }, []);
 
   function togglePipeline(p: string) {
-    setPipelines((prev) => (prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p]));
+    setPipelines((prev) =>
+      prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p]
+    );
   }
 
   async function ping() {
@@ -79,7 +97,7 @@ function Inner() {
       // avoid CORS noise — if it doesn't throw, consider it reachable.
       const r = await fetch(`${endpoint.replace(/\/$/, "")}/health`, {
         mode: "cors",
-        cache: "no-store"
+        cache: "no-store",
       });
       const ms = Math.round(performance.now() - started);
       if (r.ok) {
@@ -101,12 +119,22 @@ function Inner() {
     setErr(null);
     try {
       const stakeWei = parseEther(stake.toString());
-      const hash = await writeRegisterNode({
-        account: address as Address,
-        endpoint,
-        supportedTasks: pipelines,
-        stakeWei
-      });
+      let hash;
+      if (paySource === "wallet") {
+        hash = await writeRegisterNodeFromWallet({
+          account: address as Address,
+          endpoint,
+          supportedTasks: pipelines,
+          stakeWei,
+        });
+      } else {
+        hash = await writeRegisterNode({
+          account: address as Address,
+          endpoint,
+          supportedTasks: pipelines,
+          stakeWei,
+        });
+      }
       setTx(hash);
       await waitReceipt(hash);
       setTimeout(() => router.push("/nodes/me"), 1200);
@@ -132,9 +160,12 @@ function Inner() {
     <div className="grid grid-cols-1 gap-6 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:px-6">
       <section className="space-y-5">
         <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight">Register a compute node</h1>
+          <h1 className="font-display text-2xl font-semibold tracking-tight">
+            Register a compute node
+          </h1>
           <p className="mt-1 text-sm text-white/55">
-            Stake ETH, expose an HTTPS endpoint, get paid per inference. Real contract call on Sepolia.
+            Stake ETH, expose an HTTPS endpoint, get paid per inference. Real
+            contract call on Sepolia.
           </p>
         </div>
 
@@ -166,7 +197,10 @@ function Inner() {
         </Panel>
 
         <Panel>
-          <SectionTitle title="Supported pipelines" hint="What workloads will this node serve?" />
+          <SectionTitle
+            title="Supported pipelines"
+            hint="What workloads will this node serve?"
+          />
           <div className="flex flex-wrap gap-2">
             {PIPELINES.map((p) => {
               const on = pipelines.includes(p);
@@ -188,7 +222,10 @@ function Inner() {
         </Panel>
 
         <Panel>
-          <SectionTitle title="Stake" hint={`Slashable bond. MIN_STAKE = ${minStakeEth} Ξ on-chain.`} />
+          <SectionTitle
+            title="Stake"
+            hint={`Slashable bond. MIN_STAKE = ${minStakeEth} Ξ on-chain.`}
+          />
           <div className="rounded-lg border border-white/10 bg-black/40 p-4">
             <div className="flex items-end justify-between">
               <input
@@ -222,7 +259,8 @@ function Inner() {
           <Panel>
             <SectionTitle title="Submission" />
             <p className="flex items-center gap-2 text-xs text-white/75">
-              <Check size={12} className="text-emerald-400" /> registerNode tx <TxLink hash={tx} />
+              <Check size={12} className="text-emerald-400" /> registerNode tx{" "}
+              <TxLink hash={tx} />
             </p>
           </Panel>
         ) : null}
@@ -234,14 +272,25 @@ function Inner() {
           </Panel>
         ) : null}
 
-        <button
-          onClick={submit}
-          disabled={!valid || submitting}
-          className="gradient-pill inline-flex items-center gap-2 rounded-full px-5 py-3 text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-50"
-        >
-          {submitting ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
-          {submitting ? "Sending tx…" : `Stake ${stake} Ξ & register`}
-        </button>
+        <div className="space-y-3">
+          <PaymentSourceSelect
+            costWei={parseEther(stake.toString())}
+            value={paySource}
+            onChange={setPaySource}
+          />
+          <button
+            onClick={submit}
+            disabled={!valid || submitting}
+            className="gradient-pill inline-flex items-center gap-2 rounded-full px-5 py-3 text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-50"
+          >
+            {submitting ? (
+              <Loader2 size={13} className="animate-spin" />
+            ) : (
+              <Sparkles size={13} />
+            )}
+            {submitting ? "Sending tx…" : `Stake ${stake} Ξ & register`}
+          </button>
+        </div>
       </section>
 
       <aside className="space-y-5">
@@ -249,7 +298,9 @@ function Inner() {
           <SectionTitle title="Operator" />
           <div className="rounded-lg border border-white/10 bg-black/40 p-3 text-xs text-white/65">
             Connected as
-            <div className="mt-1 font-mono text-white">{address?.slice(0, 16)}…</div>
+            <div className="mt-1 font-mono text-white">
+              {address?.slice(0, 16)}…
+            </div>
           </div>
         </Panel>
 
@@ -257,16 +308,20 @@ function Inner() {
           <SectionTitle title="What you get" />
           <ul className="space-y-3 text-xs text-white/65">
             <li className="flex gap-2">
-              <Server size={13} className="mt-0.5 text-fuchsia-400" /> Auto-routing of jobs that match your pipelines.
+              <Server size={13} className="mt-0.5 text-fuchsia-400" />{" "}
+              Auto-routing of jobs that match your pipelines.
             </li>
             <li className="flex gap-2">
-              <Cpu size={13} className="mt-0.5 text-fuchsia-400" /> Paid per call, 15% node cut settled on-chain.
+              <Cpu size={13} className="mt-0.5 text-fuchsia-400" /> Paid per
+              call, 15% node cut settled on-chain.
             </li>
             <li className="flex gap-2">
-              <ShieldCheck size={13} className="mt-0.5 text-fuchsia-400" /> Slashing only on signed mis-execution.
+              <ShieldCheck size={13} className="mt-0.5 text-fuchsia-400" />{" "}
+              Slashing only on signed mis-execution.
             </li>
             <li className="flex gap-2">
-              <Sparkles size={13} className="mt-0.5 text-fuchsia-400" /> Soulbound &quot;Node Operator&quot; badge.
+              <Sparkles size={13} className="mt-0.5 text-fuchsia-400" />{" "}
+              Soulbound &quot;Node Operator&quot; badge.
             </li>
           </ul>
         </Panel>

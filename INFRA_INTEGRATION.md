@@ -132,26 +132,26 @@ Each workspace has its own `.env.example`. Copy to `.env.local` (or `.env`
 where noted) and fill in secrets. The contract-address lines are
 overwritten by `yarn sync-env` — don't hand-edit those.
 
-| Workspace | File | Who fills secrets |
-|---|---|---|
-| `packages/ponder` | `.env.local` | C (`PONDER_RPC_URL_11155111`) |
-| `services/lit-agent` | `.env` | C (`LIT_OPERATOR_PRIVATE_KEY`) |
-| `scripts` | `.env` | C (`DEPLOYER_PRIVATE_KEY`, `BUYER_PRIVATE_KEY`, node keys) |
-| `packages/nextjs` | `.env.local` | D (plus `NEXT_PUBLIC_GRAPHQL_URL`) |
-| `backend/` | `.env`, `.env.node1`, `.env.node2` | B (Pinata keys, SIWE domain, node keys) |
+| Workspace            | File                               | Who fills secrets                                          |
+| -------------------- | ---------------------------------- | ---------------------------------------------------------- |
+| `packages/ponder`    | `.env.local`                       | C (`PONDER_RPC_URL_11155111`)                              |
+| `services/lit-agent` | `.env`                             | C (`LIT_OPERATOR_PRIVATE_KEY`)                             |
+| `scripts`            | `.env`                             | C (`DEPLOYER_PRIVATE_KEY`, `BUYER_PRIVATE_KEY`, node keys) |
+| `packages/nextjs`    | `.env.local`                       | D (plus `NEXT_PUBLIC_GRAPHQL_URL`)                         |
+| `backend/`           | `.env`, `.env.node1`, `.env.node2` | B (Pinata keys, SIWE domain, node keys)                    |
 
 ---
 
 ## 5. What's NOT in this deliverable
 
-| Out-of-scope | Owner | Where |
-|---|---|---|
-| Solidity contracts + Hardhat deploy | A | `packages/hardhat/` |
-| FastAPI orchestrator + both nodes | B | `backend/` |
-| Next.js pages + components | D | `packages/nextjs/` (except `graphql/queries.ts`) |
-| Root `package.json` wiring | A | repo root |
-| Railway deploy of Ponder | C (manual, demo-time) | see `docs/03_INFRA.md §9` |
-| Vercel deploy of frontend | D (manual) | |
+| Out-of-scope                        | Owner                 | Where                                            |
+| ----------------------------------- | --------------------- | ------------------------------------------------ |
+| Solidity contracts + Hardhat deploy | A                     | `packages/hardhat/`                              |
+| FastAPI orchestrator + both nodes   | B                     | `backend/`                                       |
+| Next.js pages + components          | D                     | `packages/nextjs/` (except `graphql/queries.ts`) |
+| Root `package.json` wiring          | A                     | repo root                                        |
+| Railway deploy of Ponder            | C (manual, demo-time) | see `docs/03_INFRA.md §9`                        |
+| Vercel deploy of frontend           | D (manual)            |                                                  |
 
 ---
 

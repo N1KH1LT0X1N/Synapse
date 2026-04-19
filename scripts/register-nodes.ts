@@ -20,7 +20,7 @@ import { ethers } from "ethers";
 const REPO_ROOT = path.resolve(new URL("..", import.meta.url).pathname);
 const COMPUTE_REGISTRY_DEPLOY = path.join(
   REPO_ROOT,
-  "packages/hardhat/deployments/sepolia/ComputeRegistry.json",
+  "packages/hardhat/deployments/sepolia/ComputeRegistry.json"
 );
 
 // Canonical task list. Mirrors 03_INFRA.md §7.3 and matches the HF pipeline
@@ -43,10 +43,12 @@ type DeploymentJson = { address: `0x${string}`; abi: unknown[] };
 function loadComputeRegistry(): DeploymentJson {
   if (!fs.existsSync(COMPUTE_REGISTRY_DEPLOY)) {
     throw new Error(
-      `[register] ${COMPUTE_REGISTRY_DEPLOY} missing — run 'yarn sync-env' after Person A's deploy.`,
+      `[register] ${COMPUTE_REGISTRY_DEPLOY} missing — run 'yarn sync-env' after Person A's deploy.`
     );
   }
-  return JSON.parse(fs.readFileSync(COMPUTE_REGISTRY_DEPLOY, "utf-8")) as DeploymentJson;
+  return JSON.parse(
+    fs.readFileSync(COMPUTE_REGISTRY_DEPLOY, "utf-8")
+  ) as DeploymentJson;
 }
 
 async function register(args: {
@@ -59,11 +61,17 @@ async function register(args: {
 }): Promise<void> {
   const provider = new ethers.JsonRpcProvider(args.rpc);
   const wallet = new ethers.Wallet(args.privKey, provider);
-  const cr = new ethers.Contract(args.registry.address, args.registry.abi as never, wallet);
+  const cr = new ethers.Contract(
+    args.registry.address,
+    args.registry.abi as never,
+    wallet
+  );
 
   const tasksB32 = args.tasks.map((t) => {
     if (Buffer.byteLength(t, "utf-8") > 31) {
-      throw new Error(`[register] task "${t}" exceeds 31 bytes (bytes32 limit)`);
+      throw new Error(
+        `[register] task "${t}" exceeds 31 bytes (bytes32 limit)`
+      );
     }
     return ethers.encodeBytes32String(t);
   });
@@ -78,7 +86,7 @@ async function register(args: {
     `[register] ${args.name}`,
     `endpoint=${args.endpoint}`,
     `tasks=[${args.tasks.join(",") || "(empty — ACL-only)"}]`,
-    `tx=${receipt?.hash ?? tx.hash}`,
+    `tx=${receipt?.hash ?? tx.hash}`
   );
 }
 

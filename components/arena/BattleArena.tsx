@@ -18,16 +18,35 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Swords, Loader2, Trophy, Zap, Lock, Unlock, ShieldCheck } from "lucide-react";
+import {
+  Swords,
+  Loader2,
+  Trophy,
+  Zap,
+  Lock,
+  Unlock,
+  ShieldCheck,
+} from "lucide-react";
 import { keccak256, toHex, stringToBytes, type Address } from "viem";
 import type { PlatformModel } from "@/lib/platform";
 import { useModels } from "@/lib/platform";
 import { infer as callInfer, type InferenceResponse } from "@/lib/api";
 import { useWallet } from "@/lib/wallet";
-import { AddressChip, Panel, Pill, SectionTitle } from "@/components/app-shell/ui";
+import {
+  AddressChip,
+  Panel,
+  Pill,
+  SectionTitle,
+} from "@/components/app-shell/ui";
 
 type Side = "A" | "B";
-type BattleState = "pick" | "commit" | "fighting" | "results" | "reveal" | "settled";
+type BattleState =
+  | "pick"
+  | "commit"
+  | "fighting"
+  | "results"
+  | "reveal"
+  | "settled";
 
 type LeaderboardEntry = {
   modelId: string;
@@ -58,7 +77,11 @@ function randomSalt(): `0x${string}` {
   return toHex(buf);
 }
 
-function computeCommit(choice: Side, salt: `0x${string}`, voter: Address): `0x${string}` {
+function computeCommit(
+  choice: Side,
+  salt: `0x${string}`,
+  voter: Address
+): `0x${string}` {
   // keccak256( choice || salt || voter ) — all concatenated as UTF-8 bytes,
   // deterministic and verifiable off-chain. Matches commit-reveal patterns in
   // Compound / Uniswap governance.
@@ -72,7 +95,7 @@ function ModelPicker({
   value,
   onChange,
   exclude,
-  side
+  side,
 }: {
   models: PlatformModel[];
   value: PlatformModel | null;
@@ -120,7 +143,7 @@ function FighterCard({
   side,
   result,
   running,
-  winner
+  winner,
 }: {
   model: PlatformModel | null;
   side: Side;
@@ -136,7 +159,9 @@ function FighterCard({
   return (
     <div
       className={`relative overflow-hidden rounded-2xl border bg-gradient-to-br ${accent} p-5 transition ${
-        isWinner ? "ring-2 ring-amber-400 shadow-[0_0_40px_rgba(251,191,36,0.35)]" : ""
+        isWinner
+          ? "ring-2 ring-amber-400 shadow-[0_0_40px_rgba(251,191,36,0.35)]"
+          : ""
       }`}
     >
       <div className="flex items-center justify-between">
@@ -155,7 +180,11 @@ function FighterCard({
             <div className="mt-0.5 flex items-center gap-2 text-[11px] text-white/55">
               {model ? (
                 <>
-                  <AddressChip address={model.owner} chars={3} withCopy={false} />
+                  <AddressChip
+                    address={model.owner}
+                    chars={3}
+                    withCopy={false}
+                  />
                   <span>·</span>
                   <Pill tone="brand">{model.pipeline}</Pill>
                 </>
@@ -170,15 +199,21 @@ function FighterCard({
         <div className="mt-4 grid grid-cols-3 gap-2 text-[11px]">
           <div>
             <div className="text-white/40">Rating</div>
-            <div className="font-mono text-white">{model.ratingAvg.toFixed(2)} ★</div>
+            <div className="font-mono text-white">
+              {model.ratingAvg.toFixed(2)} ★
+            </div>
           </div>
           <div>
             <div className="text-white/40">Runs</div>
-            <div className="font-mono text-white">{model.totalInferences.toLocaleString()}</div>
+            <div className="font-mono text-white">
+              {model.totalInferences.toLocaleString()}
+            </div>
           </div>
           <div>
             <div className="text-white/40">Price/1K</div>
-            <div className="font-mono text-white">{model.pricePerKOutputEth.toFixed(6)} Ξ</div>
+            <div className="font-mono text-white">
+              {model.pricePerKOutputEth.toFixed(6)} Ξ
+            </div>
           </div>
         </div>
       ) : null}
@@ -189,7 +224,9 @@ function FighterCard({
             <Loader2 size={12} className="animate-spin" /> Node executing…
           </div>
         ) : result ? (
-          <pre className="whitespace-pre-wrap text-emerald-100">{result.output}</pre>
+          <pre className="whitespace-pre-wrap text-emerald-100">
+            {result.output}
+          </pre>
         ) : (
           <div className="text-white/35">Awaiting prompt…</div>
         )}
@@ -213,17 +250,23 @@ export function BattleArena() {
   const models = modelsResp?.models ?? [];
   const { address, siwe } = useWallet();
 
-  const [picked, setPicked] = useState<{ A: PlatformModel | null; B: PlatformModel | null }>({
+  const [picked, setPicked] = useState<{
+    A: PlatformModel | null;
+    B: PlatformModel | null;
+  }>({
     A: null,
-    B: null
+    B: null,
   });
   const [prompt, setPrompt] = useState(
     "Explain why decentralized inference markets matter in one tight paragraph."
   );
   const [state, setState] = useState<BattleState>("pick");
-  const [results, setResults] = useState<{ A: InferenceResponse | null; B: InferenceResponse | null }>({
+  const [results, setResults] = useState<{
+    A: InferenceResponse | null;
+    B: InferenceResponse | null;
+  }>({
     A: null,
-    B: null
+    B: null,
   });
   const [vote, setVote] = useState<Side | null>(null);
   const [commitData, setCommitData] = useState<{
@@ -233,7 +276,9 @@ export function BattleArena() {
   } | null>(null);
   const [winner, setWinner] = useState<Side | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [leaderboard, setLeaderboard] = useState<Record<string, LeaderboardEntry>>({});
+  const [leaderboard, setLeaderboard] = useState<
+    Record<string, LeaderboardEntry>
+  >({});
 
   useEffect(() => {
     setLeaderboard(loadLeaderboard());
@@ -268,36 +313,40 @@ export function BattleArena() {
             prompt,
             pipelineTag: picked.A.pipeline as any,
             maxTokens: 256,
-            user: address
+            user: address,
           },
           tok
-        ).catch((e): InferenceResponse => ({
-          output: `[node error] ${(e as Error).message}`,
-          latencyMs: 0,
-          node: "0x0",
-          resultHash: "0x0",
-          feeEth: "0",
-          pipelineTag: picked.A!.pipeline,
-          tokenId: Number(picked.A!.id)
-        })),
+        ).catch(
+          (e): InferenceResponse => ({
+            output: `[node error] ${(e as Error).message}`,
+            latencyMs: 0,
+            node: "0x0",
+            resultHash: "0x0",
+            feeEth: "0",
+            pipelineTag: picked.A!.pipeline,
+            tokenId: Number(picked.A!.id),
+          })
+        ),
         callInfer(
           {
             tokenId: Number(picked.B.id),
             prompt,
             pipelineTag: picked.B.pipeline as any,
             maxTokens: 256,
-            user: address
+            user: address,
           },
           tok
-        ).catch((e): InferenceResponse => ({
-          output: `[node error] ${(e as Error).message}`,
-          latencyMs: 0,
-          node: "0x0",
-          resultHash: "0x0",
-          feeEth: "0",
-          pipelineTag: picked.B!.pipeline,
-          tokenId: Number(picked.B!.id)
-        }))
+        ).catch(
+          (e): InferenceResponse => ({
+            output: `[node error] ${(e as Error).message}`,
+            latencyMs: 0,
+            node: "0x0",
+            resultHash: "0x0",
+            feeEth: "0",
+            pipelineTag: picked.B!.pipeline,
+            tokenId: Number(picked.B!.id),
+          })
+        ),
       ]);
       setResults({ A: a, B: b });
       setState("results");
@@ -315,14 +364,24 @@ export function BattleArena() {
     setVote(choice);
     localStorage.setItem(
       STORAGE_COMMIT,
-      JSON.stringify({ commit: c, salt, choice, voter: address, ts: Date.now() })
+      JSON.stringify({
+        commit: c,
+        salt,
+        choice,
+        voter: address,
+        ts: Date.now(),
+      })
     );
     setState("commit");
   }
 
   function reveal() {
     if (!commitData || !address || !picked.A || !picked.B) return;
-    const expected = computeCommit(commitData.choice, commitData.salt, address as Address);
+    const expected = computeCommit(
+      commitData.choice,
+      commitData.salt,
+      address as Address
+    );
     if (expected !== commitData.commit) {
       setError("reveal mismatch — someone tampered with your vote");
       return;
@@ -339,14 +398,14 @@ export function BattleArena() {
       name: wm.name,
       wins: 0,
       losses: 0,
-      rep: 1000
+      rep: 1000,
     };
     const lEntry: LeaderboardEntry = lb[lm.id] ?? {
       modelId: lm.id,
       name: lm.name,
       wins: 0,
       losses: 0,
-      rep: 1000
+      rep: 1000,
     };
     const stolen = Math.floor(lEntry.rep * 0.1);
     wEntry.rep += stolen;
@@ -370,7 +429,10 @@ export function BattleArena() {
   }
 
   const sortedLeaderboard = useMemo(
-    () => Object.values(leaderboard).sort((a, b) => b.rep - a.rep).slice(0, 8),
+    () =>
+      Object.values(leaderboard)
+        .sort((a, b) => b.rep - a.rep)
+        .slice(0, 8),
     [leaderboard]
   );
 
@@ -388,7 +450,8 @@ export function BattleArena() {
                   Battle Arena
                 </h1>
                 <p className="mt-0.5 text-xs text-white/55">
-                  Two models. Same prompt. Commit-reveal voting. Winner steals 10% reputation.
+                  Two models. Same prompt. Commit-reveal voting. Winner steals
+                  10% reputation.
                 </p>
               </div>
             </div>
@@ -451,9 +514,13 @@ export function BattleArena() {
               </button>
             ) : null}
             {!address ? (
-              <span className="text-xs text-amber-300">Connect a wallet to fight.</span>
+              <span className="text-xs text-amber-300">
+                Connect a wallet to fight.
+              </span>
             ) : null}
-            {error ? <span className="text-xs text-red-300">{error}</span> : null}
+            {error ? (
+              <span className="text-xs text-red-300">{error}</span>
+            ) : null}
           </div>
         </Panel>
 
@@ -503,20 +570,27 @@ export function BattleArena() {
             <SectionTitle
               title="Vote committed"
               hint="Your vote is hashed with a secret salt. Reveal to settle."
-              right={<Pill tone="info"><ShieldCheck size={10} className="mr-1 inline" /> committed</Pill>}
+              right={
+                <Pill tone="info">
+                  <ShieldCheck size={10} className="mr-1 inline" /> committed
+                </Pill>
+              }
             />
             <div className="space-y-1.5 font-mono text-[11px]">
               <div className="text-white/45">
                 commit =
-                <span className="ml-2 break-all text-fuchsia-300">{commitData.commit}</span>
+                <span className="ml-2 break-all text-fuchsia-300">
+                  {commitData.commit}
+                </span>
               </div>
               <div className="text-white/45">
                 salt =
-                <span className="ml-2 break-all text-white/75">{commitData.salt}</span>
+                <span className="ml-2 break-all text-white/75">
+                  {commitData.salt}
+                </span>
               </div>
               <div className="text-white/45">
-                voter =
-                <span className="ml-2 text-white/75">{address}</span>
+                voter =<span className="ml-2 text-white/75">{address}</span>
               </div>
             </div>
             <button
@@ -538,7 +612,8 @@ export function BattleArena() {
                     Fighter {winner} · {picked[winner]!.name} wins
                   </div>
                   <div className="mt-0.5 text-xs text-white/55">
-                    Stole 10% reputation from {picked[winner === "A" ? "B" : "A"]!.name}. Arena
+                    Stole 10% reputation from{" "}
+                    {picked[winner === "A" ? "B" : "A"]!.name}. Arena
                     leaderboard updated.
                   </div>
                 </div>
@@ -557,9 +632,14 @@ export function BattleArena() {
       {/* Leaderboard */}
       <aside className="space-y-5">
         <Panel>
-          <SectionTitle title="Arena Leaderboard" hint="Local rep ledger · persists per browser" />
+          <SectionTitle
+            title="Arena Leaderboard"
+            hint="Local rep ledger · persists per browser"
+          />
           {sortedLeaderboard.length === 0 ? (
-            <p className="text-xs text-white/45">No battles yet. Be the first to fight.</p>
+            <p className="text-xs text-white/45">
+              No battles yet. Be the first to fight.
+            </p>
           ) : (
             <ol className="space-y-2">
               {sortedLeaderboard.map((e, i) => (
@@ -589,16 +669,21 @@ export function BattleArena() {
           <ol className="space-y-2.5 text-xs text-white/60">
             <li>
               <span className="mr-2 font-mono text-fuchsia-300">1.</span>
-              Generate random <code className="rounded bg-white/5 px-1">salt</code> (32 bytes).
+              Generate random{" "}
+              <code className="rounded bg-white/5 px-1">salt</code> (32 bytes).
             </li>
             <li>
               <span className="mr-2 font-mono text-fuchsia-300">2.</span>
-              Compute <code className="rounded bg-white/5 px-1">commit = keccak256(choice ‖ salt ‖ voter)</code>.
+              Compute{" "}
+              <code className="rounded bg-white/5 px-1">
+                commit = keccak256(choice ‖ salt ‖ voter)
+              </code>
+              .
             </li>
             <li>
               <span className="mr-2 font-mono text-fuchsia-300">3.</span>
-              Reveal later with the original choice + salt; verifier re-hashes and
-              compares. No one can front-run your vote.
+              Reveal later with the original choice + salt; verifier re-hashes
+              and compares. No one can front-run your vote.
             </li>
           </ol>
         </Panel>

@@ -8,7 +8,7 @@ const nextConfig = {
   reactStrictMode: true,
   transpilePackages: ["three"],
   outputFileTracingRoot: __dirname,
-  allowedDevOrigins: ["127.0.0.1", "localhost"]
+  allowedDevOrigins: ["127.0.0.1", "localhost"],
 };
 
 export default nextConfig;

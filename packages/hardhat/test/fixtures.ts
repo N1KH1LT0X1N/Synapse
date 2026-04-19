@@ -46,14 +46,22 @@ export async function deployAll(): Promise<Deployed> {
   const treasuryAddr = await treasury.getAddress();
 
   // 1. ModelNFT (no circular deps yet).
-  const modelNFT = (await ethers.deployContract("ModelNFT", [treasuryAddr])) as unknown as ModelNFT;
+  const modelNFT = (await ethers.deployContract("ModelNFT", [
+    treasuryAddr,
+  ])) as unknown as ModelNFT;
   await modelNFT.waitForDeployment();
 
   // 2. ComputeRegistry, 3. Reputation, 4. UserWallet (independent).
   const [registry, reputation, wallet] = await Promise.all([
-    ethers.deployContract("ComputeRegistry") as Promise<unknown> as Promise<ComputeRegistry>,
-    ethers.deployContract("Reputation") as Promise<unknown> as Promise<Reputation>,
-    ethers.deployContract("UserWallet") as Promise<unknown> as Promise<UserWallet>,
+    ethers.deployContract(
+      "ComputeRegistry"
+    ) as Promise<unknown> as Promise<ComputeRegistry>,
+    ethers.deployContract(
+      "Reputation"
+    ) as Promise<unknown> as Promise<Reputation>,
+    ethers.deployContract(
+      "UserWallet"
+    ) as Promise<unknown> as Promise<UserWallet>,
   ]);
   await Promise.all([
     registry.waitForDeployment(),
@@ -86,6 +94,19 @@ export async function deployAll(): Promise<Deployed> {
   await (await reputation.setMarketplace(mpAddr)).wait();
   await (await wallet.setMarketplace(mpAddr)).wait();
   await (await badges.setMarketplace(mpAddr)).wait();
+
+  // 7b. SCHEMA 0.3.0 — wire UserWallet into ModelNFT + ComputeRegistry for
+  //     the `pay()` relay path, and allow-list both targets on UserWallet.
+  //     Marketplace is auto-allow-listed by `setMarketplace` above.
+  const walletAddr = await wallet.getAddress();
+  await (await modelNFT.setUserWallet(walletAddr)).wait();
+  await (await registry.setUserWallet(walletAddr)).wait();
+  await (
+    await wallet.setSponsoredTarget(await modelNFT.getAddress(), true)
+  ).wait();
+  await (
+    await wallet.setSponsoredTarget(await registry.getAddress(), true)
+  ).wait();
 
   return {
     modelNFT,
@@ -128,14 +149,22 @@ export async function mintListAndRegisterNode(
   const mintFee = await d.modelNFT.mintFee();
   const tx = await d.modelNFT
     .connect(d.alice)
-    .mintModel("QmModel", "QmMeta", tag("pytorch"), pipelineTag, tag("MIT"), [
-      tag("nlp"),
-    ], { value: mintFee });
+    .mintModel(
+      "QmModel",
+      "QmMeta",
+      tag("pytorch"),
+      pipelineTag,
+      tag("MIT"),
+      [tag("nlp")],
+      { value: mintFee }
+    );
   const rc = await tx.wait();
   // tokenId = 1 for the first mint in a fresh fixture.
   const tokenId = 1n;
 
-  await (await d.marketplace.connect(d.alice).list(tokenId, ppIn, ppOut, subDay)).wait();
+  await (
+    await d.marketplace.connect(d.alice).list(tokenId, ppIn, ppOut, subDay)
+  ).wait();
 
   // Register node A for this pipelineTag.
   const minStake = await d.registry.MIN_STAKE();

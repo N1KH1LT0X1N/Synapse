@@ -9,9 +9,17 @@ describe("BadgeSBT", () => {
     for (let i = 0; i < n; i++) {
       await d.modelNFT
         .connect(d.alice)
-        .mintModel(`Q${i}`, `Qm${i}`, tag("pytorch"), tag("text"), tag("MIT"), [], {
-          value: fee,
-        });
+        .mintModel(
+          `Q${i}`,
+          `Qm${i}`,
+          tag("pytorch"),
+          tag("text"),
+          tag("MIT"),
+          [],
+          {
+            value: fee,
+          }
+        );
     }
   }
 
@@ -57,7 +65,9 @@ describe("BadgeSBT", () => {
     expect(await d.badges.creatorModelCount(alice)).to.equal(1n);
 
     // Transfer the model NFT to Bob; Alice's creator count stays, Bob's is 0.
-    await (await d.modelNFT.connect(d.alice).transferFrom(alice, bob, 1n)).wait();
+    await (
+      await d.modelNFT.connect(d.alice).transferFrom(alice, bob, 1n)
+    ).wait();
     expect(await d.badges.creatorModelCount(alice)).to.equal(1n);
     expect(await d.badges.creatorModelCount(bob)).to.equal(0n);
   });

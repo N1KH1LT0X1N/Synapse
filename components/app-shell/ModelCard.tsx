@@ -33,7 +33,9 @@ export function ModelCard({ model }: { model: PlatformModel }) {
         </div>
         <div className="flex items-center gap-1 text-[11px] text-white/55">
           <Star size={11} className="text-amber-400" />
-          <span className="font-mono text-white">{model.ratingAvg.toFixed(1)}</span>
+          <span className="font-mono text-white">
+            {model.ratingAvg.toFixed(1)}
+          </span>
           <span className="text-white/40">({model.ratingCount})</span>
         </div>
       </div>
@@ -66,20 +68,30 @@ export function ModelCard({ model }: { model: PlatformModel }) {
 
       <div className="mt-4 grid grid-cols-3 gap-3 border-t border-white/[0.05] pt-3">
         <div>
-          <div className="text-[9px] uppercase tracking-wider text-white/40">Weekly ROI</div>
-          <div className={`mt-0.5 font-mono text-sm ${roiUp ? "text-emerald-400" : "text-red-400"}`}>
+          <div className="text-[9px] uppercase tracking-wider text-white/40">
+            Weekly ROI
+          </div>
+          <div
+            className={`mt-0.5 font-mono text-sm ${
+              roiUp ? "text-emerald-400" : "text-red-400"
+            }`}
+          >
             {roiUp ? "+" : ""}
             {model.weeklyRoiPct.toFixed(2)}%
           </div>
         </div>
         <div>
-          <div className="text-[9px] uppercase tracking-wider text-white/40">Inferences</div>
+          <div className="text-[9px] uppercase tracking-wider text-white/40">
+            Inferences
+          </div>
           <div className="mt-0.5 font-mono text-sm text-white">
             {model.totalInferences.toLocaleString()}
           </div>
         </div>
         <div>
-          <div className="text-[9px] uppercase tracking-wider text-white/40">Earned</div>
+          <div className="text-[9px] uppercase tracking-wider text-white/40">
+            Earned
+          </div>
           <div className="mt-0.5 font-mono text-sm text-white">
             {model.totalEarnedEth.toFixed(3)} ETH
           </div>

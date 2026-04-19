@@ -5,12 +5,12 @@ import { Sparkles } from "lucide-react";
 
 const container: Variants = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.2 } }
+  visible: { transition: { staggerChildren: 0.2 } },
 };
 
 const item: Variants = {
   hidden: { opacity: 0, y: 40 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: "easeOut" } }
+  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: "easeOut" } },
 };
 
 function LaurelBadge() {
@@ -78,7 +78,7 @@ export function HeroSection() {
         className="pointer-events-none absolute inset-0 -z-10"
         style={{
           background:
-            "radial-gradient(45% 55% at 10% 25%, rgba(241,7,163,0.35) 0%, rgba(123,47,247,0.18) 40%, rgba(0,0,0,0) 75%)"
+            "radial-gradient(45% 55% at 10% 25%, rgba(241,7,163,0.35) 0%, rgba(123,47,247,0.18) 40%, rgba(0,0,0,0) 75%)",
         }}
       />
       <motion.div
@@ -108,7 +108,10 @@ export function HeroSection() {
           trustless, transparent, permissionless.
         </motion.p>
 
-        <motion.div variants={item} className="mt-10 flex flex-wrap items-center justify-center gap-3">
+        <motion.div
+          variants={item}
+          className="mt-10 flex flex-wrap items-center justify-center gap-3"
+        >
           <a
             href="/browse"
             className="gradient-pill inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-white shadow-[0_6px_24px_-8px_rgba(241,7,163,0.55)] transition hover:brightness-110"

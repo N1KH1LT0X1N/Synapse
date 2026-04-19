@@ -6,23 +6,23 @@ import { WalletProvider } from "@/lib/wallet";
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
-  display: "swap"
+  display: "swap",
 });
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-space-grotesk",
-  display: "swap"
+  display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "Synapse — Decentralized AI Model Marketplace",
   description:
-    "Decentralized platform to publish, share and monetize ML models — trustless, transparent, permissionless."
+    "Decentralized platform to publish, share and monetize ML models — trustless, transparent, permissionless.",
 };
 
 export default function RootLayout({
-  children
+  children,
 }: {
   children: React.ReactNode;
 }) {

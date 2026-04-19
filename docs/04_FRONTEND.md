@@ -90,21 +90,21 @@ Every page must have **at least one wallet-native detail** so judges see it's on
 
 ## 3. Deliverables & timeline
 
-| Hour | Deliverable | Exit check |
-|---:|---|---|
-| 0–1 | SE2 scaffolded, wallet connects to Sepolia, navbar + footer live | `/` renders; RainbowKit modal works |
-| 1–3 | `ModelCard` component + `FilterPanel` on `/browse` with **mock data** | Static browse page looks like HF |
-| 3–5 | `/model/[id]` detail page with mock model card JSON | Renders YAML + markdown + price breakdown |
-| 5–7 | Upload wizard (3 steps), no backend yet | UI complete, no real tx |
-| 7–9 | Swap mock data → real: Wagmi hooks point at Sepolia contracts | Connect wallet → see your real NFTs |
-| 9–11 | Swap browse mock → real GraphQL. Filters actually filter | Browse page live against Ponder |
-| 11–13 | Inference widget: prompt → pay → result. Full tx flow with MetaMask | One end-to-end real inference works |
-| 13–14 | Profile page + contribution heatmap + badge grid | Your own profile looks alive |
-| 14–15 | `/nodes` + `/nodes/register` + `/nodes/me` (operator dashboard) | Compute providers can sign up and see earnings |
-| 15–17 | **`/flows` — n8n-style model flow builder** (React Flow) | Drag 2 models, wire them, Run → two real inference txs |
-| 17–18 | Dashboard + Settings + revenue-split pie on model detail | Creator sees earnings + splits |
-| 18–19 | Polish: loading skeletons, empty states, errors, responsive, sidebar animation | Mobile view doesn't break |
-| 19–20 | Rehearse | Smooth click-through of demo path |
+|  Hour | Deliverable                                                                    | Exit check                                             |
+| ----: | ------------------------------------------------------------------------------ | ------------------------------------------------------ |
+|   0–1 | SE2 scaffolded, wallet connects to Sepolia, navbar + footer live               | `/` renders; RainbowKit modal works                    |
+|   1–3 | `ModelCard` component + `FilterPanel` on `/browse` with **mock data**          | Static browse page looks like HF                       |
+|   3–5 | `/model/[id]` detail page with mock model card JSON                            | Renders YAML + markdown + price breakdown              |
+|   5–7 | Upload wizard (3 steps), no backend yet                                        | UI complete, no real tx                                |
+|   7–9 | Swap mock data → real: Wagmi hooks point at Sepolia contracts                  | Connect wallet → see your real NFTs                    |
+|  9–11 | Swap browse mock → real GraphQL. Filters actually filter                       | Browse page live against Ponder                        |
+| 11–13 | Inference widget: prompt → pay → result. Full tx flow with MetaMask            | One end-to-end real inference works                    |
+| 13–14 | Profile page + contribution heatmap + badge grid                               | Your own profile looks alive                           |
+| 14–15 | `/nodes` + `/nodes/register` + `/nodes/me` (operator dashboard)                | Compute providers can sign up and see earnings         |
+| 15–17 | **`/flows` — n8n-style model flow builder** (React Flow)                       | Drag 2 models, wire them, Run → two real inference txs |
+| 17–18 | Dashboard + Settings + revenue-split pie on model detail                       | Creator sees earnings + splits                         |
+| 18–19 | Polish: loading skeletons, empty states, errors, responsive, sidebar animation | Mobile view doesn't break                              |
+| 19–20 | Rehearse                                                                       | Smooth click-through of demo path                      |
 
 ---
 
@@ -175,6 +175,7 @@ All authed/in-app pages render inside this shell. Matches the reference dashboar
 ```
 
 **Sidebar (`components/app-shell/Sidebar.tsx`)**
+
 - Width 240px, fixed, `bg-[#0b0d10]`, 1px right border `#1a1d23`.
 - Brand block at top: logo glyph + "Synapse" + small caption "Decentralized AI Market".
 - 4 groups with uppercase section labels (`text-xs text-zinc-500`): **General**, **Models**, **Personal**, **Compute**.
@@ -182,12 +183,14 @@ All authed/in-app pages render inside this shell. Matches the reference dashboar
 - Icons from `lucide-react` (Home, Search, Activity, Upload, Workflow, GitCompare, LayoutDashboard, User, Settings, Server, Cpu, PlusCircle).
 
 **TopBar (`components/app-shell/TopBar.tsx`)**
+
 - Chain pill (`<GasChainPill/>`): chain name + current gas (from `usePublicClient().getGasPrice`, refetch 15s) + L2 badge if chain is Polygon/Arbitrum. Directly supports PS brownie "L2/gas optimization".
 - ETH price (from a public price feed, cached 60s).
 - Global search (`Cmd+K` command palette — optional §11).
 - RainbowKit ConnectButton (right-most).
 
 **RightRail** (optional, only on `/dashboard` and `/browse`)
+
 - Top models leaderboard (top 5 by `totalInferences`).
 - Live tx feed (last 5 `InferenceSettled` events).
 
@@ -196,6 +199,7 @@ All authed/in-app pages render inside this shell. Matches the reference dashboar
 Three sections:
 
 1. **Hero** — full-width banner:
+
    > "Synapse — where every AI inference fires on-chain."
    > Two CTAs: "Browse Models" → `/browse`, "Upload a Model" → `/upload` (disabled tooltip if not connected).
    > Right side: live stat strip pulled from GraphQL `models` count, `inferences` count, `computeNodes` count. These are **real numbers** updated every 30s.
@@ -209,6 +213,7 @@ Three sections:
 Layout: `grid grid-cols-[260px_1fr]`.
 
 **Left — FilterPanel (HF-style):**
+
 - Search input (filters by model name in metadata)
 - Pipeline Tag (radio group: All / text-classification / summarization / text-generation / question-answering)
 - Framework (checkbox: huggingface / onnx / pytorch)
@@ -221,6 +226,7 @@ Layout: `grid grid-cols-[260px_1fr]`.
 Every filter mutates URL search params (`?pipeline=summarization&sort=newest`). Makes state sharable + back-button-friendly.
 
 **Right — Card grid:**
+
 - `grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4`
 - Uses `ModelCard` component. Infinite scroll via react-query's `useInfiniteQuery` + `BROWSE_MODELS` GraphQL query.
 - Above the grid: selected tag chips (removable), "N models" count, loading skeleton shimmer.
@@ -249,7 +255,9 @@ Hover: subtle shadow lift + the creator address gets a tooltip with their ENS (i
 ### 5.4 `/model/[id]` — Detail page
 
 Three columns:
+
 - **Left (8 cols)** — The HF-style Model Card:
+
   - Hero: name, tags, pipeline, framework, license chips
   - "Run this model" button (scrolls to inference widget or routes to `/model/[id]/inference`)
   - Rendered markdown README (from metadata JSON's `readme_cid` if present, else metadata JSON `description`)
@@ -262,8 +270,8 @@ Three columns:
   - Live Ponder stats: total inferences, revenue, rating distribution
   - Rate this model (only if `hasUsed`; checked via Ponder `inference` table)
   - "Download model" (only visible if user has access, gates via `Marketplace.hasAccess`)
-  - **Access badge** (`<AccessBadge/>`) — one of: `Owner` / `Subscribed until …` / `Pay-per-use` / `No access`. Makes PS *"permission-controlled access"* visually explicit.
-  - **Revenue split pie** (`<RevenueSplitPie/>`, Recharts donut) — renders the collaborator bps array from `setCollaborators`. Directly satisfies PS *"Transparent revenue sharing via smart contracts"*. Hover a slice → shows address + bps + ETH earned to date (from Ponder).
+  - **Access badge** (`<AccessBadge/>`) — one of: `Owner` / `Subscribed until …` / `Pay-per-use` / `No access`. Makes PS _"permission-controlled access"_ visually explicit.
+  - **Revenue split pie** (`<RevenueSplitPie/>`, Recharts donut) — renders the collaborator bps array from `setCollaborators`. Directly satisfies PS _"Transparent revenue sharing via smart contracts"_. Hover a slice → shows address + bps + ETH earned to date (from Ponder).
 
 **Versions, ratings, collaborators, tags** all come from the `MODEL_DETAIL` query Person C writes.
 
@@ -298,7 +306,7 @@ This is the **money shot** of the demo. Judges will try it.
 
 Transaction status stepper below the button shows the real flow. Each step is real (Wagmi `useWaitForTransactionReceipt`, then a POST to `/api/infer`, then the response).
 
-### 5.6 `/compare?ids=1,3,5` — Compare  *(OPTIONAL — drop first if short on time)*
+### 5.6 `/compare?ids=1,3,5` — Compare _(OPTIONAL — drop first if short on time)_
 
 Side-by-side grid (2–4 columns). Every row is a metric: price, rating, total inferences, latency (avg from node-level data), framework, license, size. Bottom row: **"Try all"** button. Runs the same prompt through all selected models in parallel (serialize the `purchaseInference` txs — one wallet can't sign 3 simultaneous txs, wait each).
 
@@ -307,12 +315,14 @@ Side-by-side grid (2–4 columns). Every row is a metric: price, rating, total i
 ### 5.7 `/upload` — 3-step wizard (with two-step mint / tokenId race handling)
 
 **Step 1 — Model files:**
+
 - File drop-zone (accept `.bin`, `.safetensors`, `.onnx`, `.tar` for HF directories)
 - OR: HuggingFace Hub ID input (lets user register a model without uploading weights; backend sets `encrypt=false` automatically because HF hub models are public)
 - Checkbox: "Encrypt with Lit Protocol (recommended)" — disabled + auto-unchecked when hf_hub_id path is chosen
 - Checkbox: "File is a tarred HF directory (config + tokenizer + weights)" — affects `is_tar_archive` flag to backend
 
 **Step 2 — Model card:**
+
 - Visual YAML editor (not a raw text box — structured form):
   - Name (required)
   - Pipeline tag (dropdown — drives the canonical `bytes32(pipelineTag)` sent to mintModel; UI holds the single source of truth)
@@ -324,9 +334,10 @@ Side-by-side grid (2–4 columns). Every row is a metric: price, rating, total i
   - Benchmarks table (+ row button)
 
 **Step 3 — Pricing + splits:**
+
 - Price per 1K input tokens (ETH)
 - Price per 1K output tokens (ETH)
-- Subscription per day (ETH, optional — 0 means not offered). Info-box: *"Subscribers can use this model for free per-call during their subscription window. They pay only the daily rate upfront."*
+- Subscription per day (ETH, optional — 0 means not offered). Info-box: _"Subscribers can use this model for free per-call during their subscription window. They pay only the daily rate upfront."_
 - Collaborators: table with address + bps input, add/remove rows. Live sum check (must equal 10000).
 
 **Submit sequence (the critical tokenId race dance):**
@@ -334,13 +345,23 @@ Side-by-side grid (2–4 columns). Every row is a metric: price, rating, total i
 ```ts
 async function submit() {
   // 1) Upload to backend; backend predicts tokenId = totalSupply()+1, encrypts against that ACL.
-  const { modelCID, metadataCID, predictedTokenId } = await postFormData("/api/models/upload", formData);
+  const { modelCID, metadataCID, predictedTokenId } = await postFormData(
+    "/api/models/upload",
+    formData
+  );
 
   // 2) Mint. The minted tokenId MUST equal predictedTokenId or the encrypted blob is unreachable.
   const mintHash = await writeModelNFT({
     functionName: "mintModel",
-    args: [modelCID, metadataCID, frameworkB32, pipelineTagB32, licenseB32, tagsB32],
-    value: parseEther("0.0001"),                // mintFee
+    args: [
+      modelCID,
+      metadataCID,
+      frameworkB32,
+      pipelineTagB32,
+      licenseB32,
+      tagsB32,
+    ],
+    value: parseEther("0.0001"), // mintFee
   });
   const { tokenId } = await waitForMintedEvent(mintHash);
 
@@ -350,21 +371,38 @@ async function submit() {
   //        → Re-upload (Lit re-encrypts against the REAL tokenId), then call addVersion()
   //          to point the NFT at the new CIDs.
   //    (b) If encrypt=false was chosen, race doesn't matter — plaintext is always readable.
-  if (tokenId !== BigInt(predictedTokenId) && formData.get("encrypt") === "true") {
+  if (
+    tokenId !== BigInt(predictedTokenId) &&
+    formData.get("encrypt") === "true"
+  ) {
     toast.warn("TokenId race detected. Re-uploading with correct ACL...");
-    const retry = await postFormData("/api/models/upload", { ...formData, tokenIdOverride: tokenId.toString() });
+    const retry = await postFormData("/api/models/upload", {
+      ...formData,
+      tokenIdOverride: tokenId.toString(),
+    });
     await writeModelNFT({
       functionName: "addVersion",
-      args: [tokenId, retry.modelCID, retry.metadataCID, "Re-encrypt after tokenId race"],
+      args: [
+        tokenId,
+        retry.modelCID,
+        retry.metadataCID,
+        "Re-encrypt after tokenId race",
+      ],
     });
   }
 
   // 4) List.
-  await writeMarketplace({ functionName: "list", args: [tokenId, ppIn, ppOut, subDay] });
+  await writeMarketplace({
+    functionName: "list",
+    args: [tokenId, ppIn, ppOut, subDay],
+  });
 
   // 5) Optional collaborators.
   if (collabs.length) {
-    await writeMarketplace({ functionName: "setCollaborators", args: [tokenId, addresses, bps] });
+    await writeMarketplace({
+      functionName: "setCollaborators",
+      args: [tokenId, addresses, bps],
+    });
   }
 
   router.push(`/model/${tokenId}`);
@@ -394,6 +432,7 @@ Each step shows a tx-status pill (pending/mined/failed). If a middle step fails,
 ### 5.10 `/dashboard` — Creator dashboard
 
 Only accessible when connected. Shows:
+
 - Your models (owned): editable pricing inline, "unlist" button, version history
 - Your pending withdrawals from `Marketplace.pendingWithdrawals(address)` + big "Withdraw" button
 - Revenue chart (last 30 days, from `inference` events filtered by `user == you`)
@@ -413,6 +452,7 @@ Draggable-node editor that lets users **chain multiple on-chain models into a si
 **Library:** `@xyflow/react` (v12). Use `<Background variant="dots" />` for the reference's dot grid, `<MiniMap/>`, `<Controls/>`.
 
 **Layout:**
+
 ```
 ┌──────────┬──────────────────────────────────────────────────────┬────────┐
 │  Palette │                   React-Flow canvas                   │ Inspec │
@@ -431,12 +471,14 @@ Draggable-node editor that lets users **chain multiple on-chain models into a si
 ```
 
 **Node types** (`components/flows/`):
+
 - `InputNode` — prompt textarea + max-tokens slider. 1 output handle.
 - `ModelNode` — renders compact `ModelCard` skin, shows tokenId, pipeline tag, price/1K tokens, owner. Colored top-stripe by pipeline (matches image 2's `GET`/`POST` badges). 1 input + 1 output handle. Glows amber while `mining`, green when `done`, red on fail — tx hash appears at bottom once submitted.
 - `BranchNode` — routes on a condition (regex/keyword). 1 input, 2 outputs (match / no-match). Runs zero tx — client-side only.
 - `OutputNode` — sink. Shows final text + total ETH cost + accordion listing all tx hashes in the run.
 
 **Run orchestration (`hooks/useFlowRun.ts`):**
+
 1. Topological sort of the graph.
 2. Serialize via `useTxMutex` (MetaMask can't sign in parallel — see §7).
 3. For each `ModelNode`: call `useBuyInference.run(prevOutput, maxTokens)`. Wait for settlement, then feed `result.output_str` as next node's prompt.
@@ -449,15 +491,17 @@ Draggable-node editor that lets users **chain multiple on-chain models into a si
 
 ### 5.13 `/nodes/register` — Register a compute node
 
-Form for compute providers (directly supports PS *"Nodes perform model inference, incentivized using tokens"*).
+Form for compute providers (directly supports PS _"Nodes perform model inference, incentivized using tokens"_).
 
 Fields:
+
 - **Endpoint URL** (must be reachable HTTPS; validated client-side format, then a `POST /api/nodes/ping` round-trip to confirm the backend can hit it).
 - **Supported pipelines** (multi-select — same enum as upload wizard).
 - **Stake amount** (ETH, minimum enforced by contract; slider + input).
 - **Operator address** (defaults to connected wallet; override allowed for multisig operators).
 
 Submit:
+
 ```ts
 await writeContractAsync({
   contractName: "NodeRegistry",
@@ -466,6 +510,7 @@ await writeContractAsync({
   value: stakeWei,
 });
 ```
+
 On success → redirect to `/nodes/me`.
 
 ### 5.14 `/nodes/me` — Node operator dashboard
@@ -476,7 +521,7 @@ Only visible when the connected address is a registered node. Layout mirrors `/d
 - **Earnings chart** (Recharts): ETH earned per day, last 30 days. Data from `inference` events filtered by `node == you`.
 - **Jobs served table**: last 20 `InferenceSettled` events with tokenId, user, fee, latency, status.
 - **Pending withdrawals** + **Withdraw** button (reads `NodeRegistry.pendingRewards(address)`).
-- **Reputation score** (computed from uptime × success-rate, same formula as `/nodes` leaderboard) — satisfies PS brownie *"on-chain reputation system for compute providers"*.
+- **Reputation score** (computed from uptime × success-rate, same formula as `/nodes` leaderboard) — satisfies PS brownie _"on-chain reputation system for compute providers"_.
 - **Unstake / deregister** (danger zone, cooldown countdown).
 
 ---
@@ -488,22 +533,51 @@ Only visible when the connected address is a registered node. Layout mirrors `/d
 ```ts
 "use client";
 import { GraphQLClient } from "graphql-request";
-import { useQuery, useInfiniteQuery, UseQueryOptions } from "@tanstack/react-query";
+import {
+  useQuery,
+  useInfiniteQuery,
+  UseQueryOptions,
+} from "@tanstack/react-query";
 
-const client = new GraphQLClient(process.env.NEXT_PUBLIC_GRAPHQL_URL || "http://localhost:42069/graphql");
+const client = new GraphQLClient(
+  process.env.NEXT_PUBLIC_GRAPHQL_URL || "http://localhost:42069/graphql"
+);
 
-export function useGraph<T>(key: unknown[], query: string, variables: Record<string, unknown> = {}, opts?: Partial<UseQueryOptions<T>>) {
-  return useQuery<T>({ queryKey: [...key, variables], queryFn: () => client.request<T>(query, variables), ...opts });
+export function useGraph<T>(
+  key: unknown[],
+  query: string,
+  variables: Record<string, unknown> = {},
+  opts?: Partial<UseQueryOptions<T>>
+) {
+  return useQuery<T>({
+    queryKey: [...key, variables],
+    queryFn: () => client.request<T>(query, variables),
+    ...opts,
+  });
 }
 
-export function useGraphPaged<T extends { items: unknown[]; pageInfo: { endCursor: string; hasNextPage: boolean } }>(
-  key: unknown[], query: string, variables: Record<string, unknown> = {}, pageSize = 24
+export function useGraphPaged<
+  T extends {
+    items: unknown[];
+    pageInfo: { endCursor: string; hasNextPage: boolean };
+  }
+>(
+  key: unknown[],
+  query: string,
+  variables: Record<string, unknown> = {},
+  pageSize = 24
 ) {
   return useInfiniteQuery({
     queryKey: [...key, variables],
     initialPageParam: undefined as string | undefined,
-    queryFn: async ({ pageParam }) => client.request<T>(query, { ...variables, after: pageParam, limit: pageSize }),
-    getNextPageParam: (last: any) => (last.pageInfo?.hasNextPage ? last.pageInfo.endCursor : undefined),
+    queryFn: async ({ pageParam }) =>
+      client.request<T>(query, {
+        ...variables,
+        after: pageParam,
+        limit: pageSize,
+      }),
+    getNextPageParam: (last: any) =>
+      last.pageInfo?.hasNextPage ? last.pageInfo.endCursor : undefined,
   });
 }
 ```
@@ -519,10 +593,21 @@ Encapsulates the "pay → wait for event → call backend → render" flow.
 import { useState, useMemo } from "react";
 import { parseEventLogs, type Hash } from "viem";
 import { useAccount, usePublicClient } from "wagmi";
-import { useScaffoldWriteContract, useScaffoldReadContract, useDeployedContractInfo } from "~~/hooks/scaffold-eth";
+import {
+  useScaffoldWriteContract,
+  useScaffoldReadContract,
+  useDeployedContractInfo,
+} from "~~/hooks/scaffold-eth";
 import { useTxMutex } from "~~/hooks/useTxMutex";
 
-export type InferStatus = "idle" | "checking" | "paying" | "mining" | "running" | "done" | "error";
+export type InferStatus =
+  | "idle"
+  | "checking"
+  | "paying"
+  | "mining"
+  | "running"
+  | "done"
+  | "error";
 
 export function useBuyInference(tokenId: bigint) {
   const { address } = useAccount();
@@ -546,7 +631,7 @@ export function useBuyInference(tokenId: bigint) {
   const { data: quote } = useScaffoldReadContract({
     contractName: "Marketplace",
     functionName: "quote",
-    args: [tokenId, 256n],   // typical maxTokens; refetched below for per-call amount
+    args: [tokenId, 256n], // typical maxTokens; refetched below for per-call amount
   });
 
   const isSubscribed = useMemo(() => {
@@ -562,7 +647,8 @@ export function useBuyInference(tokenId: bigint) {
     setError(null);
     setStatus("checking");
 
-    await acquire(async () => {         // serialize vs other in-flight writes
+    await acquire(async () => {
+      // serialize vs other in-flight writes
       try {
         setStatus("paying");
 
@@ -586,7 +672,11 @@ export function useBuyInference(tokenId: bigint) {
         });
         setStatus("mining");
 
-        const sid = await waitForSessionId(publicClient, txHash, marketplaceInfo);
+        const sid = await waitForSessionId(
+          publicClient,
+          txHash,
+          marketplaceInfo
+        );
         setSessionId(sid);
         setStatus("running");
 
@@ -594,7 +684,7 @@ export function useBuyInference(tokenId: bigint) {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
-            tokenId: tokenId.toString(),       // BigInt → string for JSON
+            tokenId: tokenId.toString(), // BigInt → string for JSON
             prompt,
             maxTokens,
             sessionId: sid,
@@ -622,17 +712,21 @@ export function useBuyInference(tokenId: bigint) {
 async function waitForSessionId(
   publicClient: ReturnType<typeof usePublicClient>,
   txHash: Hash,
-  marketplaceInfo: { address: `0x${string}`; abi: any },
+  marketplaceInfo: { address: `0x${string}`; abi: any }
 ): Promise<`0x${string}`> {
   if (!publicClient) throw new Error("no public client");
-  const receipt = await publicClient.waitForTransactionReceipt({ hash: txHash });
+  const receipt = await publicClient.waitForTransactionReceipt({
+    hash: txHash,
+  });
   const logs = parseEventLogs({
     abi: marketplaceInfo.abi,
     eventName: "InferenceRequested",
     logs: receipt.logs,
   });
   if (logs.length === 0) {
-    throw new Error("InferenceRequested not found in receipt; did the tx actually succeed?");
+    throw new Error(
+      "InferenceRequested not found in receipt; did the tx actually succeed?"
+    );
   }
   return (logs[0].args as { sessionId: `0x${string}` }).sessionId;
 }
@@ -645,16 +739,25 @@ async function waitForSessionId(
 // Prevents MetaMask from signing two txs concurrently, which collide on nonce.
 import { create } from "zustand";
 
-const useLock = create<{ busy: boolean; setBusy: (b: boolean) => void }>((set) => ({
-  busy: false,
-  setBusy: (b) => set({ busy: b }),
-}));
+const useLock = create<{ busy: boolean; setBusy: (b: boolean) => void }>(
+  (set) => ({
+    busy: false,
+    setBusy: (b) => set({ busy: b }),
+  })
+);
 
 export function useTxMutex() {
   return async <T>(fn: () => Promise<T>): Promise<T> => {
-    if (useLock.getState().busy) throw new Error("Another transaction is in flight; try again in a moment.");
+    if (useLock.getState().busy)
+      throw new Error(
+        "Another transaction is in flight; try again in a moment."
+      );
     useLock.getState().setBusy(true);
-    try { return await fn(); } finally { useLock.getState().setBusy(false); }
+    try {
+      return await fn();
+    } finally {
+      useLock.getState().setBusy(false);
+    }
   };
 }
 ```
@@ -673,7 +776,8 @@ export function useModelCard(metadataCID: string) {
     queryFn: async () => {
       const meta = await ipfsGet<any>(metadataCID, "json");
       let readme = "";
-      if (meta?.synapse?.readme_cid) readme = await ipfsGet<string>(meta.synapse.readme_cid, "text");
+      if (meta?.synapse?.readme_cid)
+        readme = await ipfsGet<string>(meta.synapse.readme_cid, "text");
       return { meta, readme };
     },
     enabled: !!metadataCID,
@@ -691,7 +795,10 @@ const GATEWAYS = [
   "https://ipfs.io/ipfs/",
 ];
 
-export async function ipfsGet<T>(cid: string, as: "json"|"text"|"blob"): Promise<T> {
+export async function ipfsGet<T>(
+  cid: string,
+  as: "json" | "text" | "blob"
+): Promise<T> {
   let lastErr: any;
   for (const g of GATEWAYS) {
     try {
@@ -700,7 +807,10 @@ export async function ipfsGet<T>(cid: string, as: "json"|"text"|"blob"): Promise
       if (as === "json") return (await r.json()) as T;
       if (as === "text") return (await r.text()) as T;
       return (await r.blob()) as T;
-    } catch (e) { lastErr = e; continue; }
+    } catch (e) {
+      lastErr = e;
+      continue;
+    }
   }
   throw lastErr ?? new Error("all IPFS gateways failed");
 }
@@ -713,13 +823,17 @@ export async function ipfsGet<T>(cid: string, as: "json"|"text"|"blob"): Promise
 - **Contract WRITES** → `useScaffoldWriteContract("Marketplace")` (string form — the object form `{ contractName: "Marketplace" }` works but is the older API; prefer the string). Returns `{ writeContractAsync, isPending, isMining }`.
 
   ```tsx
-  const { writeContractAsync, isPending } = useScaffoldWriteContract("Marketplace");
-  await writeContractAsync({
-    functionName: "list",
-    args: [tokenId, ppIn, ppOut, subDay],     // BigInt literals fine here — wagmi types enforce
-  }, {
-    onBlockConfirmation: (receipt) => console.log("mined", receipt.blockHash),
-  });
+  const { writeContractAsync, isPending } =
+    useScaffoldWriteContract("Marketplace");
+  await writeContractAsync(
+    {
+      functionName: "list",
+      args: [tokenId, ppIn, ppOut, subDay], // BigInt literals fine here — wagmi types enforce
+    },
+    {
+      onBlockConfirmation: (receipt) => console.log("mined", receipt.blockHash),
+    }
+  );
   ```
 
 - **Contract READS** → `useScaffoldReadContract({ contractName, functionName, args })`. For lists (50+ items), switch to GraphQL — per-card RPC reads will rate-limit Alchemy.
@@ -752,12 +866,14 @@ export async function ipfsGet<T>(cid: string, as: "json"|"text"|"blob"): Promise
 SE2 ships Tailwind + DaisyUI. Use DaisyUI components as the base; override only for the signature pieces (ModelCard, InferenceWidget, Heatmap).
 
 Palette:
+
 - Primary: Sepolia-y amber (`#f59e0b`)
 - Secondary: cool neural blue (`#3b82f6`)
 - Accent: green ("live") `#10b981`, red ("offline") `#ef4444`
 - Background: true-dark mode only (`#0b0d10`), no light mode for MVP
 
 Typography:
+
 - Headings: `font-bold tracking-tight`
 - Body: SE2 default (Inter)
 - Monospace: `font-mono` for addresses, tx hashes, CIDs
@@ -769,6 +885,7 @@ Every address, tx hash, and CID is rendered through an `<Address>` component tha
 ## 9. Mock-first development
 
 Before real integration, seed mock data in `packages/nextjs/mock/`:
+
 - `mock/models.ts` — 8 models with varied pipelines/licenses/ratings
 - `mock/userActivity.ts` — 365 days of events
 - `mock/nodes.ts` — 3 nodes
@@ -842,7 +959,7 @@ Full component + types + 1 usage example comment.
 > 3. **`<AccessBadge/>` on `/model/[id]`** — makes "permission-controlled access" literally visible.
 > 4. **Node operator dashboard (`/nodes/me`)** + **registration (`/nodes/register`)** — PS "decentralized compute + token incentives". Non-optional; do these before polish.
 > 5. **`/flows` canvas (§5.12)** — the single highest-leverage demo asset.
->
+
 ## 11b. Nice-to-have polish (truly optional)
 
 1. **Keyboard shortcuts**: `g b` → browse, `g u` → upload, `/` → focus search. Makes demo feel snappy.
@@ -892,15 +1009,15 @@ Full component + types + 1 usage example comment.
 
 ## 14. Debug cookbook
 
-| Symptom | Fix |
-|---|---|
-| "Nonce too high" on tx | MetaMask → Settings → Advanced → Clear activity |
-| "user rejected transaction" | Expected; just toast |
-| GraphQL returns `null` for `models` | Ponder not synced yet OR wrong network; check Railway logs |
-| "function is not a function" on contract hook | Stale ABI; re-run `yarn sync-env`, restart `next dev` |
-| Image / model CID returns 404 | Gateway failover kicked in too slow; extend timeout in `ipfs.ts` |
-| Inference widget stuck on "running" | Check backend `/api/infer` returns 200; look at node container logs |
-| `hydration error` | `new Date()`, `Math.random()` or conditional rendering based on window — guard with `useEffect` |
+| Symptom                                       | Fix                                                                                             |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| "Nonce too high" on tx                        | MetaMask → Settings → Advanced → Clear activity                                                 |
+| "user rejected transaction"                   | Expected; just toast                                                                            |
+| GraphQL returns `null` for `models`           | Ponder not synced yet OR wrong network; check Railway logs                                      |
+| "function is not a function" on contract hook | Stale ABI; re-run `yarn sync-env`, restart `next dev`                                           |
+| Image / model CID returns 404                 | Gateway failover kicked in too slow; extend timeout in `ipfs.ts`                                |
+| Inference widget stuck on "running"           | Check backend `/api/infer` returns 200; look at node container logs                             |
+| `hydration error`                             | `new Date()`, `Math.random()` or conditional rendering based on window — guard with `useEffect` |
 
 ---
 
@@ -947,25 +1064,30 @@ You're the face of Synapse to the judges. Make it look sharp.
 These are features dropped for the hackathon but whose frontend scaffolding should stay minimally present so a post-hackathon AI pass can re-enable them without refactoring pages.
 
 ### 17.1 Streaming inference UI
+
 - **Dropped state.** `InferenceWidget` calls `POST /api/infer` once and renders the final `outputStr` in a single chunk.
 - **Leave hooks for.** Keep the result area as a `<pre>` with a `for await` shape that consumes a `ReadableStream<string>`; wrap the single-shot response in `new ReadableStream({ start(c){ c.enqueue(text); c.close(); } })` so the UI doesn't know it's not streaming.
-- **Re-enable prompt.** *"Switch InferenceWidget to consume `text/event-stream` from `/api/infer/stream`; render tokens as they arrive; settlement fires on the final `event: done` message."*
+- **Re-enable prompt.** _"Switch InferenceWidget to consume `text/event-stream` from `/api/infer/stream`; render tokens as they arrive; settlement fires on the final `event: done` message."_
 
 ### 17.2 ORA OAO "verified inference" badge
+
 - **Dropped state.** No `verified: true` badge on InferenceResult.
 - **Leave hooks for.** `inference.verified: boolean | null` field in GraphQL query — present but always null. `<Badge tone="success">Verified</Badge>` component exists in Storybook, rendered behind `{inference.verified && ...}` which is false-y.
-- **Re-enable prompt.** *"When `inference.verified === true`, show the verified badge with a tooltip linking to the OAO on-chain proof via `inference.oaoRequestId` + Etherscan."*
+- **Re-enable prompt.** _"When `inference.verified === true`, show the verified badge with a tooltip linking to the OAO on-chain proof via `inference.oaoRequestId` + Etherscan."_
 
 ### 17.3 ONNX / PyTorch-native pipelines in the upload wizard
+
 - **Dropped state.** The framework dropdown shows `huggingface` only (others are `disabled` with a "coming soon" tooltip).
 - **Leave hooks for.** The framework enum, the `bytes32(framework)` conversion, and the Filter-by-framework chip on `/browse` already exist — just gated.
-- **Re-enable prompt.** *"Enable 'onnx' and 'pytorch' options in the framework dropdown; the backend now accepts them (hits real runners instead of NotImplementedError)."*
+- **Re-enable prompt.** _"Enable 'onnx' and 'pytorch' options in the framework dropdown; the backend now accepts them (hits real runners instead of NotImplementedError)."_
 
 ### 17.4 zkML / custom randomness badges
+
 - **Dropped state.** Narrative only. No UI surface.
 - **Leave hooks for.** `BadgeSBT` grid on profile pages uses an `<BadgeIcon kind={badge.kind} />` with a fallback "Unknown badge" tile — any future badge kinds render automatically.
 
 ### 17.5 Custom ERC-20 token ($SYN)
+
 - **Dropped state.** All prices in ETH.
 - **Leave hooks for.** `<Price value={bigint} />` component — all prices are rendered through this. Swapping to SYN later is a one-component change.
 

@@ -4,22 +4,37 @@
 // All three call the live Marketplace contract and surface the real Etherscan tx.
 
 import { useEffect, useState } from "react";
-import { Crown, Unlock, Zap, Plus, Trash2, Loader2, AlertCircle, Check } from "lucide-react";
+import {
+  Crown,
+  Unlock,
+  Zap,
+  Plus,
+  Trash2,
+  Loader2,
+  AlertCircle,
+  Check,
+} from "lucide-react";
 import { useWallet } from "@/lib/wallet";
 import {
   readCollaborators,
   readSubscriptionExpiry,
   writeSubscribe,
+  writeSubscribeFromWallet,
   writeSetCollaborators,
   waitReceipt,
   parseEther,
-  formatEther
+  formatEther,
 } from "@/lib/contracts";
 import { Panel, SectionTitle, Pill, AddressChip, TxLink } from "./ui";
+import { PaymentSourceSelect, type PaymentSource } from "./PaymentSourceSelect";
 import type { Address } from "viem";
 import type { PlatformModel } from "@/lib/platform";
 
-type Status = { kind: "idle" | "signing" | "mining" | "done" | "error"; tx?: string; msg?: string };
+type Status = {
+  kind: "idle" | "signing" | "mining" | "done" | "error";
+  tx?: string;
+  msg?: string;
+};
 
 // ---------------------------------------------------------------------------
 // Subscribe panel — only rendered if subscriptionPerDayEth > 0
@@ -29,6 +44,7 @@ export function SubscribePanel({ model }: { model: PlatformModel }) {
   const { address, isConnected } = useWallet();
   const [days, setDays] = useState<number>(30);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
+  const [paySource, setPaySource] = useState<PaymentSource>("eoa");
   const [expiry, setExpiry] = useState<number | null>(null);
 
   useEffect(() => {
@@ -47,29 +63,45 @@ export function SubscribePanel({ model }: { model: PlatformModel }) {
     };
   }, [address, model.id, status]);
 
-  if (!model.subscriptionPerDayEth || model.subscriptionPerDayEth === 0) return null;
+  if (!model.subscriptionPerDayEth || model.subscriptionPerDayEth === 0)
+    return null;
 
   const costEth = model.subscriptionPerDayEth * days;
   const nowSec = Math.floor(Date.now() / 1000);
   const active = expiry && expiry > nowSec;
-  const daysLeft = active ? Math.ceil(((expiry as number) - nowSec) / 86400) : 0;
+  const daysLeft = active
+    ? Math.ceil(((expiry as number) - nowSec) / 86400)
+    : 0;
 
   async function onSubscribe() {
     if (!address) return;
     setStatus({ kind: "signing", msg: "Waiting for signature…" });
     try {
       const costWei = parseEther(costEth.toString());
-      const hash = await writeSubscribe({
-        account: address as Address,
-        tokenId: BigInt(model.id),
-        daysCount: days,
-        costWei
-      });
+      let hash;
+      if (paySource === "wallet") {
+        hash = await writeSubscribeFromWallet({
+          account: address as Address,
+          tokenId: BigInt(model.id),
+          daysCount: days,
+          costWei,
+        });
+      } else {
+        hash = await writeSubscribe({
+          account: address as Address,
+          tokenId: BigInt(model.id),
+          daysCount: days,
+          costWei,
+        });
+      }
       setStatus({ kind: "mining", tx: hash, msg: "Mining subscription tx…" });
       await waitReceipt(hash);
       setStatus({ kind: "done", tx: hash, msg: `Subscribed for ${days} days` });
     } catch (e: any) {
-      setStatus({ kind: "error", msg: e?.shortMessage || e?.message || "failed" });
+      setStatus({
+        kind: "error",
+        msg: e?.shortMessage || e?.message || "failed",
+      });
     }
   }
 
@@ -77,7 +109,11 @@ export function SubscribePanel({ model }: { model: PlatformModel }) {
     <Panel>
       <SectionTitle
         title="Subscription"
-        hint={active ? `Active · ${daysLeft}d remaining` : `${model.subscriptionPerDayEth} Ξ / day`}
+        hint={
+          active
+            ? `Active · ${daysLeft}d remaining`
+            : `${model.subscriptionPerDayEth} Ξ / day`
+        }
         right={active ? <Pill tone="success">active</Pill> : null}
       />
       <div className="space-y-3 text-sm">
@@ -100,9 +136,18 @@ export function SubscribePanel({ model }: { model: PlatformModel }) {
           <span className="text-white/55">Total</span>
           <span className="font-mono text-white">{costEth.toFixed(6)} Ξ</span>
         </div>
+        <PaymentSourceSelect
+          costWei={parseEther(costEth.toString())}
+          value={paySource}
+          onChange={setPaySource}
+        />
         <button
           onClick={onSubscribe}
-          disabled={!isConnected || status.kind === "signing" || status.kind === "mining"}
+          disabled={
+            !isConnected ||
+            status.kind === "signing" ||
+            status.kind === "mining"
+          }
           className="gradient-pill inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-50"
         >
           {status.kind === "signing" || status.kind === "mining" ? (
@@ -150,7 +195,9 @@ export function TeamManager({ model }: { model: PlatformModel }) {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
   const isOwner =
-    isConnected && address && address.toLowerCase() === model.owner.toLowerCase();
+    isConnected &&
+    address &&
+    address.toLowerCase() === model.owner.toLowerCase();
 
   useEffect(() => {
     if (!isOwner) return;
@@ -193,13 +240,16 @@ export function TeamManager({ model }: { model: PlatformModel }) {
         account: address as Address,
         tokenId: BigInt(model.id),
         payees: payees as Address[],
-        bps
+        bps,
       });
       setStatus({ kind: "mining", tx: hash, msg: "Writing splits on-chain…" });
       await waitReceipt(hash);
       setStatus({ kind: "done", tx: hash, msg: "Revenue split updated" });
     } catch (e: any) {
-      setStatus({ kind: "error", msg: e?.shortMessage || e?.message || "failed" });
+      setStatus({
+        kind: "error",
+        msg: e?.shortMessage || e?.message || "failed",
+      });
     }
   }
 
@@ -208,7 +258,12 @@ export function TeamManager({ model }: { model: PlatformModel }) {
       <SectionTitle
         title="Team ownership"
         hint="Update the on-chain revenue split. Every settled inference pays these addresses automatically."
-        right={<Pill tone="brand"><Crown size={10} className="mr-1" />owner</Pill>}
+        right={
+          <Pill tone="brand">
+            <Crown size={10} className="mr-1" />
+            owner
+          </Pill>
+        }
       />
       {!loaded ? (
         <div className="flex items-center justify-center py-6 text-xs text-white/55">
@@ -221,7 +276,9 @@ export function TeamManager({ model }: { model: PlatformModel }) {
               <input
                 value={p}
                 onChange={(e) =>
-                  setPayees(payees.map((x, j) => (j === i ? e.target.value : x)))
+                  setPayees(
+                    payees.map((x, j) => (j === i ? e.target.value : x))
+                  )
                 }
                 placeholder="0x…"
                 className="flex-1 rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-xs text-white placeholder:text-white/35 focus:outline-none"
@@ -232,7 +289,11 @@ export function TeamManager({ model }: { model: PlatformModel }) {
                 max={9999}
                 value={bps[i]}
                 onChange={(e) =>
-                  setBps(bps.map((x, j) => (j === i ? parseInt(e.target.value) || 0 : x)))
+                  setBps(
+                    bps.map((x, j) =>
+                      j === i ? parseInt(e.target.value) || 0 : x
+                    )
+                  )
                 }
                 className="w-24 rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-xs text-white focus:outline-none"
               />
@@ -255,13 +316,17 @@ export function TeamManager({ model }: { model: PlatformModel }) {
             >
               <Plus size={12} /> Add teammate
             </button>
-            <span className={`text-xs ${ok ? "text-emerald-300" : "text-red-300"}`}>
+            <span
+              className={`text-xs ${ok ? "text-emerald-300" : "text-red-300"}`}
+            >
               sum: {sum} / 10000 {ok ? "✓" : ""}
             </span>
           </div>
           <button
             onClick={save}
-            disabled={!ok || status.kind === "signing" || status.kind === "mining"}
+            disabled={
+              !ok || status.kind === "signing" || status.kind === "mining"
+            }
             className="gradient-pill mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-50"
           >
             {status.kind === "signing" || status.kind === "mining" ? (

@@ -56,7 +56,10 @@ async function main() {
       if (String(err?.message ?? err).match(/already verified/i)) {
         console.log(`  · ${t.name} already verified`);
       } else {
-        console.error(`  ✗ ${t.name} verification failed:`, err?.message ?? err);
+        console.error(
+          `  ✗ ${t.name} verification failed:`,
+          err?.message ?? err
+        );
       }
     }
   }

@@ -16,7 +16,7 @@ export function FloatingCard({
   icon,
   accent = false,
   delay = 0,
-  className = ""
+  className = "",
 }: FloatingCardProps) {
   if (accent) {
     return (
@@ -26,7 +26,7 @@ export function FloatingCard({
           duration: 3,
           repeat: Infinity,
           ease: "easeInOut",
-          delay
+          delay,
         }}
         className={`gradient-pill inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold text-white shadow-[0_10px_30px_-12px_rgba(241,7,163,0.7)] ${className}`}
       >
@@ -52,7 +52,7 @@ export function FlagBadge({ code }: { code: "US" | "DE" | "RU" }) {
   const bars: Record<typeof code, string[]> = {
     US: ["#b22234", "#ffffff", "#b22234"],
     DE: ["#000000", "#dd0000", "#ffce00"],
-    RU: ["#ffffff", "#0039a6", "#d52b1e"]
+    RU: ["#ffffff", "#0039a6", "#d52b1e"],
   };
   const colors = bars[code];
   return (

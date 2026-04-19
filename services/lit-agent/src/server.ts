@@ -31,7 +31,10 @@ app.use(express.json({ limit: "500mb" }));
 
 // Lit v7 datil-dev. Yellowstone is Lit's EOA auth chain (NOT sepolia — this is
 // a common source of confusion).
-const lit = new LitNodeClient({ litNetwork: LIT_NETWORK.DatilDev, debug: false });
+const lit = new LitNodeClient({
+  litNetwork: LIT_NETWORK.DatilDev,
+  debug: false,
+});
 await lit.connect();
 
 // Operator wallet — must also be a registered compute node so that
@@ -41,10 +44,12 @@ await lit.connect();
 if (!process.env.LIT_OPERATOR_PRIVATE_KEY) {
   throw new Error("lit-agent: LIT_OPERATOR_PRIVATE_KEY is required");
 }
-const operatorProvider = new ethers.JsonRpcProvider(LIT_RPC.CHRONICLE_YELLOWSTONE);
+const operatorProvider = new ethers.JsonRpcProvider(
+  LIT_RPC.CHRONICLE_YELLOWSTONE
+);
 const operatorSigner = new ethers.Wallet(
   process.env.LIT_OPERATOR_PRIVATE_KEY,
-  operatorProvider,
+  operatorProvider
 );
 
 // Accept "1", "true", "yes", "on" (case-insensitive). Mirrors what
@@ -52,7 +57,9 @@ const operatorSigner = new ethers.Wallet(
 // what counts as truthy, the encrypt/decrypt round-trip breaks silently when
 // only one side flips. See backend/.env.example LIT_KILL_SWITCH.
 const KILL_SWITCH = ["1", "true", "yes", "on"].includes(
-  String(process.env.LIT_KILL_SWITCH ?? "").trim().toLowerCase(),
+  String(process.env.LIT_KILL_SWITCH ?? "")
+    .trim()
+    .toLowerCase()
 );
 
 // -----------------------------------------------------------------------------
@@ -144,7 +151,9 @@ app.post("/encrypt", async (req: Request, res: Response) => {
     } = req.body ?? {};
 
     if (typeof dataB64 !== "string" || dataB64.length === 0) {
-      return res.status(400).json({ error: "dataB64 (base64 string) is required" });
+      return res
+        .status(400)
+        .json({ error: "dataB64 (base64 string) is required" });
     }
     if (!tokenId || tokenId === "0") {
       return res.status(400).json({
@@ -189,10 +198,14 @@ app.post("/encrypt", async (req: Request, res: Response) => {
         evmContractConditions: acl as any,
         dataToEncrypt: dataAsB64String,
       },
-      lit,
+      lit
     );
 
-    return res.json({ ciphertext, dataToEncryptHash, evmContractConditions: acl });
+    return res.json({
+      ciphertext,
+      dataToEncryptHash,
+      evmContractConditions: acl,
+    });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error("[encrypt] error:", e);
@@ -264,7 +277,11 @@ app.post("/decrypt", async (req: Request, res: Response) => {
           ability: LIT_ABILITY.AccessControlConditionDecryption,
         },
       ],
-      authNeededCallback: async ({ uri, expiration, resourceAbilityRequests }) => {
+      authNeededCallback: async ({
+        uri,
+        expiration,
+        resourceAbilityRequests,
+      }) => {
         if (hasUserAuth) {
           // Path (a): user's SIWE relayed as authSig. `:userAddress` in the
           // ACL resolves to this address, so Marketplace.hasAccess(...) decides.
@@ -299,7 +316,7 @@ app.post("/decrypt", async (req: Request, res: Response) => {
         chain: "sepolia",
         sessionSigs,
       },
-      lit,
+      lit
     );
 
     return res.json({ plaintextB64: plaintextB64FromLit });
@@ -328,6 +345,6 @@ app.get("/health", (_req: Request, res: Response) => {
 const port = Number(process.env.PORT || 7777);
 app.listen(port, () =>
   console.log(
-    `[lit-agent] :${port} operator=${operatorSigner.address} killSwitch=${KILL_SWITCH}`,
-  ),
+    `[lit-agent] :${port} operator=${operatorSigner.address} killSwitch=${KILL_SWITCH}`
+  )
 );

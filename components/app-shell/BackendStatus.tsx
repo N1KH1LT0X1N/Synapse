@@ -13,10 +13,27 @@ type Check = {
 };
 
 const INITIAL: Check[] = [
-  { label: "Orchestrator", url: "http://localhost:8000/health", status: "idle" },
-  { label: "Node 1 (3011)", url: "http://localhost:3011/health", status: "idle" },
-  { label: "Node 2 (3002)", url: "http://localhost:3002/health", status: "idle" },
-  { label: "Ponder (42069)", url: "http://localhost:42069/", status: "idle", okStatuses: [200, 503] }
+  {
+    label: "Orchestrator",
+    url: "http://localhost:8000/health",
+    status: "idle",
+  },
+  {
+    label: "Node 1 (3011)",
+    url: "http://localhost:3011/health",
+    status: "idle",
+  },
+  {
+    label: "Node 2 (3002)",
+    url: "http://localhost:3002/health",
+    status: "idle",
+  },
+  {
+    label: "Ponder (42069)",
+    url: "http://localhost:42069/",
+    status: "idle",
+    okStatuses: [200, 503],
+  },
 ];
 
 export function BackendStatus() {
@@ -30,7 +47,10 @@ export function BackendStatus() {
       try {
         const ctrl = new AbortController();
         const t = setTimeout(() => ctrl.abort(), 2500);
-        const r = await fetch(c.url, { cache: "no-store", signal: ctrl.signal });
+        const r = await fetch(c.url, {
+          cache: "no-store",
+          signal: ctrl.signal,
+        });
         clearTimeout(t);
         if (!accept.includes(r.status)) {
           return { ...c, status: "fail", detail: `HTTP ${r.status}` };
@@ -41,8 +61,13 @@ export function BackendStatus() {
         const text = await r.text();
         let detail = "ok";
         try {
-          const json = JSON.parse(text) as { status?: string; role?: string; version?: string };
-          if (json.role || json.version) detail = `${json.role ?? "ok"} v${json.version ?? ""}`;
+          const json = JSON.parse(text) as {
+            status?: string;
+            role?: string;
+            version?: string;
+          };
+          if (json.role || json.version)
+            detail = `${json.role ?? "ok"} v${json.version ?? ""}`;
           else if (json.status) detail = json.status;
         } catch {
           detail = text.trim().slice(0, 24) || "ready";

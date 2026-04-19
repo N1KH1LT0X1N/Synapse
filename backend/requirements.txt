@@ -20,6 +20,6 @@ pytest-asyncio==0.24.0
 respx==0.21.1
 # Torch from the CPU mirror (cross-platform). --extra-index-url = fallback, not override.
 --extra-index-url https://download.pytorch.org/whl/cpu
-torch==2.5.1
+torch==2.6.0+cpu
 # Pillow only if you touch image models (stretch)
 # Pillow==11.0.0

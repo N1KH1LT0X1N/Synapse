@@ -4,14 +4,14 @@ Snapshot of the live dev environment wired 2026-04-19.
 
 ## Services running
 
-| Service      | Port | Log                  | Health                       |
-| ------------ | ---- | -------------------- | ---------------------------- |
-| Orchestrator | 8000 | `logs/orchestrator.log` | `curl http://localhost:8000/health` |
-| Node 1       | 3011 | `logs/node1.log`     | `curl http://localhost:3011/health` |
-| Node 2       | 3002 | `logs/node2.log`     | `curl http://localhost:3002/health` |
-| Ponder       | 42069 | `logs/ponder.log`    | `curl http://localhost:42069/ready` + GraphQL at `/graphql` |
-| Next.js      | 3000 | `logs/nextjs.log`    | `open http://localhost:3000` |
-| Lit sidecar  | 7777 | `LIT_KILL_SWITCH=1` on both sides — sidecar NOT running | |
+| Service      | Port  | Log                                                     | Health                                                      |
+| ------------ | ----- | ------------------------------------------------------- | ----------------------------------------------------------- |
+| Orchestrator | 8000  | `logs/orchestrator.log`                                 | `curl http://localhost:8000/health`                         |
+| Node 1       | 3011  | `logs/node1.log`                                        | `curl http://localhost:3011/health`                         |
+| Node 2       | 3002  | `logs/node2.log`                                        | `curl http://localhost:3002/health`                         |
+| Ponder       | 42069 | `logs/ponder.log`                                       | `curl http://localhost:42069/ready` + GraphQL at `/graphql` |
+| Next.js      | 3000  | `logs/nextjs.log`                                       | `open http://localhost:3000`                                |
+| Lit sidecar  | 7777  | `LIT_KILL_SWITCH=1` on both sides — sidecar NOT running |                                                             |
 
 ## Chain state (Sepolia)
 
@@ -22,12 +22,12 @@ Snapshot of the live dev environment wired 2026-04-19.
 
 All 6 contracts deployed, addresses live in every `.env*` via `scripts/sync-env.ts`:
 
-- `ModelNFT`          `0x61EfC372b40a7E9883113A2f821B6ED222Bf1132`
-- `Marketplace`       `0xd34d266772Fd9BCEb5C6d72fE4dd52611D2e9d75`
-- `UserWallet`        `0x6a23Fc3bA8606ED6648D96C51D578cAB12eE127b`
-- `ComputeRegistry`   `0x9D2496c6C3Ff1087098FfeBF9EcF766687DA470d`
-- `Reputation`        `0xf60252CB400A381DBe230cb6CA69c05290FeD52E`
-- `BadgeSBT`          `0xE786a3fe8f1EDf5989065b17685608477daE5d93`
+- `ModelNFT` `0x61EfC372b40a7E9883113A2f821B6ED222Bf1132`
+- `Marketplace` `0xd34d266772Fd9BCEb5C6d72fE4dd52611D2e9d75`
+- `UserWallet` `0x6a23Fc3bA8606ED6648D96C51D578cAB12eE127b`
+- `ComputeRegistry` `0x9D2496c6C3Ff1087098FfeBF9EcF766687DA470d`
+- `Reputation` `0xf60252CB400A381DBe230cb6CA69c05290FeD52E`
+- `BadgeSBT` `0xE786a3fe8f1EDf5989065b17685608477daE5d93`
 
 ## Start / restart
 
@@ -93,6 +93,7 @@ open http://localhost:3000/dashboard
 2. **No minted models** — `seed.ts` needs Pinata JWT to upload metadata to IPFS
    first. Without a minted ModelNFT, `/api/infer` has nothing to dispatch to.
    Planning path:
+
    - Paste Pinata JWT into `backend/.env`, `backend/.env.node1`, `backend/.env.node2`, `scripts/.env` (add `PINATA_JWT=...`).
    - Restart orchestrator.
    - `npm run seed` (mints 4 models via `scripts/seed.ts`).
@@ -119,3 +120,27 @@ open http://localhost:3000/dashboard
 
 `/`, `/browse`, `/dashboard`, `/compare`, `/login`, `/upload`, `/nodes`,
 `/profile/me`, `/model/1`.
+
+## Redeploy (SCHEMA 0.3.0+)
+
+After making contract changes, redeploy and propagate:
+
+```bash
+# 1. Deploy to Sepolia (--reset starts fresh)
+cd packages/hardhat
+npx hardhat deploy --network sepolia --reset
+
+# 2. Sync ABIs + addresses to all consumers
+cd ../..
+npm run --workspace @synapse/scripts sync-env
+
+# 3. Restart Ponder (new schema requires re-index)
+# In dev: Ponder auto-handles schema changes
+# In production: ponder start --reset --schema public
+pkill -f "ponder start"
+(cd packages/ponder && nohup node_modules/.bin/ponder start --schema public --log-level info > ../../logs/ponder.log 2>&1 &)
+
+# 4. Restart Next.js to pick up new ABIs
+pkill -f "next dev"
+npm run dev > logs/nextjs.log 2>&1 &
+```

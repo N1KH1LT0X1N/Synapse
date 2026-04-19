@@ -13,8 +13,12 @@ body {
 }
 
 body {
-  background:
-    radial-gradient(60% 50% at 8% 18%, rgba(241, 7, 163, 0.25) 0%, rgba(123, 47, 247, 0.12) 35%, rgba(0, 0, 0, 0) 70%),
+  background: radial-gradient(
+      60% 50% at 8% 18%,
+      rgba(241, 7, 163, 0.25) 0%,
+      rgba(123, 47, 247, 0.12) 35%,
+      rgba(0, 0, 0, 0) 70%
+    ),
     linear-gradient(180deg, #0a0010 0%, #000000 60%);
   min-height: 100vh;
 }
@@ -77,17 +81,16 @@ body {
   .irid-ring {
     position: relative;
     border-radius: 28%;
-    background:
-      conic-gradient(
-        from 180deg,
-        #ff7ad6 0%,
-        #a974ff 18%,
-        #4aa8ff 34%,
-        #8affd8 50%,
-        #ffd86b 66%,
-        #ff6b00 82%,
-        #ff7ad6 100%
-      );
+    background: conic-gradient(
+      from 180deg,
+      #ff7ad6 0%,
+      #a974ff 18%,
+      #4aa8ff 34%,
+      #8affd8 50%,
+      #ffd86b 66%,
+      #ff6b00 82%,
+      #ff7ad6 100%
+    );
     filter: saturate(1.15);
   }
 

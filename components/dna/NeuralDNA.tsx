@@ -16,7 +16,12 @@ import { OrbitControls, Html, Line } from "@react-three/drei";
 import * as THREE from "three";
 import { GitBranch, Loader2, Maximize2 } from "lucide-react";
 import Link from "next/link";
-import { Panel, Pill, SectionTitle, AddressChip } from "@/components/app-shell/ui";
+import {
+  Panel,
+  Pill,
+  SectionTitle,
+  AddressChip,
+} from "@/components/app-shell/ui";
 import type { PlatformModel } from "@/lib/platform";
 import { useModel } from "@/lib/platform";
 import { queryModelVersions, type PonderVersion } from "@/lib/ponder";
@@ -59,11 +64,13 @@ const KIND_COLOR: Record<LayerKind, string> = {
   ffn: "#a78bfa",
   norm: "#fbbf24",
   residual: "#34d399",
-  head: "#f97316"
+  head: "#f97316",
 };
 
 function buildDNA(model: PlatformModel): { layers: Layer[]; edges: Edge[] } {
-  const seed = hashStr(model.id + "|" + (model.readme?.slice(0, 32) ?? "") + "|" + model.pipeline);
+  const seed = hashStr(
+    model.id + "|" + (model.readme?.slice(0, 32) ?? "") + "|" + model.pipeline
+  );
   const rand = mulberry32(seed);
 
   // Size the network: 8..32 layers depending on pipeline + deterministic jitter.
@@ -97,7 +104,7 @@ function buildDNA(model: PlatformModel): { layers: Layer[]; edges: Edge[] } {
         Math.cos(theta) * (helixR + jitter),
         yOff,
         Math.sin(theta) * (helixR + jitter)
-      )
+      ),
     });
   }
 
@@ -123,7 +130,7 @@ function buildDNA(model: PlatformModel): { layers: Layer[]; edges: Edge[] } {
 
 function LayerNode({
   layer,
-  onHover
+  onHover,
 }: {
   layer: Layer;
   onHover: (l: Layer | null) => void;
@@ -203,13 +210,23 @@ function DNAScene({ layers, edges }: { layers: Layer[]; edges: Edge[] }) {
         ))}
       </group>
       {hovered ? (
-        <Html position={[hovered.position.x, hovered.position.y, hovered.position.z]} center distanceFactor={8}>
+        <Html
+          position={[
+            hovered.position.x,
+            hovered.position.y,
+            hovered.position.z,
+          ]}
+          center
+          distanceFactor={8}
+        >
           <div className="pointer-events-none rounded-lg border border-white/10 bg-black/85 px-3 py-2 font-mono text-[10px] text-white backdrop-blur">
             <div className="text-fuchsia-300">
               #{hovered.idx} · {hovered.kind}
             </div>
             <div className="text-white/60">dim = {hovered.dim}</div>
-            {hovered.heads ? <div className="text-white/60">heads = {hovered.heads}</div> : null}
+            {hovered.heads ? (
+              <div className="text-white/60">heads = {hovered.heads}</div>
+            ) : null}
           </div>
         </Html>
       ) : null}
@@ -225,8 +242,8 @@ function EvolutionTree({ versions }: { versions: PonderVersion[] }) {
   if (!versions.length) {
     return (
       <p className="text-xs text-white/45">
-        No on-chain versions yet. As creators push <code>addVersion</code> events, the tree grows
-        here.
+        No on-chain versions yet. As creators push <code>addVersion</code>{" "}
+        events, the tree grows here.
       </p>
     );
   }
@@ -240,10 +257,16 @@ function EvolutionTree({ versions }: { versions: PonderVersion[] }) {
           ) : null}
           <div className="flex items-center gap-2 text-white">
             <span className="font-mono">v{v.versionIndex}</span>
-            <Pill tone="info">{new Date(Number(v.timestamp) * 1000).toLocaleDateString()}</Pill>
+            <Pill tone="info">
+              {new Date(Number(v.timestamp) * 1000).toLocaleDateString()}
+            </Pill>
           </div>
-          <div className="mt-0.5 text-white/55">{v.changelog || "— no changelog —"}</div>
-          <div className="mt-0.5 font-mono text-[10px] text-white/40">CID {v.modelCID.slice(0, 24)}…</div>
+          <div className="mt-0.5 text-white/55">
+            {v.changelog || "— no changelog —"}
+          </div>
+          <div className="mt-0.5 font-mono text-[10px] text-white/40">
+            CID {v.modelCID.slice(0, 24)}…
+          </div>
         </li>
       ))}
     </ol>
@@ -286,7 +309,7 @@ export function NeuralDNA({ modelId }: { modelId: string }) {
           ffn: 0,
           norm: 0,
           residual: 0,
-          head: 0
+          head: 0,
         };
         dna.layers.forEach((l) => {
           counts[l.kind] += 1;
@@ -318,10 +341,15 @@ export function NeuralDNA({ modelId }: { modelId: string }) {
               </div>
             </div>
             <div className="text-right">
-              <div className="text-[10px] uppercase tracking-wider text-white/40">Layers</div>
-              <div className="font-display text-2xl font-semibold text-white">{dna?.layers.length ?? 0}</div>
+              <div className="text-[10px] uppercase tracking-wider text-white/40">
+                Layers
+              </div>
+              <div className="font-display text-2xl font-semibold text-white">
+                {dna?.layers.length ?? 0}
+              </div>
               <div className="text-[10px] text-white/45">
-                {dna?.edges.length ?? 0} edges · seed {hashStr(model.id).toString(16).slice(0, 6)}
+                {dna?.edges.length ?? 0} edges · seed{" "}
+                {hashStr(model.id).toString(16).slice(0, 6)}
               </div>
             </div>
           </div>
@@ -329,7 +357,10 @@ export function NeuralDNA({ modelId }: { modelId: string }) {
 
         <Panel>
           <div className="flex items-center justify-between">
-            <SectionTitle title="Architecture" hint="Drag to rotate. Scroll to zoom." />
+            <SectionTitle
+              title="Architecture"
+              hint="Drag to rotate. Scroll to zoom."
+            />
             <Maximize2 size={14} className="text-white/45" />
           </div>
           <div className="h-[520px] overflow-hidden rounded-xl border border-white/10 bg-gradient-to-b from-[#0a0510] to-[#06060a]">
@@ -360,7 +391,9 @@ export function NeuralDNA({ modelId }: { modelId: string }) {
                       style={{ backgroundColor: KIND_COLOR[k] }}
                     />
                     <span className="text-white/75">{k}</span>
-                    <span className="font-mono text-white/45">×{layerStats[k]}</span>
+                    <span className="font-mono text-white/45">
+                      ×{layerStats[k]}
+                    </span>
                   </span>
                 ) : null
               )}
@@ -382,13 +415,20 @@ export function NeuralDNA({ modelId }: { modelId: string }) {
         <Panel>
           <SectionTitle title="About DNA fingerprints" />
           <p className="text-xs leading-relaxed text-white/60">
-            The graph above is deterministically generated from the model&apos;s content identifier.
-            Two models with the same weights produce the same DNA; a new version mutates the
-            helix. Layer kinds are colour-coded — hover a node to see its dimension and head
-            count.
+            The graph above is deterministically generated from the model&apos;s
+            content identifier. Two models with the same weights produce the
+            same DNA; a new version mutates the helix. Layer kinds are
+            colour-coded — hover a node to see its dimension and head count.
           </p>
           <div className="mt-3 font-mono text-[10px] text-white/40">
-            modelCID · <span className="break-all text-white/65">{(model.readme?.match(/Model CID: `([^`]+)`/)?.[1] ?? "").slice(0, 32)}…</span>
+            modelCID ·{" "}
+            <span className="break-all text-white/65">
+              {(model.readme?.match(/Model CID: `([^`]+)`/)?.[1] ?? "").slice(
+                0,
+                32
+              )}
+              …
+            </span>
           </div>
         </Panel>
       </aside>

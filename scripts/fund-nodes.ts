@@ -16,7 +16,10 @@ function required(name: string): string {
 
 async function main(): Promise<void> {
   const provider = new ethers.JsonRpcProvider(required("ALCHEMY_SEPOLIA_RPC"));
-  const deployer = new ethers.Wallet(required("DEPLOYER_PRIVATE_KEY"), provider);
+  const deployer = new ethers.Wallet(
+    required("DEPLOYER_PRIVATE_KEY"),
+    provider
+  );
 
   const recipients: { name: string; addr: string }[] = [
     { name: "node1", addr: required("NODE_1_ADDRESS") },
@@ -28,7 +31,9 @@ async function main(): Promise<void> {
   const TARGET = ethers.parseEther("0.05");
   const deployerBal = await provider.getBalance(deployer.address);
   console.log(
-    `[fund] deployer=${deployer.address} balance=${ethers.formatEther(deployerBal)} ETH`,
+    `[fund] deployer=${deployer.address} balance=${ethers.formatEther(
+      deployerBal
+    )} ETH`
   );
 
   for (const r of recipients) {
@@ -38,7 +43,9 @@ async function main(): Promise<void> {
     const bal = await provider.getBalance(r.addr);
     if (bal >= TARGET) {
       console.log(
-        `[fund] ${r.name} ${r.addr} already has ${ethers.formatEther(bal)} ETH — skip`,
+        `[fund] ${r.name} ${r.addr} already has ${ethers.formatEther(
+          bal
+        )} ETH — skip`
       );
       continue;
     }
@@ -46,7 +53,9 @@ async function main(): Promise<void> {
     const tx = await deployer.sendTransaction({ to: r.addr, value: topUp });
     await tx.wait();
     console.log(
-      `[fund] ${r.name} ${r.addr} ← ${ethers.formatEther(topUp)} ETH — ${tx.hash}`,
+      `[fund] ${r.name} ${r.addr} ← ${ethers.formatEther(topUp)} ETH — ${
+        tx.hash
+      }`
     );
   }
 }

@@ -11,17 +11,27 @@ something breaks, check `RUNBOOK.md` for restart commands.
 
 ---
 
+> **SCHEMA 0.3.0 UPDATE:** UserWallet is now the primary funding source for all
+> paid actions (subscribe, inference, mint, stake). See `CHANGES.md` for the full
+> changelog. Key additions: `PaymentSourceSelect.tsx` component on every payment
+> page, `writeSubscribeFromWallet` / `writePurchaseInferenceFromWallet` /
+> `writeMintFromWallet` / `writeRegisterNodeFromWallet` helpers in
+> `lib/contracts.ts`, and 4 new Ponder tables (`walletSpend`, `walletDeposit`,
+> `walletWithdraw`, `walletLimits`). Settings page now has live limits + save.
+
+---
+
 ## 1. TL;DR — what works right now
 
 Five services are up and healthy on localhost:
 
-| Service      | Port  | What it is                                                          |
-| ------------ | ----- | ------------------------------------------------------------------- |
-| Orchestrator | 8000  | FastAPI — SIWE auth, `/api/models/{upload,download,version}`, `/api/infer` |
-| Node 1       | 3011  | FastAPI — HF pipeline worker, signs `settleInference` tx            |
-| Node 2       | 3002  | Same as node 1, different EOA                                       |
+| Service      | Port  | What it is                                                                    |
+| ------------ | ----- | ----------------------------------------------------------------------------- |
+| Orchestrator | 8000  | FastAPI — SIWE auth, `/api/models/{upload,download,version}`, `/api/infer`    |
+| Node 1       | 3011  | FastAPI — HF pipeline worker, signs `settleInference` tx                      |
+| Node 2       | 3002  | Same as node 1, different EOA                                                 |
 | Ponder       | 42069 | GraphQL event indexer (Sepolia). Schema in `packages/ponder/ponder.schema.ts` |
-| Next.js      | 3000  | Frontend (real wallet, SIWE, `BackendStatus` + `SiwePanel` widgets live)   |
+| Next.js      | 3000  | Frontend (real wallet, SIWE, `BackendStatus` + `SiwePanel` widgets live)      |
 
 On-chain on Sepolia:
 
@@ -41,6 +51,7 @@ or a secret paste — no architectural work needed.
 ### 2.1. Pinata JWT (blocking real IPFS)
 
 `PINATA_JWT=REPLACE_ME` in:
+
 - `backend/.env`
 - `backend/.env.node1`
 - `backend/.env.node2`
@@ -93,8 +104,8 @@ methods:
 
 ```ts
 const { connect, disconnect, address, balanceEth, siwe, getSiwe } = useWallet();
-await connect();        // opens MetaMask, tries to switch to Sepolia
-await siwe();           // EIP-4361 sign, cached for 4 min
+await connect(); // opens MetaMask, tries to switch to Sepolia
+await siwe(); // EIP-4361 sign, cached for 4 min
 ```
 
 Plus `siweAuthHeader(tok)` export that builds the
@@ -160,10 +171,12 @@ wire contract). Typical replacement:
 const models = listModels();
 
 // after
-const res = await fetch('http://localhost:42069/graphql', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ query: `{ models(limit: 50) { items { id name pipelineTag ratingAvg } } }` })
+const res = await fetch("http://localhost:42069/graphql", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    query: `{ models(limit: 50) { items { id name pipelineTag ratingAvg } } }`,
+  }),
 });
 const { data } = await res.json();
 ```
@@ -174,11 +187,14 @@ Use SWR or TanStack Query for caching — don't re-fetch on every render.
 what's the price?), read the contract directly:
 
 ```ts
-import { createPublicClient, http, getContract } from 'viem';
-import { sepolia } from 'viem/chains';
-import ModelNFTDeployment from '@/packages/hardhat/deployments/sepolia/ModelNFT.json';
+import { createPublicClient, http, getContract } from "viem";
+import { sepolia } from "viem/chains";
+import ModelNFTDeployment from "@/packages/hardhat/deployments/sepolia/ModelNFT.json";
 
-const client = createPublicClient({ chain: sepolia, transport: http(process.env.NEXT_PUBLIC_SEPOLIA_RPC) });
+const client = createPublicClient({
+  chain: sepolia,
+  transport: http(process.env.NEXT_PUBLIC_SEPOLIA_RPC),
+});
 const nft = getContract({
   address: process.env.NEXT_PUBLIC_MODEL_NFT_ADDRESS as `0x${string}`,
   abi: ModelNFTDeployment.abi,
@@ -229,33 +245,33 @@ Balance fetches on Sepolia already work (line 115 of `lib/wallet.tsx`).
 
 Orchestrator (`:8000`):
 
-| Method | Path                              | Auth              | Notes |
-| ------ | --------------------------------- | ----------------- | ----- |
-| GET    | `/health`                         | none              | `{status, role, port, version}` |
-| GET    | `/api/health`                     | none              | `{status, version}` |
-| GET    | `/openapi.json`                   | none              | Full OpenAPI spec |
-| POST   | `/api/models/upload`              | none              | Multipart — returns CIDs + predictedTokenId |
-| POST   | `/api/models/{tokenId}/version`   | SIWE (owner only) | Multipart — owner-signed version bump |
-| GET    | `/api/models/{tokenId}/download`  | SIWE + hasAccess  | Streams decrypted weights |
-| POST   | `/api/infer`                      | none (rate limit) | Validates session → dispatches to node |
+| Method | Path                             | Auth              | Notes                                       |
+| ------ | -------------------------------- | ----------------- | ------------------------------------------- |
+| GET    | `/health`                        | none              | `{status, role, port, version}`             |
+| GET    | `/api/health`                    | none              | `{status, version}`                         |
+| GET    | `/openapi.json`                  | none              | Full OpenAPI spec                           |
+| POST   | `/api/models/upload`             | none              | Multipart — returns CIDs + predictedTokenId |
+| POST   | `/api/models/{tokenId}/version`  | SIWE (owner only) | Multipart — owner-signed version bump       |
+| GET    | `/api/models/{tokenId}/download` | SIWE + hasAccess  | Streams decrypted weights                   |
+| POST   | `/api/infer`                     | none (rate limit) | Validates session → dispatches to node      |
 
 Nodes (`:3011`, `:3002`):
 
-| Method | Path            | Notes |
-| ------ | --------------- | ----- |
-| GET    | `/health`       | Top-level |
-| GET    | `/node/health`  | 503 if `NODE_KILL_SWITCH` |
-| GET    | `/node/info`    | `{address, endpoint, tasks, loadedModels}` |
+| Method | Path            | Notes                                                   |
+| ------ | --------------- | ------------------------------------------------------- |
+| GET    | `/health`       | Top-level                                               |
+| GET    | `/node/health`  | 503 if `NODE_KILL_SWITCH`                               |
+| GET    | `/node/info`    | `{address, endpoint, tasks, loadedModels}`              |
 | POST   | `/node/execute` | Internal — orchestrator-only. Don't call from frontend. |
 
 Ponder (`:42069`):
 
-| Method | Path       | Notes |
-| ------ | ---------- | ----- |
-| GET    | `/ready`   | Empty body, 200 when indexer is live |
-| GET    | `/status`  | Progress JSON |
+| Method | Path       | Notes                                          |
+| ------ | ---------- | ---------------------------------------------- |
+| GET    | `/ready`   | Empty body, 200 when indexer is live           |
+| GET    | `/status`  | Progress JSON                                  |
 | POST   | `/graphql` | GraphQL queries. GET opens GraphiQL in browser |
-| GET    | `/`        | Alias of `/graphql` |
+| GET    | `/`        | Alias of `/graphql`                            |
 
 SIWE header format (canonical, v0.5.0):
 
@@ -372,12 +388,14 @@ open http://localhost:3000/dashboard
 ## 9. Files I created / modified that you should know about
 
 **Backend:**
+
 - `backend/shared/ipfs.py` — added `_mock_pin`, `_mock_fetch`, `_mock_mode` + wired into `pin_file`/`fetch_cid`
 - `backend/settings.py` — added `dev_mock_ipfs`, `dev_mock_ipfs_dir`
 - `backend/main.py` — moved `preload_seed_models` to a background thread
 - `backend/.env`, `backend/.env.node1`, `backend/.env.node2` — created + filled
 
 **Frontend:**
+
 - `lib/wallet.tsx` — rewrote from mock to real (viem + SIWE). Same exports.
 - `lib/api.ts` — new — orchestrator client
 - `components/app-shell/BackendStatus.tsx` — new
@@ -388,17 +406,20 @@ open http://localhost:3000/dashboard
 - `tsconfig.json` — replaced Vite config with Next.js config (old one preserved as `tsconfig.vite.json`)
 
 **Infra:**
+
 - `scripts/.env`, `scripts/seed.ts` — populated node keys; patched seed to pass required form fields
 - `packages/ponder/postcss.config.mjs` — created (override root)
 - `packages/ponder/src/api/index.ts` — created (Ponder 0.9+ requirement)
 - `packages/ponder/.env` — merged addresses from `.env.local` + added RPC url
 
 **On-chain side-effects (done once, don't re-run):**
+
 - Node 1 + Node 2 EOAs funded from deployer (0.05 ETH each) — `scripts/fund-nodes.ts`
 - Node 1 + Node 2 registered on `ComputeRegistry` with 0.001 ETH stake + full task list — `scripts/register-nodes.ts`
 - Lit operator EOA funded but NOT registered (see §2.3)
 
 **Docs you should actually read in order:**
+
 1. This file.
 2. `RUNBOOK.md` — restart commands, port map.
 3. `HANDOVER_Backend.md` — the original backend handover (pre-frontend).

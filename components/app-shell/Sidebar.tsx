@@ -20,7 +20,7 @@ import {
   Dna,
   Pickaxe,
   Zap,
-  ChevronDown
+  ChevronDown,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Logo } from "@/components/Logo";
@@ -45,24 +45,24 @@ const groups: NavGroup[] = [
       { label: "Home", href: "/", icon: Home },
       { label: "Run Inference", href: "/run", icon: Zap },
       { label: "Browse Models", href: "/browse", icon: Compass },
-      { label: "Live Inferences", href: "/live", icon: Activity }
-    ]
+      { label: "Live Inferences", href: "/live", icon: Activity },
+    ],
   },
   {
     label: "Build",
     items: [
       { label: "Upload Model", href: "/upload", icon: Upload },
       { label: "Flows", href: "/flows", icon: Workflow },
-      { label: "Compare", href: "/compare", icon: GitCompareArrows }
-    ]
+      { label: "Compare", href: "/compare", icon: GitCompareArrows },
+    ],
   },
   {
     label: "Account",
     items: [
       { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
       { label: "Profile", href: "/profile/me", icon: User },
-      { label: "Settings", href: "/settings", icon: SettingsIcon }
-    ]
+      { label: "Settings", href: "/settings", icon: SettingsIcon },
+    ],
   },
   {
     label: "Operator",
@@ -71,17 +71,17 @@ const groups: NavGroup[] = [
     items: [
       { label: "Providers", href: "/nodes", icon: Server },
       { label: "My Node", href: "/nodes/me", icon: Cpu },
-      { label: "Register Node", href: "/nodes/register", icon: PlusCircle }
-    ]
+      { label: "Register Node", href: "/nodes/register", icon: PlusCircle },
+    ],
   },
   {
     label: "Arcade",
     items: [
       { label: "Battle Arena", href: "/arena", icon: Swords },
       { label: "Neural DNA", href: "/dna", icon: Dna },
-      { label: "Proof Mining", href: "/mine", icon: Pickaxe }
-    ]
-  }
+      { label: "Proof Mining", href: "/mine", icon: Pickaxe },
+    ],
+  },
 ];
 
 const OPEN_GROUPS_STORAGE_KEY = "synapse.sidebar.openGroups";
@@ -138,8 +138,12 @@ export function Sidebar() {
       <div className="flex items-center gap-3 px-5 py-5">
         <Logo />
         <div className="leading-tight">
-          <div className="font-display text-sm font-semibold tracking-tight text-white">Synapse</div>
-          <div className="text-[10px] uppercase tracking-[0.18em] text-white/40">Decentralized AI</div>
+          <div className="font-display text-sm font-semibold tracking-tight text-white">
+            Synapse
+          </div>
+          <div className="text-[10px] uppercase tracking-[0.18em] text-white/40">
+            Decentralized AI
+          </div>
         </div>
       </div>
 

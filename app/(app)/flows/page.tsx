@@ -17,7 +17,7 @@ import {
   type NodeChange,
   type EdgeChange,
   type Connection,
-  type ReactFlowInstance
+  type ReactFlowInstance,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 
@@ -28,17 +28,27 @@ import {
   BranchNode,
   OutputNode,
   type ModelNodeData,
-  type NodeRunStatus
+  type NodeRunStatus,
 } from "@/components/flows/nodes";
 import { Panel, SectionTitle, TxLink } from "@/components/app-shell/ui";
-import { Play, Save, Sparkles, Trash2, Cpu, Terminal, ArrowRightCircle, GitBranch, Eraser } from "lucide-react";
+import {
+  Play,
+  Save,
+  Sparkles,
+  Trash2,
+  Cpu,
+  Terminal,
+  ArrowRightCircle,
+  GitBranch,
+  Eraser,
+} from "lucide-react";
 import { useWallet } from "@/lib/wallet";
 import { infer as callInfer } from "@/lib/api";
 import {
   readQuote,
   writePurchaseInference,
   waitReceipt,
-  parseSessionId
+  parseSessionId,
 } from "@/lib/contracts";
 import type { Address } from "viem";
 
@@ -46,7 +56,7 @@ const nodeTypes = {
   inputNode: InputNode,
   modelNode: ModelNode,
   branchNode: BranchNode,
-  outputNode: OutputNode
+  outputNode: OutputNode,
 };
 
 const initialNodes: Node[] = [
@@ -54,14 +64,17 @@ const initialNodes: Node[] = [
     id: "in",
     type: "inputNode",
     position: { x: 60, y: 220 },
-    data: { prompt: "Summarise the impact of L2 rollups on dApp UX.", maxTokens: 256 }
+    data: {
+      prompt: "Summarise the impact of L2 rollups on dApp UX.",
+      maxTokens: 256,
+    },
   },
   {
     id: "out",
     type: "outputNode",
     position: { x: 920, y: 220 },
-    data: {}
-  }
+    data: {},
+  },
 ];
 
 const initialEdges: Edge[] = [];
@@ -87,11 +100,13 @@ function Inner() {
   const allModels = useMemo(() => modelsResp?.models ?? [], [modelsResp]);
 
   const onNodesChange = useCallback(
-    (changes: NodeChange[]) => setNodes((nds) => applyNodeChanges(changes, nds)),
+    (changes: NodeChange[]) =>
+      setNodes((nds) => applyNodeChanges(changes, nds)),
     []
   );
   const onEdgesChange = useCallback(
-    (changes: EdgeChange[]) => setEdges((eds) => applyEdgeChanges(changes, eds)),
+    (changes: EdgeChange[]) =>
+      setEdges((eds) => applyEdgeChanges(changes, eds)),
     []
   );
   const onConnect = useCallback(
@@ -101,7 +116,7 @@ function Inner() {
           {
             ...conn,
             animated: true,
-            style: { stroke: "#f107a3", strokeWidth: 2 }
+            style: { stroke: "#f107a3", strokeWidth: 2 },
           },
           eds
         )
@@ -120,8 +135,8 @@ function Inner() {
       position: pos,
       data: {
         model,
-        status: "idle" as NodeRunStatus
-      } satisfies ModelNodeData
+        status: "idle" as NodeRunStatus,
+      } satisfies ModelNodeData,
     };
     setNodes((nds) => [...nds, newNode]);
   }
@@ -133,7 +148,7 @@ function Inner() {
       : { x: 500, y: 380 };
     setNodes((nds) => [
       ...nds,
-      { id, type: "branchNode", position: pos, data: { keyword: "rollup" } }
+      { id, type: "branchNode", position: pos, data: { keyword: "rollup" } },
     ]);
   }
 
@@ -141,7 +156,17 @@ function Inner() {
     setNodes((nds) =>
       nds.map((n) => {
         if (n.type === "modelNode") {
-          return { ...n, data: { ...(n.data as ModelNodeData), status: "idle", txHash: undefined, output: undefined, feeEth: undefined, nodeAddress: undefined } };
+          return {
+            ...n,
+            data: {
+              ...(n.data as ModelNodeData),
+              status: "idle",
+              txHash: undefined,
+              output: undefined,
+              feeEth: undefined,
+              nodeAddress: undefined,
+            },
+          };
         }
         if (n.type === "outputNode") {
           return { ...n, data: { text: undefined, totalEth: 0, txs: [] } };
@@ -160,7 +185,9 @@ function Inner() {
 
   function setNodeData(id: string, patch: Record<string, unknown>) {
     setNodes((nds) =>
-      nds.map((n) => (n.id === id ? { ...n, data: { ...(n.data as object), ...patch } } : n))
+      nds.map((n) =>
+        n.id === id ? { ...n, data: { ...(n.data as object), ...patch } } : n
+      )
     );
   }
 
@@ -200,11 +227,15 @@ function Inner() {
     clearOutputs();
     const path = buildPath();
     const inputNode = nodes.find((n) => n.id === "in");
-    const maxTokens = (inputNode?.data as { maxTokens?: number })?.maxTokens ?? 256;
+    const maxTokens =
+      (inputNode?.data as { maxTokens?: number })?.maxTokens ?? 256;
     let payload = (inputNode?.data as { prompt: string })?.prompt ?? "";
     let totalEth = 0;
     const txHashes: string[] = [];
-    setLog((l) => [...l, `▶ Run started. Path: ${path.map((p) => p.id).join(" → ")}`]);
+    setLog((l) => [
+      ...l,
+      `▶ Run started. Path: ${path.map((p) => p.id).join(" → ")}`,
+    ]);
 
     try {
       // Sign one SIWE token up front; reuse for every /api/infer call in the chain.
@@ -217,23 +248,32 @@ function Inner() {
         const m = (node.data as ModelNodeData).model;
 
         setNodeData(step.id, { status: "mining" as NodeRunStatus });
-        setLog((l) => [...l, `↻ ${m.name}: quoting + signing purchaseInference…`]);
+        setLog((l) => [
+          ...l,
+          `↻ ${m.name}: quoting + signing purchaseInference…`,
+        ]);
 
         const quote = await readQuote(BigInt(m.id), maxTokens);
         const tx = await writePurchaseInference({
           account: address as Address,
           tokenId: BigInt(m.id),
           maxTokens,
-          escrowWei: quote
+          escrowWei: quote,
         });
         txHashes.push(tx);
 
         setNodeData(step.id, { status: "running", txHash: tx });
-        setLog((l) => [...l, `▶ ${m.name}: tx ${tx.slice(0, 10)}… — awaiting confirmation`]);
+        setLog((l) => [
+          ...l,
+          `▶ ${m.name}: tx ${tx.slice(0, 10)}… — awaiting confirmation`,
+        ]);
         const receipt = await waitReceipt(tx);
         const sid = parseSessionId(receipt);
         if (!sid) throw new Error(`${m.name}: could not parse sessionId`);
-        setLog((l) => [...l, `✓ ${m.name}: session ${(sid as string).slice(0, 10)}… opened`]);
+        setLog((l) => [
+          ...l,
+          `✓ ${m.name}: session ${(sid as string).slice(0, 10)}… opened`,
+        ]);
 
         const resp = await callInfer(
           {
@@ -242,7 +282,7 @@ function Inner() {
             pipelineTag: m.pipeline as any,
             maxTokens,
             sessionId: sid,
-            user: address
+            user: address,
           },
           tok
         );
@@ -254,11 +294,14 @@ function Inner() {
           txHash: tx,
           output: resp.output,
           feeEth: fee,
-          nodeAddress: resp.node
+          nodeAddress: resp.node,
         });
         setLog((l) => [
           ...l,
-          `✓ ${m.name}: ${resp.latencyMs}ms via ${resp.node.slice(0, 10)}… — fee ${fee} Ξ`
+          `✓ ${m.name}: ${resp.latencyMs}ms via ${resp.node.slice(
+            0,
+            10
+          )}… — fee ${fee} Ξ`,
         ]);
         payload = resp.output;
       }
@@ -272,10 +315,15 @@ function Inner() {
       );
       setLog((l) => [
         ...l,
-        `✓ Flow complete. Real on-chain spend ${totalEth.toFixed(6)} Ξ across ${txHashes.length} tx.`
+        `✓ Flow complete. Real on-chain spend ${totalEth.toFixed(6)} Ξ across ${
+          txHashes.length
+        } tx.`,
       ]);
     } catch (e: any) {
-      setLog((l) => [...l, `✗ Flow aborted: ${e?.shortMessage || e?.message || String(e)}`]);
+      setLog((l) => [
+        ...l,
+        `✗ Flow aborted: ${e?.shortMessage || e?.message || String(e)}`,
+      ]);
     } finally {
       setRunning(false);
     }
@@ -286,15 +334,23 @@ function Inner() {
       {/* top toolbar */}
       <div className="flex flex-wrap items-center gap-3 border-b border-white/[0.06] bg-[#0a0a0c] px-4 py-3 lg:px-6">
         <div className="mr-auto flex items-center gap-2">
-          <h1 className="font-display text-lg font-semibold tracking-tight">Flows</h1>
+          <h1 className="font-display text-lg font-semibold tracking-tight">
+            Flows
+          </h1>
           <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] uppercase tracking-wider text-white/55">
             n8n-style canvas
           </span>
         </div>
-        <button onClick={resetCanvas} className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-white/75 hover:bg-white/[0.06]">
+        <button
+          onClick={resetCanvas}
+          className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-white/75 hover:bg-white/[0.06]"
+        >
           <Eraser size={12} /> Reset
         </button>
-        <button onClick={clearOutputs} className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-white/75 hover:bg-white/[0.06]">
+        <button
+          onClick={clearOutputs}
+          className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-white/75 hover:bg-white/[0.06]"
+        >
           <Trash2 size={12} /> Clear runs
         </button>
         <button className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-white/75 hover:bg-white/[0.06]">
@@ -312,11 +368,28 @@ function Inner() {
       <div className="flex flex-1 min-h-0">
         {/* palette */}
         <aside className="hidden w-[260px] shrink-0 border-r border-white/[0.06] bg-[#0a0a0c] p-3 md:flex md:flex-col md:min-h-0">
-          <div className="mb-3 text-[11px] uppercase tracking-wider text-white/45">Building blocks</div>
+          <div className="mb-3 text-[11px] uppercase tracking-wider text-white/45">
+            Building blocks
+          </div>
           <div className="space-y-2">
-            <PaletteButton onClick={addBranchNode} icon={<GitBranch size={14} className="text-amber-400" />} label="Branch" hint="Route by keyword" />
-            <PaletteButton disabled icon={<Terminal size={14} className="text-sky-400" />} label="Input" hint="Always present" />
-            <PaletteButton disabled icon={<ArrowRightCircle size={14} className="text-emerald-400" />} label="Output" hint="Always present" />
+            <PaletteButton
+              onClick={addBranchNode}
+              icon={<GitBranch size={14} className="text-amber-400" />}
+              label="Branch"
+              hint="Route by keyword"
+            />
+            <PaletteButton
+              disabled
+              icon={<Terminal size={14} className="text-sky-400" />}
+              label="Input"
+              hint="Always present"
+            />
+            <PaletteButton
+              disabled
+              icon={<ArrowRightCircle size={14} className="text-emerald-400" />}
+              label="Output"
+              hint="Always present"
+            />
           </div>
 
           <div className="mt-5 mb-2 flex items-center justify-between text-[11px] uppercase tracking-wider text-white/45">
@@ -335,9 +408,14 @@ function Inner() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-white">{m.name}</div>
-                  <div className="font-mono text-[10px] text-white/45">{m.pipeline}</div>
+                  <div className="font-mono text-[10px] text-white/45">
+                    {m.pipeline}
+                  </div>
                 </div>
-                <Cpu size={12} className="text-white/30 group-hover:text-fuchsia-300" />
+                <Cpu
+                  size={12}
+                  className="text-white/30 group-hover:text-fuchsia-300"
+                />
               </button>
             ))}
           </div>
@@ -357,8 +435,19 @@ function Inner() {
             colorMode="dark"
             proOptions={{ hideAttribution: true }}
           >
-            <Background variant={BackgroundVariant.Dots} gap={20} size={1} color="rgba(255,255,255,0.07)" />
-            <MiniMap pannable zoomable className="!bg-[#0d0d10]" maskColor="rgba(0,0,0,0.6)" nodeColor="#f107a3" />
+            <Background
+              variant={BackgroundVariant.Dots}
+              gap={20}
+              size={1}
+              color="rgba(255,255,255,0.07)"
+            />
+            <MiniMap
+              pannable
+              zoomable
+              className="!bg-[#0d0d10]"
+              maskColor="rgba(0,0,0,0.6)"
+              nodeColor="#f107a3"
+            />
             <Controls className="!bg-[#0d0d10] !border-white/10 [&>button]:!bg-transparent [&>button]:!border-white/10 [&>button]:!text-white" />
           </ReactFlow>
 
@@ -370,20 +459,38 @@ function Inner() {
               </div>
               <div className="max-h-32 overflow-y-auto space-y-1 font-mono text-[11px] text-white/75">
                 {log.length === 0 ? (
-                  <div className="text-white/35">Drop a model node, wire it from input → model → output, then hit Run.</div>
+                  <div className="text-white/35">
+                    Drop a model node, wire it from input → model → output, then
+                    hit Run.
+                  </div>
                 ) : (
                   log.map((l, i) => <div key={i}>{l}</div>)
                 )}
               </div>
             </Panel>
-            {nodes.find((n) => n.id === "out")?.data && (nodes.find((n) => n.id === "out")!.data as { totalEth?: number }).totalEth ? (
+            {nodes.find((n) => n.id === "out")?.data &&
+            (nodes.find((n) => n.id === "out")!.data as { totalEth?: number })
+              .totalEth ? (
               <Panel className="pointer-events-auto !p-3">
-                <div className="text-[11px] uppercase tracking-wider text-white/45">Total spend</div>
+                <div className="text-[11px] uppercase tracking-wider text-white/45">
+                  Total spend
+                </div>
                 <div className="font-display text-2xl font-semibold text-white">
-                  {(nodes.find((n) => n.id === "out")!.data as { totalEth: number }).totalEth.toFixed(6)} Ξ
+                  {(
+                    nodes.find((n) => n.id === "out")!.data as {
+                      totalEth: number;
+                    }
+                  ).totalEth.toFixed(6)}{" "}
+                  Ξ
                 </div>
                 <div className="mt-1 flex flex-wrap gap-1.5">
-                  {((nodes.find((n) => n.id === "out")!.data as { txs?: string[] }).txs ?? []).map((t) => (
+                  {(
+                    (
+                      nodes.find((n) => n.id === "out")!.data as {
+                        txs?: string[];
+                      }
+                    ).txs ?? []
+                  ).map((t) => (
                     <TxLink key={t} hash={t} />
                   ))}
                 </div>
@@ -401,7 +508,7 @@ function PaletteButton({
   label,
   hint,
   onClick,
-  disabled
+  disabled,
 }: {
   icon: React.ReactNode;
   label: string;
@@ -414,7 +521,9 @@ function PaletteButton({
       onClick={onClick}
       disabled={disabled}
       className={`flex w-full items-start gap-2 rounded-lg border border-white/[0.06] bg-white/[0.02] px-2 py-2 text-left text-xs ${
-        disabled ? "opacity-40" : "hover:border-fuchsia-400/30 hover:bg-fuchsia-500/5"
+        disabled
+          ? "opacity-40"
+          : "hover:border-fuchsia-400/30 hover:bg-fuchsia-500/5"
       }`}
     >
       <span className="mt-0.5">{icon}</span>

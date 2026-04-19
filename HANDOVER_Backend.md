@@ -10,8 +10,8 @@ Waiting on external dependencies (contracts + node funding + Lit sidecar).
   `Authorization: SIWE <base64(message)>.<signature>` (single header). The
   legacy `Authorization: Bearer <msg>` + `X-Siwe-Signature: 0x...` form is
   rejected. New helper `require_siwe_full()` returns the verified message
-  + signature so the download route can forward them to the Lit sidecar
-  without re-parsing.
+  - signature so the download route can forward them to the Lit sidecar
+    without re-parsing.
 - **SIWE_EXPECTED_DOMAIN env (B3)** — the env var was renamed from
   `SIWE_DOMAIN` and now has **no default**. Orchestrator refuses to verify
   if unset. Set to `localhost:3000` in dev, the Vercel host in demo.
@@ -35,11 +35,11 @@ Waiting on external dependencies (contracts + node funding + Lit sidecar).
 
 ### Services
 
-| Service | Port | Role | Description |
-|---------|------|------|-------------|
+| Service          | Port | Role                | Description                                                                |
+| ---------------- | ---- | ------------------- | -------------------------------------------------------------------------- |
 | **Orchestrator** | 8000 | `ROLE=orchestrator` | HTTP API for model upload/download, inference dispatch, session validation |
-| **Node 1** | 3011 | `ROLE=node` | Compute worker executing HF pipelines, EOA `0xf665eE25…4Ee42` |
-| **Node 2** | 3002 | `ROLE=node` | Compute worker executing HF pipelines, EOA `0x76B4bC65…3d71` |
+| **Node 1**       | 3011 | `ROLE=node`         | Compute worker executing HF pipelines, EOA `0xf665eE25…4Ee42`              |
+| **Node 2**       | 3002 | `ROLE=node`         | Compute worker executing HF pipelines, EOA `0x76B4bC65…3d71`               |
 
 **NOTE:** Node 1 uses port 3011 instead of 3001 because the Windsurf EVM MCP server (`@mcpdotdirect/evm-mcp-server`) binds 3001 by default. If you don't use that MCP tool, you can safely change it back to 3001 in `.env.node1`.
 
@@ -108,6 +108,7 @@ backend/
 ### What's Working ✅
 
 - **51/51 tests passing** (50 unit + 1 live Pinata roundtrip)
+
   - All schema validation tests pass
   - SIWE verification (happy path, replay, expired, tampered, malformed)
   - Token counting (tokenizer path, fallback, never-zero invariant)
@@ -118,6 +119,7 @@ backend/
   - Live Pinata upload+fetch roundtrip with real JWT
 
 - **Live external services verified:**
+
   - Alchemy Sepolia RPC (`https://eth-sepolia.g.alchemy.com/v2/...`)
     - Chain ID: 11155111 (matches official Sepolia)
     - Client: reth v1.10.2
@@ -129,6 +131,7 @@ backend/
     - CID format: supports `bafy` (dag-pb), `bafk` (raw), `bafr`, `Qm` (CIDv0)
 
 - **All API endpoints live and verified:**
+
   - Orchestrator (port 8000):
     - `GET /health` — `{status, role, port, version}`
     - `GET /api/health` — `{status, version}`
@@ -155,6 +158,7 @@ backend/
 These are external dependencies required before full end-to-end works:
 
 1. **Contract deployment (Person A)**
+
    - Status: Not deployed yet
    - Required: Deploy 5 contracts on Sepolia via Hardhat:
      - `ModelNFT`
@@ -168,6 +172,7 @@ These are external dependencies required before full end-to-end works:
    - Backend behavior: Chain bootstrap fails-fast with error: `ModelNFT address is 0x0 — run yarn sync-env after Hardhat deploy`
 
 2. **Node funding (Person A)**
+
    - Status: 0 ETH on both node EOAs
    - Required: Fund these addresses with Sepolia ETH:
      - Node 1: `0xf665eE252D0bD63C8E6FA2dF29dF7f7c9Ed4Ee42`
@@ -270,6 +275,7 @@ bash backend/tests/e2e.sh
 ```
 
 This script uses `cast` to:
+
 1. Upload a model (plaintext, `encrypt=false`)
 2. Mint as ModelNFT
 3. List on Marketplace
@@ -286,38 +292,38 @@ See [`backend/.env.example`](backend/.env.example) for the full matrix. Key vari
 
 ### Common (All Services)
 
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `ROLE` | Yes | — | `orchestrator` or `node` |
-| `PORT` | Yes | — | 8000 (orch), 3011/3002 (nodes) |
-| `ALCHEMY_SEPOLIA_RPC` | Yes | — | Alchemy Sepolia RPC endpoint |
-| `CHAIN_ID` | Yes | 11155111 | Sepolia chain ID |
-| `MODEL_NFT_ADDRESS` | Yes (after deploy) | — | Deployed ModelNFT contract |
-| `MARKETPLACE_ADDRESS` | Yes (after deploy) | — | Deployed Marketplace contract |
-| `USER_WALLET_ADDRESS` | Yes (after deploy) | — | Deployed UserWallet contract |
-| `COMPUTE_REGISTRY_ADDRESS` | Yes (after deploy) | — | Deployed ComputeRegistry contract |
-| `REPUTATION_ADDRESS` | Yes (after deploy) | — | Deployed Reputation contract |
-| `BADGE_SBT_ADDRESS` | Yes (after deploy) | — | Deployed BadgeSBT contract |
-| `PINATA_JWT` | Yes | — | Pinata v3 JWT (network=public required) |
-| `IPFS_GATEWAY_URLS` | No | See example | CSV gateway list (dedicated Pinata first) |
-| `SIWE_EXPECTED_DOMAIN` | Yes (orchestrator) | — (fail-loud) | Must equal frontend `window.location.host` at signing time. Dev: `localhost:3000`. Demo: deployed Vercel host. v0.5.0 |
-| `SIWE_MAX_AGE_SECONDS` | No | 300 | Belt-and-braces age cap beyond library expiration check |
+| Variable                   | Required           | Default       | Description                                                                                                           |
+| -------------------------- | ------------------ | ------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `ROLE`                     | Yes                | —             | `orchestrator` or `node`                                                                                              |
+| `PORT`                     | Yes                | —             | 8000 (orch), 3011/3002 (nodes)                                                                                        |
+| `ALCHEMY_SEPOLIA_RPC`      | Yes                | —             | Alchemy Sepolia RPC endpoint                                                                                          |
+| `CHAIN_ID`                 | Yes                | 11155111      | Sepolia chain ID                                                                                                      |
+| `MODEL_NFT_ADDRESS`        | Yes (after deploy) | —             | Deployed ModelNFT contract                                                                                            |
+| `MARKETPLACE_ADDRESS`      | Yes (after deploy) | —             | Deployed Marketplace contract                                                                                         |
+| `USER_WALLET_ADDRESS`      | Yes (after deploy) | —             | Deployed UserWallet contract                                                                                          |
+| `COMPUTE_REGISTRY_ADDRESS` | Yes (after deploy) | —             | Deployed ComputeRegistry contract                                                                                     |
+| `REPUTATION_ADDRESS`       | Yes (after deploy) | —             | Deployed Reputation contract                                                                                          |
+| `BADGE_SBT_ADDRESS`        | Yes (after deploy) | —             | Deployed BadgeSBT contract                                                                                            |
+| `PINATA_JWT`               | Yes                | —             | Pinata v3 JWT (network=public required)                                                                               |
+| `IPFS_GATEWAY_URLS`        | No                 | See example   | CSV gateway list (dedicated Pinata first)                                                                             |
+| `SIWE_EXPECTED_DOMAIN`     | Yes (orchestrator) | — (fail-loud) | Must equal frontend `window.location.host` at signing time. Dev: `localhost:3000`. Demo: deployed Vercel host. v0.5.0 |
+| `SIWE_MAX_AGE_SECONDS`     | No                 | 300           | Belt-and-braces age cap beyond library expiration check                                                               |
 
 ### Node-Specific
 
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `NODE_PRIVATE_KEY` | Yes | — | 0x-prefixed 32-byte hex private key |
-| `NODE_ENDPOINT` | Yes | — | Public URL (orchestrator forwards here) |
-| `NODE_TASKS` | Yes | — | CSV of accepted pipeline tags |
-| `NODE_KILL_SWITCH` | No | false | If true, node returns 503 on /node/execute |
+| Variable           | Required | Default | Description                                |
+| ------------------ | -------- | ------- | ------------------------------------------ |
+| `NODE_PRIVATE_KEY` | Yes      | —       | 0x-prefixed 32-byte hex private key        |
+| `NODE_ENDPOINT`    | Yes      | —       | Public URL (orchestrator forwards here)    |
+| `NODE_TASKS`       | Yes      | —       | CSV of accepted pipeline tags              |
+| `NODE_KILL_SWITCH` | No       | false   | If true, node returns 503 on /node/execute |
 
 ### Lit Sidecar (Optional)
 
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `LIT_SIDECAR` | No | http://localhost:7777 | Lit sidecar HTTP endpoint |
-| `LIT_KILL_SWITCH` | No | false | Truthy values: `1`, `true`, `yes`, `on` (case-insensitive). Mirror this in `services/lit-agent/.env` so both sides agree. If true, skip encryption (use plaintext). |
+| Variable          | Required | Default               | Description                                                                                                                                                         |
+| ----------------- | -------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LIT_SIDECAR`     | No       | http://localhost:7777 | Lit sidecar HTTP endpoint                                                                                                                                           |
+| `LIT_KILL_SWITCH` | No       | false                 | Truthy values: `1`, `true`, `yes`, `on` (case-insensitive). Mirror this in `services/lit-agent/.env` so both sides agree. If true, skip encryption (use plaintext). |
 
 ---
 
@@ -326,6 +332,7 @@ See [`backend/.env.example`](backend/.env.example) for the full matrix. Key vari
 ### Keys and Secrets
 
 **DO NOT COMMIT THESE TO GIT:**
+
 - `.env` (orchestrator)
 - `.env.node1` (node 1)
 - `.env.node2` (node 2)
@@ -335,9 +342,11 @@ See [`backend/.env.example`](backend/.env.example) for the full matrix. Key vari
   - `NODE_PRIVATE_KEY` (contains private key)
 
 **Already gitignored:**
+
 - `.gitignore` lines 42-44 exclude `backend/.env*`
 
 **Rotate before production:**
+
 - Alchemy RPC key (currently in chat history)
 - Pinata JWT (expires 2027-04-18, but rotate for prod)
 - Node private keys (currently dev-only Sepolia test keys)
@@ -365,6 +374,7 @@ See [`backend/.env.example`](backend/.env.example) for the full matrix. Key vari
 **Cause:** `sys.stdout` is None when redirected, uvicorn's color formatter crashes.
 
 **Fix:** Add `--no-use-colors` to uvicorn command:
+
 ```bash
 uvicorn backend.main:app --port 3011 --env-file backend/.env.node1 --no-use-colors
 ```

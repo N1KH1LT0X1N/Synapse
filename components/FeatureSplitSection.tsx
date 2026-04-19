@@ -37,7 +37,7 @@ export function FeatureSplitSection({
   subFeatures,
   cta,
   variant,
-  reverse = false
+  reverse = false,
 }: FeatureSplitProps) {
   const titleWords = title.split(" ");
   const renderedTitle = titleWords.map((w, i) => (

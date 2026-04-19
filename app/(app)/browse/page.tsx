@@ -5,7 +5,12 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { Search, SlidersHorizontal, Loader2, X } from "lucide-react";
 import { useModels, useLiveInferences, type Pipeline, type License, type Framework } from "@/lib/platform";
 import { ModelCard } from "@/components/app-shell/ModelCard";
-import { Panel, SectionTitle, Pill, AddressChip } from "@/components/app-shell/ui";
+import {
+  Panel,
+  SectionTitle,
+  Pill,
+  AddressChip,
+} from "@/components/app-shell/ui";
 
 const PIPELINES: Pipeline[] = [
   "text-generation",
@@ -13,7 +18,7 @@ const PIPELINES: Pipeline[] = [
   "text-classification",
   "question-answering",
   "image-classification",
-  "translation"
+  "translation",
 ];
 const LICENSES: License[] = ["apache-2.0", "mit", "gpl-3.0", "cc-by-4.0"];
 const FRAMEWORKS: Framework[] = ["huggingface", "onnx", "pytorch"];
@@ -21,7 +26,7 @@ const SORTS = [
   { key: "popular", label: "Popular" },
   { key: "newest", label: "Newest" },
   { key: "rated", label: "Highest rated" },
-  { key: "cheapest", label: "Cheapest" }
+  { key: "cheapest", label: "Cheapest" },
 ];
 
 export default function BrowsePage() {
@@ -105,7 +110,9 @@ function BrowseInner() {
 
   const { data: liveResp } = useLiveInferences({ limit: 6 }, 3000);
   const liveList = liveResp?.inferences ?? [];
-  const leaderboard = [...all].sort((a, b) => b.totalInferences - a.totalInferences).slice(0, 5);
+  const leaderboard = [...all]
+    .sort((a, b) => b.totalInferences - a.totalInferences)
+    .slice(0, 5);
 
   return (
     <div className="grid grid-cols-1 gap-6 px-4 py-6 lg:grid-cols-[260px_minmax(0,1fr)_320px] lg:px-6">
@@ -129,7 +136,9 @@ function BrowseInner() {
           </div>
 
           <div className="mb-4">
-            <div className="mb-2 text-[11px] uppercase tracking-wider text-white/40">Search</div>
+            <div className="mb-2 text-[11px] uppercase tracking-wider text-white/40">
+              Search
+            </div>
             <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-black/40 px-3 py-2">
               <Search size={13} className="text-white/40" />
               <input
@@ -145,7 +154,11 @@ function BrowseInner() {
             <div className="space-y-1">
               <button
                 onClick={() => setPipeline(null)}
-                className={`block w-full rounded-md px-2 py-1 text-left text-xs ${pipeline === null ? "bg-white/[0.06] text-white" : "text-white/65 hover:bg-white/[0.03]"}`}
+                className={`block w-full rounded-md px-2 py-1 text-left text-xs ${
+                  pipeline === null
+                    ? "bg-white/[0.06] text-white"
+                    : "text-white/65 hover:bg-white/[0.03]"
+                }`}
               >
                 All
               </button>
@@ -153,7 +166,11 @@ function BrowseInner() {
                 <button
                   key={p}
                   onClick={() => setPipeline(p)}
-                  className={`block w-full rounded-md px-2 py-1 text-left text-xs ${pipeline === p ? "bg-white/[0.06] text-white" : "text-white/65 hover:bg-white/[0.03]"}`}
+                  className={`block w-full rounded-md px-2 py-1 text-left text-xs ${
+                    pipeline === p
+                      ? "bg-white/[0.06] text-white"
+                      : "text-white/65 hover:bg-white/[0.03]"
+                  }`}
                 >
                   {p}
                 </button>
@@ -180,7 +197,10 @@ function BrowseInner() {
           <FilterGroup label="License">
             <div className="space-y-1">
               {LICENSES.map((l) => (
-                <label key={l} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-xs text-white/70 hover:bg-white/[0.03]">
+                <label
+                  key={l}
+                  className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-xs text-white/70 hover:bg-white/[0.03]"
+                >
                   <input
                     type="checkbox"
                     checked={licenses.includes(l)}
@@ -273,7 +293,9 @@ function BrowseInner() {
           </FilterGroup>
 
           <div>
-            <div className="mb-2 text-[11px] uppercase tracking-wider text-white/40">Min rating</div>
+            <div className="mb-2 text-[11px] uppercase tracking-wider text-white/40">
+              Min rating
+            </div>
             <input
               type="range"
               min={0}
@@ -283,7 +305,9 @@ function BrowseInner() {
               onChange={(e) => setMinRating(parseFloat(e.target.value))}
               className="w-full accent-fuchsia-500"
             />
-            <div className="mt-1 text-right font-mono text-xs text-white/55">≥ {minRating.toFixed(1)} ★</div>
+            <div className="mt-1 text-right font-mono text-xs text-white/55">
+              ≥ {minRating.toFixed(1)} ★
+            </div>
           </div>
         </Panel>
       </aside>
@@ -291,7 +315,9 @@ function BrowseInner() {
       {/* CENTER: grid */}
       <section>
         <div className="mb-5 flex flex-wrap items-center gap-3">
-          <h1 className="font-display text-2xl font-semibold tracking-tight">Browse Models</h1>
+          <h1 className="font-display text-2xl font-semibold tracking-tight">
+            Browse Models
+          </h1>
           <Pill>{filtered.length} models</Pill>
           <div className="ml-auto flex items-center gap-2 text-xs text-white/55">
             Sort by:
@@ -301,7 +327,9 @@ function BrowseInner() {
               className="rounded-md border border-white/10 bg-black/40 px-2 py-1 text-xs text-white focus:outline-none"
             >
               {SORTS.map((s) => (
-                <option key={s.key} value={s.key}>{s.label}</option>
+                <option key={s.key} value={s.key}>
+                  {s.label}
+                </option>
               ))}
             </select>
           </div>
@@ -327,7 +355,10 @@ function BrowseInner() {
       {/* RIGHT: leaderboard + live */}
       <aside className="space-y-5">
         <Panel>
-          <SectionTitle title="Leaderboard" hint="Top by inferences this week" />
+          <SectionTitle
+            title="Leaderboard"
+            hint="Top by inferences this week"
+          />
           <div className="space-y-2">
             {leaderboard.map((m, i) => (
               <a
@@ -335,16 +366,25 @@ function BrowseInner() {
                 href={`/model/${m.id}`}
                 className="flex items-center gap-3 rounded-lg p-2 hover:bg-white/[0.04]"
               >
-                <span className="font-mono text-xs text-white/40 w-4">#{i + 1}</span>
+                <span className="font-mono text-xs text-white/40 w-4">
+                  #{i + 1}
+                </span>
                 <div className="flex h-7 w-7 items-center justify-center rounded-md bg-gradient-to-br from-[#7b2ff7] via-[#f107a3] to-[#ff6b00] text-[10px] font-bold">
                   {m.symbol.slice(0, 2)}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="truncate text-xs text-white">{m.name}</div>
-                  <div className="text-[10px] text-white/40">{m.totalInferences.toLocaleString()} runs</div>
+                  <div className="text-[10px] text-white/40">
+                    {m.totalInferences.toLocaleString()} runs
+                  </div>
                 </div>
-                <div className={`font-mono text-xs ${m.weeklyRoiPct >= 0 ? "text-emerald-400" : "text-red-400"}`}>
-                  {m.weeklyRoiPct >= 0 ? "+" : ""}{m.weeklyRoiPct.toFixed(1)}%
+                <div
+                  className={`font-mono text-xs ${
+                    m.weeklyRoiPct >= 0 ? "text-emerald-400" : "text-red-400"
+                  }`}
+                >
+                  {m.weeklyRoiPct >= 0 ? "+" : ""}
+                  {m.weeklyRoiPct.toFixed(1)}%
                 </div>
               </a>
             ))}
@@ -355,7 +395,12 @@ function BrowseInner() {
           <SectionTitle
             title="Live Inferences"
             hint="Streaming from the orchestrator"
-            right={<Pill tone="success"><span className="mr-1 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400"></span>live</Pill>}
+            right={
+              <Pill tone="success">
+                <span className="mr-1 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400"></span>
+                live
+              </Pill>
+            }
           />
           <ul className="space-y-3">
             {liveList.map((inf) => (
@@ -363,12 +408,19 @@ function BrowseInner() {
                 <span className="mt-1 h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.7)]" />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5 text-white">
-                    <AddressChip address={inf.user} chars={3} withCopy={false} />
+                    <AddressChip
+                      address={inf.user}
+                      chars={3}
+                      withCopy={false}
+                    />
                     <span className="text-white/45">paid</span>
-                    <span className="font-mono text-fuchsia-300">{inf.feeEth.toFixed(6)} Ξ</span>
+                    <span className="font-mono text-fuchsia-300">
+                      {inf.feeEth.toFixed(6)} Ξ
+                    </span>
                   </div>
                   <div className="mt-0.5 truncate text-[10px] text-white/45">
-                    {inf.latencyMs}ms via node {inf.node.slice(0, 8)}… • {inf.modelName ?? `#${inf.modelId}`}
+                    {inf.latencyMs}ms via node {inf.node.slice(0, 8)}… •{" "}
+                    {inf.modelName ?? `#${inf.modelId}`}
                   </div>
                 </div>
               </li>

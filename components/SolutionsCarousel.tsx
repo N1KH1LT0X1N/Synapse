@@ -26,22 +26,22 @@ const slides: Slide[] = [
     title: "Data ownership & monetization with decentralized exchanges.",
     description:
       "Synapse acts as the backbone for model provenance. A secure, auditable exchange for weights, prompts and fine-tunes with cryptographic receipts.",
-    variant: "ring"
+    variant: "ring",
   },
   {
     index: "02",
     title: "Immutable model storage and encryption services.",
     description:
       "Encrypted weights pinned to IPFS. Only metadata, hashes and access rules live on-chain — perfect for the Synapse ecosystem.",
-    variant: "tube"
+    variant: "tube",
   },
   {
     index: "03",
     title: "Strategy formulation for ML adoption.",
     description:
       "Leverage distributed inference and transparent royalty splits to offer users competitive rates and lower per-call fees.",
-    variant: "cube"
-  }
+    variant: "cube",
+  },
 ];
 
 function SlideCard({ slide }: { slide: Slide }) {

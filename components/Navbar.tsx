@@ -10,7 +10,7 @@ const links: { label: string; href: string; hasMenu?: boolean }[] = [
   { label: "Upload", href: "/upload" },
   { label: "Flows", href: "/flows" },
   { label: "Nodes", href: "/nodes" },
-  { label: "Dashboard", href: "/dashboard" }
+  { label: "Dashboard", href: "/dashboard" },
 ];
 
 export function Navbar() {

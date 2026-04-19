@@ -3,13 +3,21 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Search, Bell, Settings as SettingsIcon, Fuel, ChevronDown } from "lucide-react";
+import {
+  Search,
+  Bell,
+  Settings as SettingsIcon,
+  Fuel,
+  ChevronDown,
+} from "lucide-react";
 import { useWallet, shortAddress } from "@/lib/wallet";
 
 export function TopBar() {
-  const { address, ensName, balanceEth, isConnected, connect, disconnect } = useWallet();
+  const { address, ensName, balanceEth, isConnected, connect, disconnect } =
+    useWallet();
   const router = useRouter();
   const [connecting, setConnecting] = useState(false);
+  const [connectError, setConnectError] = useState<string | null>(null);
   const [gas, setGas] = useState(12);
   const [eth, setEth] = useState(3241);
   const [q, setQ] = useState("");
@@ -17,16 +25,27 @@ export function TopBar() {
   // small live-feel jitter on the gas + ETH chips
   useEffect(() => {
     const t = setInterval(() => {
-      setGas((g) => Math.max(4, Math.min(45, Math.round((g + (Math.random() - 0.5) * 2) * 10) / 10)));
-      setEth((e) => Math.max(800, Math.round((e + (Math.random() - 0.5) * 6) * 100) / 100));
+      setGas((g) =>
+        Math.max(
+          4,
+          Math.min(45, Math.round((g + (Math.random() - 0.5) * 2) * 10) / 10)
+        )
+      );
+      setEth((e) =>
+        Math.max(800, Math.round((e + (Math.random() - 0.5) * 6) * 100) / 100)
+      );
     }, 6000);
     return () => clearInterval(t);
   }, []);
 
   async function handleConnect() {
+    setConnectError(null);
     setConnecting(true);
     try {
       await connect();
+    } catch (error: any) {
+      setConnectError(error?.message || "Failed to connect wallet");
+      setTimeout(() => setConnectError(null), 4000);
     } finally {
       setConnecting(false);
     }
@@ -57,7 +76,10 @@ export function TopBar() {
         </div>
       </div>
 
-      <form onSubmit={onSearch} className="ml-auto hidden w-[340px] items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 md:flex">
+      <form
+        onSubmit={onSearch}
+        className="ml-auto hidden w-[340px] items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 md:flex"
+      >
         <Search size={14} className="text-white/45" />
         <input
           value={q}
@@ -65,14 +87,19 @@ export function TopBar() {
           placeholder="Search models, addresses, txs…"
           className="flex-1 bg-transparent text-xs text-white placeholder:text-white/35 focus:outline-none"
         />
-        <kbd className="hidden rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[9px] text-white/40 lg:inline">⌘K</kbd>
+        <kbd className="hidden rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[9px] text-white/40 lg:inline">
+          ⌘K
+        </kbd>
       </form>
 
       <div className="ml-auto flex items-center gap-2 md:ml-3">
         <button className="rounded-full border border-white/10 bg-white/[0.03] p-2 text-white/65 transition hover:text-white">
           <Bell size={14} />
         </button>
-        <Link href="/settings" className="rounded-full border border-white/10 bg-white/[0.03] p-2 text-white/65 transition hover:text-white">
+        <Link
+          href="/settings"
+          className="rounded-full border border-white/10 bg-white/[0.03] p-2 text-white/65 transition hover:text-white"
+        >
           <SettingsIcon size={14} />
         </Link>
 
@@ -82,17 +109,28 @@ export function TopBar() {
               <span className="h-6 w-6 rounded-full bg-gradient-to-br from-[#7b2ff7] via-[#f107a3] to-[#ff6b00]" />
               <span className="hidden flex-col items-end leading-tight sm:flex">
                 <span>{ensName ?? shortAddress(address, 4)}</span>
-                <span className="font-mono text-[9px] text-white/50">{balanceEth} ETH</span>
+                <span className="font-mono text-[9px] text-white/50">
+                  {balanceEth} ETH
+                </span>
               </span>
             </button>
             <div className="invisible absolute right-0 top-full mt-2 w-56 rounded-xl border border-white/10 bg-[#0d0d10] p-2 opacity-0 shadow-2xl transition group-hover:visible group-hover:opacity-100">
-              <Link href={`/profile/${address}`} className="block rounded-md px-3 py-2 text-xs text-white/80 hover:bg-white/[0.05]">
+              <Link
+                href={`/profile/${address}`}
+                className="block rounded-md px-3 py-2 text-xs text-white/80 hover:bg-white/[0.05]"
+              >
                 Profile
               </Link>
-              <Link href="/dashboard" className="block rounded-md px-3 py-2 text-xs text-white/80 hover:bg-white/[0.05]">
+              <Link
+                href="/dashboard"
+                className="block rounded-md px-3 py-2 text-xs text-white/80 hover:bg-white/[0.05]"
+              >
                 Dashboard
               </Link>
-              <Link href="/settings" className="block rounded-md px-3 py-2 text-xs text-white/80 hover:bg-white/[0.05]">
+              <Link
+                href="/settings"
+                className="block rounded-md px-3 py-2 text-xs text-white/80 hover:bg-white/[0.05]"
+              >
                 Settings
               </Link>
               <div className="my-1 border-t border-white/10" />
@@ -108,9 +146,15 @@ export function TopBar() {
           <button
             onClick={handleConnect}
             disabled={connecting}
-            className="gradient-pill inline-flex items-center justify-center rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white shadow-[0_6px_24px_-8px_rgba(241,7,163,0.55)] transition hover:brightness-110 disabled:opacity-60"
+            className={`gradient-pill inline-flex items-center justify-center rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white shadow-[0_6px_24px_-8px_rgba(241,7,163,0.55)] transition hover:brightness-110 disabled:opacity-60 ${
+              connectError ? "border-red-500/50" : ""
+            }`}
           >
-            {connecting ? "Connecting…" : "Connect Wallet"}
+            {connecting
+              ? "Connecting…"
+              : connectError
+              ? "No wallet found"
+              : "Connect Wallet"}
           </button>
         )}
       </div>

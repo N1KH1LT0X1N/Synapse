@@ -97,6 +97,7 @@ contract Marketplace is Ownable, Pausable, ReentrancyGuardTransient {
     error MP_FeeJumpTooLarge(uint16 prev, uint16 attempted, uint16 maxDelta);
     error MP_NothingToWithdraw();
     error MP_WithdrawFailed();
+    error MP_NotUserWallet(address caller);
 
     IModelNFT        public immutable modelNFT;
     IComputeRegistry public immutable registry;
@@ -115,6 +116,11 @@ contract Marketplace is Ownable, Pausable, ReentrancyGuardTransient {
     mapping(uint256 => mapping(address => uint32)) public subscriptionExpiry;
     mapping(bytes32 => Session) public sessions;
     mapping(address => uint256) public pendingWithdrawals;
+
+    modifier onlyUserWallet() {
+        if (msg.sender != address(wallet)) revert MP_NotUserWallet(msg.sender);
+        _;
+    }
 
     constructor(
         IModelNFT _modelNFT,
@@ -187,31 +193,47 @@ contract Marketplace is Ownable, Pausable, ReentrancyGuardTransient {
     function subscribe(uint256 tokenId, uint32 daysCount)
         external payable whenNotPaused nonReentrant
     {
+        _subscribe(msg.sender, tokenId, daysCount, msg.value);
+    }
+
+    /// @notice UserWallet-sponsored subscription. Identical business logic to `subscribe`
+    /// but uses `user` from calldata instead of `msg.sender`. Gated to UserWallet so only
+    /// that contract can attribute a subscription to an arbitrary address.
+    /// @dev `msg.value` here arrives from `UserWallet.pay{value: cost}(...)`. UserWallet has
+    /// already debited `user`'s balance and enforced daily/monthly limits, so no further
+    /// window bookkeeping is needed here.
+    function subscribeFor(address user, uint256 tokenId, uint32 daysCount)
+        external payable whenNotPaused nonReentrant onlyUserWallet
+    {
+        _subscribe(user, tokenId, daysCount, msg.value);
+    }
+
+    function _subscribe(address user, uint256 tokenId, uint32 daysCount, uint256 msgValue) internal {
         Pricing memory p = pricing[tokenId];
         if (!p.listed) revert MP_NotListed(tokenId);
         if (p.subscriptionPricePerDay == 0) revert MP_SubNotOffered(tokenId);
         if (daysCount == 0) revert MP_DurationZero();
         if (daysCount > MAX_SUB_DAYS) revert MP_DurationTooLong(daysCount, MAX_SUB_DAYS);
         uint256 cost = uint256(daysCount) * uint256(p.subscriptionPricePerDay);
-        if (msg.value < cost) revert MP_Underpaid(msg.value, cost);
+        if (msgValue < cost) revert MP_Underpaid(msgValue, cost);
 
-        uint256 base = uint256(subscriptionExpiry[tokenId][msg.sender]);
+        uint256 base = uint256(subscriptionExpiry[tokenId][user]);
         if (base < block.timestamp) base = block.timestamp;
         uint256 newExpiry = base + uint256(daysCount) * 1 days;
         if (newExpiry > type(uint32).max) newExpiry = type(uint32).max;
         uint32 expiry = uint32(newExpiry);
-        subscriptionExpiry[tokenId][msg.sender] = expiry;
+        subscriptionExpiry[tokenId][user] = expiry;
 
-        if (msg.value > cost) {
-            uint256 excess = msg.value - cost;
-            wallet.credit{value: excess}(msg.sender, excess);
+        if (msgValue > cost) {
+            uint256 excess = msgValue - cost;
+            wallet.credit{value: excess}(user, excess);
         }
 
         bytes32 pipelineTag = modelNFT.model(tokenId).pipelineTag;
         address node = registry.selectNode(pipelineTag);
         _distribute(tokenId, cost, node);
 
-        emit Subscribed(msg.sender, tokenId, expiry, cost);
+        emit Subscribed(user, tokenId, expiry, cost);
     }
 
     function hasActiveSubscription(uint256 tokenId, address user) public view returns (bool) {
@@ -233,21 +255,44 @@ contract Marketplace is Ownable, Pausable, ReentrancyGuardTransient {
     function purchaseInference(uint256 tokenId, uint32 maxTokens)
         external payable whenNotPaused nonReentrant returns (bytes32 sessionId)
     {
+        // Legacy path: user paid msg.value from EOA — run full window bookkeeping
+        // via `wallet.spendAndCheck`.
+        return _purchaseInference(msg.sender, tokenId, maxTokens, msg.value, /*checkWindow=*/ true);
+    }
+
+    /// @notice UserWallet-sponsored per-call inference. Identical business logic to
+    /// `purchaseInference` but uses `user` from calldata. Skips `wallet.spendAndCheck`
+    /// because UserWallet.pay has already enforced daily/monthly limits and debited
+    /// the user's balance before forwarding here.
+    function purchaseInferenceFor(address user, uint256 tokenId, uint32 maxTokens)
+        external payable whenNotPaused nonReentrant onlyUserWallet returns (bytes32 sessionId)
+    {
+        return _purchaseInference(user, tokenId, maxTokens, msg.value, /*checkWindow=*/ false);
+    }
+
+    function _purchaseInference(
+        address user,
+        uint256 tokenId,
+        uint32  maxTokens,
+        uint256 msgValue,
+        bool    checkWindow
+    ) internal returns (bytes32 sessionId) {
         Pricing memory p = pricing[tokenId];
         if (!p.listed) revert MP_NotListed(tokenId);
         if (maxTokens == 0) revert MP_MaxTokensZero();
 
         uint256 ceilingCost;
-        if (hasActiveSubscription(tokenId, msg.sender)) {
-            if (msg.value != 0) revert MP_SubscriberMustPayZero(msg.value);
+        bool subscriber = hasActiveSubscription(tokenId, user);
+        if (subscriber) {
+            if (msgValue != 0) revert MP_SubscriberMustPayZero(msgValue);
         } else {
             ceilingCost = uint256(maxTokens) * (uint256(p.pricePerInputToken) + uint256(p.pricePerOutputToken));
             if (ceilingCost > type(uint128).max) revert MP_CeilingOverflow();
-            if (msg.value < ceilingCost) revert MP_Underpaid(msg.value, ceilingCost);
-            wallet.spendAndCheck(msg.sender, ceilingCost);
-            if (msg.value > ceilingCost) {
-                uint256 excess = msg.value - ceilingCost;
-                wallet.credit{value: excess}(msg.sender, excess);
+            if (msgValue < ceilingCost) revert MP_Underpaid(msgValue, ceilingCost);
+            if (checkWindow) wallet.spendAndCheck(user, ceilingCost);
+            if (msgValue > ceilingCost) {
+                uint256 excess = msgValue - ceilingCost;
+                wallet.credit{value: excess}(user, excess);
             }
         }
 
@@ -255,15 +300,15 @@ contract Marketplace is Ownable, Pausable, ReentrancyGuardTransient {
         address node = registry.selectNode(pipelineTag);
 
         unchecked { _nonce += 1; }
-        sessionId = keccak256(abi.encodePacked(_nonce, msg.sender, block.timestamp, tokenId));
+        sessionId = keccak256(abi.encodePacked(_nonce, user, block.timestamp, tokenId));
         // Snapshot prices at purchase-time so a mid-session `list` re-price cannot grief
         // the user (F12 / docs §4.6 "Pricing snapshot rule"). Subscriber sessions set 0/0;
         // `settleInference` computes `actualCost = 0` naturally for subscribers.
-        uint96 inSnap  = hasActiveSubscription(tokenId, msg.sender) ? uint96(0) : p.pricePerInputToken;
-        uint96 outSnap = hasActiveSubscription(tokenId, msg.sender) ? uint96(0) : p.pricePerOutputToken;
+        uint96 inSnap  = subscriber ? uint96(0) : p.pricePerInputToken;
+        uint96 outSnap = subscriber ? uint96(0) : p.pricePerOutputToken;
         sessions[sessionId] = Session({
             tokenId:      tokenId,
-            user:         msg.sender,
+            user:         user,
             maxTokens:    maxTokens,
             inputTokens:  0,
             outputTokens: 0,
@@ -279,7 +324,7 @@ contract Marketplace is Ownable, Pausable, ReentrancyGuardTransient {
         // until this session is either settled or reclaimed (anti-dip, docs §4.2).
         registry.bumpOpenSessions(node, true);
 
-        emit InferenceRequested(sessionId, tokenId, msg.sender, node, maxTokens, uint128(ceilingCost));
+        emit InferenceRequested(sessionId, tokenId, user, node, maxTokens, uint128(ceilingCost));
     }
 
     /// @notice Node reports actual token usage; settles escrow, distributes, refunds excess.

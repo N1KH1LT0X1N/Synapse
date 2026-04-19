@@ -1,7 +1,7 @@
 # backend — Synapse orchestrator + compute nodes
 
 FastAPI app that loads as an orchestrator (port 8000) OR a compute node
-(ports 3011, 3002) based on the ``ROLE`` env var. One image, two behaviours.
+(ports 3011, 3002) based on the `ROLE` env var. One image, two behaviours.
 
 **NOTE:** Node 1 uses port 3011 instead of 3001 because the Windsurf EVM MCP server
 (`@mcpdotdirect/evm-mcp-server`) binds 3001 by default. If you don't use that MCP
@@ -26,6 +26,7 @@ disagree, the docs win.**
 - ✅ **CORS + OpenAPI + healthchecks verified**
 
 **Remaining blockers (not backend code):**
+
 1. **Contract deployment** — Person A must deploy 5 contracts and run `yarn sync-env` to populate contract addresses in `.env*` files
 2. **Node funding** — Two Sepolia EOAs need testnet ETH before `registerNode()` works
 3. **Lit sidecar** — Person C's encryption service (optional — set `LIT_KILL_SWITCH=true` to skip)

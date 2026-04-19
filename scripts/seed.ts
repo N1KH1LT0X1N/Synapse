@@ -149,7 +149,7 @@ function loadDeployment(name: string): Deployment {
   const p = path.join(DEPLOY_DIR, `${name}.json`);
   if (!fs.existsSync(p)) {
     throw new Error(
-      `[seed] missing ${p} — run 'yarn sync-env' after Person A's deploy first.`,
+      `[seed] missing ${p} — run 'yarn sync-env' after Person A's deploy first.`
     );
   }
   return JSON.parse(fs.readFileSync(p, "utf-8")) as Deployment;
@@ -166,7 +166,11 @@ async function orchUpload(args: {
   meta: Record<string, unknown>;
   marketplaceAddress: string;
   modelnftAddress: string;
-}): Promise<{ modelCID: string; metadataCID: string; predictedTokenId: string }> {
+}): Promise<{
+  modelCID: string;
+  metadataCID: string;
+  predictedTokenId: string;
+}> {
   // Multipart — FormData is in Node 20+. We pass an EMPTY blob because the
   // seed models come from HF Hub; backend's upload route takes the
   // `hf_hub_id && !file.size && !encrypt` fast path (see 02_BACKEND.md §9).
@@ -178,7 +182,10 @@ async function orchUpload(args: {
   fd.append("encrypt", "false");
   fd.append("file", new Blob([]), "placeholder.bin");
 
-  const resp = await fetch(`${ORCH}/api/models/upload`, { method: "POST", body: fd });
+  const resp = await fetch(`${ORCH}/api/models/upload`, {
+    method: "POST",
+    body: fd,
+  });
   if (!resp.ok) {
     throw new Error(`[seed] upload ${resp.status}: ${await resp.text()}`);
   }
@@ -213,7 +220,7 @@ async function orchInfer(args: {
     // The seed is about VISIBLE activity, not 100% success.
     console.warn(
       `[seed] infer failed (${resp.status}) for session ${args.sessionId}:`,
-      await resp.text(),
+      await resp.text()
     );
     return;
   }
@@ -257,7 +264,7 @@ function buildMetadata(m: SeedModel): Record<string, unknown> {
 function parseMintedTokenId(
   receipt: ethers.TransactionReceipt,
   modelNFTAddress: string,
-  modelNFTAbi: unknown[],
+  modelNFTAbi: unknown[]
 ): bigint {
   const iface = new ethers.Interface(modelNFTAbi as never);
   const topic = iface.getEvent("ModelMinted")?.topicHash;
@@ -278,13 +285,15 @@ function parseMintedTokenId(
 function parseSessionId(
   receipt: ethers.TransactionReceipt,
   marketplaceAddress: string,
-  marketplaceAbi: unknown[],
+  marketplaceAbi: unknown[]
 ): `0x${string}` {
   const iface = new ethers.Interface(marketplaceAbi as never);
   const topic = iface.getEvent("InferenceRequested")?.topicHash;
-  if (!topic) throw new Error("[seed] InferenceRequested topic not found in ABI");
+  if (!topic)
+    throw new Error("[seed] InferenceRequested topic not found in ABI");
   for (const log of receipt.logs) {
-    if (log.address.toLowerCase() !== marketplaceAddress.toLowerCase()) continue;
+    if (log.address.toLowerCase() !== marketplaceAddress.toLowerCase())
+      continue;
     if (log.topics[0] !== topic) continue;
     // sessionId is indexed topic[1].
     return log.topics[1] as `0x${string}`;
@@ -298,7 +307,10 @@ function parseSessionId(
 
 async function main(): Promise<void> {
   const provider = new ethers.JsonRpcProvider(required("ALCHEMY_SEPOLIA_RPC"));
-  const deployer = new ethers.Wallet(required("DEPLOYER_PRIVATE_KEY"), provider);
+  const deployer = new ethers.Wallet(
+    required("DEPLOYER_PRIVATE_KEY"),
+    provider
+  );
   const buyer = new ethers.Wallet(required("BUYER_PRIVATE_KEY"), provider);
 
   const modelNFTDep = loadDeployment("ModelNFT");
@@ -308,12 +320,12 @@ async function main(): Promise<void> {
   const modelNFT = new ethers.Contract(
     modelNFTDep.address,
     modelNFTDep.abi as never,
-    deployer,
+    deployer
   );
   const marketplace = new ethers.Contract(
     marketplaceDep.address,
     marketplaceDep.abi as never,
-    deployer,
+    deployer
   );
 
   // Mint fee — read from chain rather than hardcoding.
@@ -336,7 +348,13 @@ async function main(): Promise<void> {
       modelnftAddress: modelNFTDep.address,
     });
     console.log(
-      `[seed] uploaded modelCID=${modelCID.slice(0, 12)}… metadataCID=${metadataCID.slice(0, 12)}… predicted=${predictedTokenId}`,
+      `[seed] uploaded modelCID=${modelCID.slice(
+        0,
+        12
+      )}… metadataCID=${metadataCID.slice(
+        0,
+        12
+      )}… predicted=${predictedTokenId}`
     );
 
     // 2. mint on-chain.
@@ -347,18 +365,18 @@ async function main(): Promise<void> {
       toBytes32(m.pipelineTag),
       toBytes32(m.license),
       m.tags.map((t) => toBytes32(t)),
-      { value: mintFee },
+      { value: mintFee }
     );
     const mintReceipt = await mintTx.wait();
     if (!mintReceipt) throw new Error("[seed] mint receipt null");
     const tokenId = parseMintedTokenId(
       mintReceipt,
       modelNFTDep.address,
-      modelNFTDep.abi,
+      modelNFTDep.abi
     );
     if (tokenId.toString() !== predictedTokenId) {
       console.warn(
-        `[seed] WARN predicted ${predictedTokenId} but got ${tokenId} — lost the race. Metadata ACL will be off by one for this model.`,
+        `[seed] WARN predicted ${predictedTokenId} but got ${tokenId} — lost the race. Metadata ACL will be off by one for this model.`
       );
     } else {
       console.log(`[seed] minted tokenId=${tokenId} tx=${mintReceipt.hash}`);
@@ -368,7 +386,7 @@ async function main(): Promise<void> {
     const listTx = await marketplace.list(tokenId, m.ppIn, m.ppOut, m.subDay);
     await listTx.wait();
     console.log(
-      `[seed] listed ppIn=${m.ppIn} ppOut=${m.ppOut} subDay=${m.subDay} tx=${listTx.hash}`,
+      `[seed] listed ppIn=${m.ppIn} ppOut=${m.ppOut} subDay=${m.subDay} tx=${listTx.hash}`
     );
 
     minted.push({ tokenId, model: m });
@@ -378,29 +396,32 @@ async function main(): Promise<void> {
   const buyerMarketplace = new ethers.Contract(
     marketplaceDep.address,
     marketplaceDep.abi as never,
-    buyer,
+    buyer
   );
   for (const { tokenId, model: m } of minted) {
     for (const prompt of m.prompts) {
       try {
         const ceiling: bigint = await buyerMarketplace.quote(
           tokenId,
-          MAX_TOKENS_PER_CALL,
+          MAX_TOKENS_PER_CALL
         );
         const tx = await buyerMarketplace.purchaseInference(
           tokenId,
           MAX_TOKENS_PER_CALL,
-          { value: ceiling },
+          { value: ceiling }
         );
         const receipt = await tx.wait();
         if (!receipt) throw new Error("[seed] purchaseInference receipt null");
         const sessionId = parseSessionId(
           receipt,
           marketplaceDep.address,
-          marketplaceDep.abi,
+          marketplaceDep.abi
         );
         console.log(
-          `[seed] tokenId=${tokenId} purchaseInference ceiling=${ceiling} session=${sessionId.slice(0, 10)}…`,
+          `[seed] tokenId=${tokenId} purchaseInference ceiling=${ceiling} session=${sessionId.slice(
+            0,
+            10
+          )}…`
         );
 
         // Orchestrator picks up the session from chain state, dispatches to
@@ -423,7 +444,7 @@ async function main(): Promise<void> {
   const reputation = new ethers.Contract(
     reputationDep.address,
     reputationDep.abi as never,
-    buyer,
+    buyer
   );
   for (const { tokenId, model: m } of minted) {
     if (m.rating == null) continue;

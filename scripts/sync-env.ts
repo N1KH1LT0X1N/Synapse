@@ -11,8 +11,9 @@
 // -----------------------------------------------------------------------------
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const REPO_ROOT = path.resolve(new URL("..", import.meta.url).pathname);
+const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
 const DEPLOY_DIR = path.join(REPO_ROOT, "packages/hardhat/deployments/sepolia");
 
 const CONTRACTS = [
@@ -28,6 +29,7 @@ type ContractName = (typeof CONTRACTS)[number];
 // Destinations for the ABI-JSON copies. ABIs are Hardhat's full deployment shape
 // ({ address, abi, receipt, ... }) — Ponder reads `.abi`, backend reads `.abi`.
 const ABI_DESTS: { dest: string; names: readonly ContractName[] }[] = [
+  { dest: path.join(REPO_ROOT, "lib/abis"), names: CONTRACTS },
   { dest: path.join(REPO_ROOT, "packages/ponder/abis"), names: CONTRACTS },
   { dest: path.join(REPO_ROOT, "backend/abis"), names: CONTRACTS },
 ];
@@ -47,7 +49,7 @@ function readDeployment(name: ContractName): Deployment {
   if (!fs.existsSync(p)) {
     throw new Error(
       `[sync-env] missing deployment: ${p}\n` +
-        `          Person A must run 'yarn workspace @se-2/hardhat deploy --network sepolia' first.`,
+        `          Person A must run 'yarn workspace @se-2/hardhat deploy --network sepolia' first.`
     );
   }
   return JSON.parse(fs.readFileSync(p, "utf-8")) as Deployment;
@@ -60,7 +62,9 @@ function readDeployment(name: ContractName): Deployment {
  */
 function upsertEnv(filePath: string, vars: Record<string, string>): void {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  const existing = fs.existsSync(filePath) ? fs.readFileSync(filePath, "utf-8") : "";
+  const existing = fs.existsSync(filePath)
+    ? fs.readFileSync(filePath, "utf-8")
+    : "";
 
   const lines = existing.split(/\r?\n/);
   const seen = new Set<string>();
@@ -98,7 +102,7 @@ function upsertEnv(filePath: string, vars: Record<string, string>): void {
 function main(): void {
   if (!fs.existsSync(DEPLOY_DIR)) {
     throw new Error(
-      `[sync-env] ${DEPLOY_DIR} does not exist. Waiting on Person A's Sepolia deploy.`,
+      `[sync-env] ${DEPLOY_DIR} does not exist. Waiting on Person A's Sepolia deploy.`
     );
   }
 
@@ -107,7 +111,8 @@ function main(): void {
   for (const c of CONTRACTS) {
     const d = readDeployment(c);
     addrs[c] = d.address;
-    if (typeof d.receipt?.blockNumber === "number") blocks.push(d.receipt.blockNumber);
+    if (typeof d.receipt?.blockNumber === "number")
+      blocks.push(d.receipt.blockNumber);
   }
   const firstDeployBlock = blocks.length ? Math.min(...blocks) : 0;
 
@@ -168,7 +173,7 @@ function main(): void {
     `\n           UserWallet       ${addrs.UserWallet}`,
     `\n           ComputeRegistry  ${addrs.ComputeRegistry}`,
     `\n           Reputation       ${addrs.Reputation}`,
-    `\n           BadgeSBT         ${addrs.BadgeSBT}`,
+    `\n           BadgeSBT         ${addrs.BadgeSBT}`
   );
 }
 
