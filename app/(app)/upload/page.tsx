@@ -13,28 +13,27 @@
 // All steps show the Etherscan tx link the moment MetaMask signs.
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   UploadCloud,
   FileBox,
   Lock,
-  Plus,
-  Trash2,
   ChevronRight,
   ChevronLeft,
   Check,
   Sparkles,
   Loader2,
   AlertCircle,
+  Copy,
+  ExternalLink,
+  Zap,
+  Share2,
+  PartyPopper,
+  RotateCcw
 } from "lucide-react";
-import {
-  Panel,
-  SectionTitle,
-  Pill,
-  AddressChip,
-  TxLink,
-} from "@/components/app-shell/ui";
+import Link from "next/link";
+import { Panel, SectionTitle, Pill, AddressChip, TxLink } from "@/components/app-shell/ui";
 import { ConnectGate } from "@/components/app-shell/ConnectGate";
+import { TeamSplitEditor, teamSplitIsValid, type TeamRow } from "@/components/app-shell/TeamSplitEditor";
 import { useWallet } from "@/lib/wallet";
 import { uploadModel } from "@/lib/api";
 import {
@@ -64,8 +63,6 @@ const PIPELINES = [
 ];
 const LICENSES = ["apache-2.0", "mit", "gpl-3.0", "cc-by-4.0"];
 
-type Collab = { address: string; bps: number };
-
 export default function UploadPage() {
   return (
     <ConnectGate title="Wallet required to publish a model">
@@ -75,7 +72,6 @@ export default function UploadPage() {
 }
 
 function Inner() {
-  const router = useRouter();
   const { address, siwe } = useWallet();
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
@@ -96,7 +92,9 @@ function Inner() {
   const [ppIn, setPpIn] = useState(0.00002);
   const [ppOut, setPpOut] = useState(0.00008);
   const [subDay, setSubDay] = useState(0);
-  const [collabs, setCollabs] = useState<Collab[]>([]);
+  // Team split rows — first row is always the creator (connected wallet).
+  // Kept in sync with `address` so the creator row always uses the live wallet addr.
+  const [teamRows, setTeamRows] = useState<TeamRow[]>([]);
 
   // submission state
   const [submitting, setSubmitting] = useState(false);
@@ -110,6 +108,7 @@ function Inner() {
   const [err, setErr] = useState<string | null>(null);
   const [mintFee, setMintFee] = useState<bigint>(0n);
   const [paySource, setPaySource] = useState<PaymentSource>("eoa");
+  const [publishedAt, setPublishedAt] = useState<number | null>(null);
 
   useEffect(() => {
     readMintFee()
@@ -117,10 +116,25 @@ function Inner() {
       .catch(() => setMintFee(parseEther("0.001")));
   }, []);
 
-  const creatorBps = 10_000 - collabs.reduce((a, b) => a + b.bps, 0);
-  const splitsValid =
-    collabs.every((c) => c.bps > 0 && /^0x[a-fA-F0-9]{40}$/.test(c.address)) &&
-    creatorBps >= 0;
+  // Seed / sync the creator row from the connected wallet. If the user hasn't
+  // added any teammates yet the creator row is implicit (we skip the on-chain
+  // setCollaborators call entirely in that case — saving gas).
+  useEffect(() => {
+    if (!address) return;
+    setTeamRows((prev) => {
+      if (prev.length === 0) return [{ address, bps: 10_000, locked: false, label: "You (creator)" }];
+      // If the creator row drifted (e.g. user switched wallets), re-pin it.
+      if (prev[0].address.toLowerCase() !== address.toLowerCase()) {
+        const copy = [...prev];
+        copy[0] = { ...copy[0], address };
+        return copy;
+      }
+      return prev;
+    });
+  }, [address]);
+
+  const hasTeammates = teamRows.length > 1;
+  const splitsValid = !hasTeammates || teamSplitIsValid(teamRows);
 
   function addTag() {
     if (tagDraft && !tags.includes(tagDraft) && tags.length < 10) {
@@ -226,27 +240,23 @@ function Inner() {
         await waitReceipt(listHash);
       }
 
-      // 4. Team ownership via collaborators (skip if already set) --------
-      if (collabs.length > 0 && splitsValid && !collabTx) {
+      // 4. Team ownership via collaborators (skip if only creator) -------
+      if (hasTeammates && splitsValid && !collabTx) {
         setSubmitStep("Registering team revenue split on-chain…");
-        const payees: Address[] = [
-          address as Address,
-          ...collabs.map((c) => c.address as Address),
-        ];
-        const bps = [creatorBps, ...collabs.map((c) => c.bps)];
         const collabHash = await writeSetCollaborators({
           account: address as Address,
           tokenId: mintedId,
-          payees,
-          bps,
+          payees: teamRows.map((r) => r.address as Address),
+          bps: teamRows.map((r) => r.bps)
         });
         setCollabTx(collabHash);
         setSubmitStep("Waiting for collaborators confirmation…");
         await waitReceipt(collabHash);
       }
 
-      setSubmitStep("Done — navigating to your model…");
-      setTimeout(() => router.push(`/model/${mintedId!.toString()}`), 1200);
+      setSubmitStep("");
+      setPublishedAt(Date.now());
+      // no auto-navigate — user sees the transaction wall + chooses next action.
     } catch (e: any) {
       console.error(e);
       setErr(e?.shortMessage || e?.message || "submit failed");
@@ -254,6 +264,42 @@ function Inner() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  // Once publish completes successfully, swap the whole form for the
+  // transaction-wall success screen. User can then jump to the model, run
+  // inference, share, or publish another.
+  if (publishedAt && tokenId && cids) {
+    return (
+      <PublishSuccess
+        tokenId={tokenId.toString()}
+        modelName={name}
+        pipeline={pipeline}
+        modelCID={cids.modelCID}
+        metadataCID={cids.metadataCID}
+        mintTx={mintTx}
+        listTx={listTx}
+        collabTx={collabTx}
+        tokenIdMismatch={tokenIdMismatch}
+        onPublishAnother={() => {
+          // Soft reset — keep pricing + framework prefs, clear the rest.
+          setFile(null);
+          setHfId("");
+          setName("");
+          setTags([]);
+          setDescription("");
+          setCids(null);
+          setMintTx(null);
+          setListTx(null);
+          setCollabTx(null);
+          setTokenId(null);
+          setTokenIdMismatch(null);
+          setPublishedAt(null);
+          setErr(null);
+          setStep(1);
+        }}
+      />
+    );
   }
 
   return (
@@ -422,11 +468,8 @@ function Inner() {
                   placeholder="add tag"
                   className={inputCls}
                 />
-                <button
-                  onClick={addTag}
-                  className="rounded-lg border border-white/10 bg-white/[0.04] px-3 text-sm text-white hover:bg-white/[0.08]"
-                >
-                  <Plus size={14} />
+                <button onClick={addTag} className="rounded-lg border border-white/10 bg-white/[0.04] px-3 text-sm text-white hover:bg-white/[0.08]">
+                  +
                 </button>
               </div>
             </Field>
@@ -481,88 +524,29 @@ function Inner() {
             </div>
 
             <div className="mt-6">
-              <div className="mb-2 flex items-center justify-between">
-                <div>
-                  <div className="text-sm text-white">Team collaborators</div>
-                  <div className="text-[11px] text-white/45">
-                    Every settled inference splits revenue in these proportions
-                    automatically.
-                  </div>
+              <div className="mb-3">
+                <div className="text-sm text-white">Team revenue split</div>
+                <div className="text-[11px] text-white/45">
+                  Drag the sliders to split every settled inference proportionally between teammates.
+                  Lock 🔒 a row to freeze its share during rebalancing. Defaults to 100% to you — only
+                  submitted on-chain if you actually add a teammate.
                 </div>
-                <button
-                  onClick={() =>
-                    setCollabs([...collabs, { address: "0x", bps: 500 }])
-                  }
-                  className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.04] px-2 py-1 text-xs text-white hover:bg-white/[0.08]"
-                >
-                  <Plus size={12} /> Add teammate
-                </button>
               </div>
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 rounded-lg border border-white/[0.04] bg-white/[0.02] px-3 py-2 text-xs">
-                  <span className="flex-1 text-white/65">You (creator)</span>
-                  {address ? (
-                    <AddressChip address={address} chars={4} withCopy={false} />
-                  ) : null}
-                  <span className="font-mono text-white">
-                    {(creatorBps / 100).toFixed(1)}%
-                  </span>
+              <TeamSplitEditor
+                rows={teamRows}
+                onChange={setTeamRows}
+                creatorAddress={address ?? null}
+                creatorRowLockedAddress
+                disabled={submitting}
+                maxRows={10}
+              />
+              {hasTeammates && !splitsValid ? (
+                <div className="mt-2 flex items-start gap-1 text-[11px] text-red-300">
+                  <AlertCircle size={11} className="mt-0.5" />
+                  Fix the rows above before publishing — every address must be valid, unique, and
+                  the total must sum to exactly 100%.
                 </div>
-                {collabs.map((c, i) => (
-                  <div key={i} className="flex items-center gap-2">
-                    <input
-                      value={c.address}
-                      onChange={(e) =>
-                        setCollabs(
-                          collabs.map((x, j) =>
-                            j === i ? { ...x, address: e.target.value } : x
-                          )
-                        )
-                      }
-                      placeholder="0x…"
-                      className={`${inputCls} flex-1 font-mono text-xs`}
-                    />
-                    <input
-                      type="number"
-                      min={1}
-                      max={9999}
-                      value={c.bps}
-                      onChange={(e) =>
-                        setCollabs(
-                          collabs.map((x, j) =>
-                            j === i
-                              ? { ...x, bps: parseInt(e.target.value) || 0 }
-                              : x
-                          )
-                        )
-                      }
-                      className={`${inputCls} w-24 font-mono`}
-                    />
-                    <span className="w-12 text-right text-xs text-white/55">
-                      {(c.bps / 100).toFixed(1)}%
-                    </span>
-                    <button
-                      onClick={() =>
-                        setCollabs(collabs.filter((_, j) => j !== i))
-                      }
-                      className="rounded-md p-1 text-red-300 hover:bg-red-500/10"
-                    >
-                      <Trash2 size={13} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-              <div
-                className={`mt-3 text-xs ${
-                  splitsValid ? "text-emerald-300" : "text-red-300"
-                }`}
-              >
-                {splitsValid
-                  ? `Splits sum to 100% — ${(creatorBps / 100).toFixed(
-                      1
-                    )}% to you, rest to teammates.`
-                  : "Fix bps (each > 0) and addresses (0x… 40 hex chars). Total must sum to 10000."}
-              </div>
+              ) : null}
             </div>
           </Panel>
         )}
@@ -770,3 +754,177 @@ function Field({
 
 const inputCls =
   "w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-fuchsia-500/40 focus:outline-none";
+
+// ---------------------------------------------------------------------------
+// Post-publish success screen — the "transaction wall"
+// ---------------------------------------------------------------------------
+
+function PublishSuccess({
+  tokenId,
+  modelName,
+  pipeline,
+  modelCID,
+  metadataCID,
+  mintTx,
+  listTx,
+  collabTx,
+  tokenIdMismatch,
+  onPublishAnother
+}: {
+  tokenId: string;
+  modelName: string;
+  pipeline: string;
+  modelCID: string;
+  metadataCID: string;
+  mintTx: string | null;
+  listTx: string | null;
+  collabTx: string | null;
+  tokenIdMismatch: string | null;
+  onPublishAnother: () => void;
+}) {
+  const [copied, setCopied] = useState<string | null>(null);
+  const shareUrl =
+    typeof window !== "undefined" ? `${window.location.origin}/model/${tokenId}` : `/model/${tokenId}`;
+
+  function copy(label: string, value: string) {
+    navigator.clipboard.writeText(value).then(() => {
+      setCopied(label);
+      setTimeout(() => setCopied((v) => (v === label ? null : v)), 1400);
+    });
+  }
+
+  const txs: { label: string; hash: string | null; description: string }[] = [
+    { label: "Mint", hash: mintTx, description: "ERC-721 created, ownership transferred to your wallet." },
+    { label: "List", hash: listTx, description: "Marketplace pricing set — model is now purchaseable." },
+    { label: "Revenue split", hash: collabTx, description: "Team collaborators registered on-chain." }
+  ].filter((t) => t.hash);
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-8 lg:px-6">
+      <Panel bracket>
+        <div className="flex flex-col items-center text-center">
+          <div className="relative mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400/20 via-fuchsia-500/20 to-amber-400/20 ring-1 ring-emerald-400/40">
+            <PartyPopper size={28} className="text-emerald-300" />
+          </div>
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-white">
+            {modelName || `Model #${tokenId}`} is live on-chain
+          </h1>
+          <div className="mt-1 flex items-center gap-2 text-xs text-white/55">
+            <Pill tone="success">tokenId #{tokenId}</Pill>
+            <Pill tone="brand">{pipeline}</Pill>
+            <Pill>Sepolia</Pill>
+          </div>
+          {tokenIdMismatch ? (
+            <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-400/20 bg-amber-400/10 p-3 text-left text-[11px] text-amber-200">
+              <AlertCircle size={12} className="mt-0.5 shrink-0" />
+              <span>{tokenIdMismatch}</span>
+            </div>
+          ) : null}
+        </div>
+
+        {/* Transaction wall */}
+        <div className="mt-6">
+          <SectionTitle title="On-chain trail" hint="Every step is an actual Sepolia transaction — click through to Etherscan." />
+          <div className="space-y-2">
+            {txs.map((t) => (
+              <div
+                key={t.label}
+                className="flex items-start gap-3 rounded-xl border border-emerald-500/15 bg-emerald-500/[0.04] p-3"
+              >
+                <span className="mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300">
+                  <Check size={12} />
+                </span>
+                <div className="flex-1">
+                  <div className="flex flex-wrap items-center gap-2 text-sm text-white">
+                    <span className="font-medium">{t.label}</span>
+                    <TxLink hash={t.hash!} />
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-white/55">{t.description}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Artefacts */}
+        <div className="mt-6">
+          <SectionTitle title="Artefacts" hint="Immutable pointers pinned to IPFS." />
+          <ul className="space-y-2 text-xs">
+            <ArtefactRow label="Model CID" value={modelCID} onCopy={() => copy("modelCID", modelCID)} copied={copied === "modelCID"} href={`https://ipfs.io/ipfs/${modelCID}`} />
+            <ArtefactRow label="Metadata CID" value={metadataCID} onCopy={() => copy("metaCID", metadataCID)} copied={copied === "metaCID"} href={`https://ipfs.io/ipfs/${metadataCID}`} />
+            <ArtefactRow label="Share URL" value={shareUrl} onCopy={() => copy("share", shareUrl)} copied={copied === "share"} href={shareUrl} />
+          </ul>
+        </div>
+
+        {/* Actions */}
+        <div className="mt-6 grid gap-2 sm:grid-cols-3">
+          <Link
+            href={`/model/${tokenId}/inference`}
+            className="gradient-pill inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white"
+          >
+            <Zap size={13} /> Run first inference
+          </Link>
+          <Link
+            href={`/model/${tokenId}`}
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-white/[0.08]"
+          >
+            <ExternalLink size={13} /> View model page
+          </Link>
+          <button
+            onClick={() => copy("share", shareUrl)}
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-white/[0.08]"
+          >
+            {copied === "share" ? <Check size={13} className="text-emerald-300" /> : <Share2 size={13} />}
+            {copied === "share" ? "Link copied" : "Copy share link"}
+          </button>
+        </div>
+
+        <div className="mt-4 flex items-center justify-center">
+          <button
+            onClick={onPublishAnother}
+            className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-white/55 hover:text-white"
+          >
+            <RotateCcw size={11} /> Publish another model
+          </button>
+        </div>
+      </Panel>
+    </div>
+  );
+}
+
+function ArtefactRow({
+  label,
+  value,
+  onCopy,
+  copied,
+  href
+}: {
+  label: string;
+  value: string;
+  onCopy: () => void;
+  copied: boolean;
+  href: string;
+}) {
+  return (
+    <li className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2">
+      <span className="w-24 shrink-0 text-white/55">{label}</span>
+      <code className="flex-1 truncate font-mono text-[11px] text-white">{value}</code>
+      <button
+        onClick={onCopy}
+        className="rounded-md p-1 text-white/55 hover:bg-white/[0.08] hover:text-white"
+        title="Copy"
+      >
+        {copied ? <Check size={12} className="text-emerald-300" /> : <Copy size={12} />}
+      </button>
+      <a
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+        className="rounded-md p-1 text-white/55 hover:bg-white/[0.08] hover:text-white"
+        title="Open"
+      >
+        <ExternalLink size={12} />
+      </a>
+    </li>
+  );
+}

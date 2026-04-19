@@ -4,16 +4,7 @@
 // All three call the live Marketplace contract and surface the real Etherscan tx.
 
 import { useEffect, useState } from "react";
-import {
-  Crown,
-  Unlock,
-  Zap,
-  Plus,
-  Trash2,
-  Loader2,
-  AlertCircle,
-  Check,
-} from "lucide-react";
+import { Crown, Unlock, Zap, Loader2, AlertCircle, Check } from "lucide-react";
 import { useWallet } from "@/lib/wallet";
 import {
   readCollaborators,
@@ -27,6 +18,7 @@ import {
 } from "@/lib/contracts";
 import { Panel, SectionTitle, Pill, AddressChip, TxLink } from "./ui";
 import { PaymentSourceSelect, type PaymentSource } from "./PaymentSourceSelect";
+import { TeamSplitEditor, teamSplitIsValid, type TeamRow } from "./TeamSplitEditor";
 import type { Address } from "viem";
 import type { PlatformModel } from "@/lib/platform";
 
@@ -189,8 +181,8 @@ export function SubscribePanel({ model }: { model: PlatformModel }) {
 
 export function TeamManager({ model }: { model: PlatformModel }) {
   const { address, isConnected } = useWallet();
-  const [payees, setPayees] = useState<string[]>([]);
-  const [bps, setBps] = useState<number[]>([]);
+  const [rows, setRows] = useState<TeamRow[]>([]);
+  const [originalRows, setOriginalRows] = useState<TeamRow[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
@@ -203,13 +195,18 @@ export function TeamManager({ model }: { model: PlatformModel }) {
     if (!isOwner) return;
     readCollaborators(BigInt(model.id))
       .then((c) => {
+        let loaded: TeamRow[];
         if (c.addresses.length === 0) {
-          setPayees([model.owner]);
-          setBps([10_000]);
+          loaded = [{ address: model.owner, bps: 10_000, locked: false }];
         } else {
-          setPayees(c.addresses as string[]);
-          setBps(Array.from(c.bps));
+          loaded = (c.addresses as string[]).map((a, i) => ({
+            address: a,
+            bps: Number(c.bps[i]),
+            locked: false
+          }));
         }
+        setRows(loaded);
+        setOriginalRows(loaded);
         setLoaded(true);
       })
       .catch(() => setLoaded(true));
@@ -217,34 +214,24 @@ export function TeamManager({ model }: { model: PlatformModel }) {
 
   if (!isOwner) return null;
 
-  const sum = bps.reduce((a, b) => a + b, 0);
-  const ok =
-    sum === 10_000 &&
-    payees.every((p) => /^0x[a-fA-F0-9]{40}$/.test(p)) &&
-    bps.every((b) => b > 0);
-
-  function addRow() {
-    setPayees([...payees, "0x"]);
-    setBps([...bps, 500]);
-  }
-  function removeRow(i: number) {
-    setPayees(payees.filter((_, j) => j !== i));
-    setBps(bps.filter((_, j) => j !== i));
-  }
+  const ok = teamSplitIsValid(rows);
+  const busy = status.kind === "signing" || status.kind === "mining";
+  const dirty = JSON.stringify(rows.map(stripRow)) !== JSON.stringify(originalRows.map(stripRow));
 
   async function save() {
-    if (!address) return;
+    if (!address || !ok) return;
     setStatus({ kind: "signing", msg: "Waiting for signature…" });
     try {
       const hash = await writeSetCollaborators({
         account: address as Address,
         tokenId: BigInt(model.id),
-        payees: payees as Address[],
-        bps,
+        payees: rows.map((r) => r.address as Address),
+        bps: rows.map((r) => r.bps)
       });
       setStatus({ kind: "mining", tx: hash, msg: "Writing splits on-chain…" });
       await waitReceipt(hash);
       setStatus({ kind: "done", tx: hash, msg: "Revenue split updated" });
+      setOriginalRows(rows);
     } catch (e: any) {
       setStatus({
         kind: "error",
@@ -270,76 +257,38 @@ export function TeamManager({ model }: { model: PlatformModel }) {
           <Loader2 size={12} className="mr-1 animate-spin" /> Loading splits…
         </div>
       ) : (
-        <div className="space-y-2">
-          {payees.map((p, i) => (
-            <div key={i} className="flex items-center gap-2">
-              <input
-                value={p}
-                onChange={(e) =>
-                  setPayees(
-                    payees.map((x, j) => (j === i ? e.target.value : x))
-                  )
-                }
-                placeholder="0x…"
-                className="flex-1 rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-xs text-white placeholder:text-white/35 focus:outline-none"
-              />
-              <input
-                type="number"
-                min={1}
-                max={9999}
-                value={bps[i]}
-                onChange={(e) =>
-                  setBps(
-                    bps.map((x, j) =>
-                      j === i ? parseInt(e.target.value) || 0 : x
-                    )
-                  )
-                }
-                className="w-24 rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-xs text-white focus:outline-none"
-              />
-              <span className="w-12 text-right text-xs text-white/55">
-                {(bps[i] / 100).toFixed(1)}%
-              </span>
-              <button
-                onClick={() => removeRow(i)}
-                disabled={payees.length === 1}
-                className="rounded-md p-1 text-red-300 hover:bg-red-500/10 disabled:opacity-30"
-              >
-                <Trash2 size={13} />
-              </button>
-            </div>
-          ))}
-          <div className="flex items-center justify-between">
+        <div className="space-y-3">
+          <TeamSplitEditor
+            rows={rows}
+            onChange={setRows}
+            creatorAddress={address ?? null}
+            disabled={busy}
+            maxRows={10}
+          />
+          <div className="flex items-center gap-2">
             <button
-              onClick={addRow}
-              className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.04] px-2 py-1 text-xs text-white hover:bg-white/[0.08]"
+              onClick={save}
+              disabled={!ok || !dirty || busy}
+              className="gradient-pill inline-flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-50"
             >
-              <Plus size={12} /> Add teammate
+              {busy ? <Loader2 size={12} className="animate-spin" /> : <Unlock size={12} />}
+              {status.kind === "signing"
+                ? "Confirm in wallet…"
+                : status.kind === "mining"
+                ? "Mining…"
+                : dirty
+                ? "Save on-chain split"
+                : "No changes"}
             </button>
-            <span
-              className={`text-xs ${ok ? "text-emerald-300" : "text-red-300"}`}
-            >
-              sum: {sum} / 10000 {ok ? "✓" : ""}
-            </span>
+            {dirty && !busy ? (
+              <button
+                onClick={() => setRows(originalRows)}
+                className="rounded-full border border-white/10 px-3 py-2 text-[11px] uppercase tracking-wider text-white/65 hover:bg-white/[0.05]"
+              >
+                Reset
+              </button>
+            ) : null}
           </div>
-          <button
-            onClick={save}
-            disabled={
-              !ok || status.kind === "signing" || status.kind === "mining"
-            }
-            className="gradient-pill mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-50"
-          >
-            {status.kind === "signing" || status.kind === "mining" ? (
-              <Loader2 size={12} className="animate-spin" />
-            ) : (
-              <Unlock size={12} />
-            )}
-            {status.kind === "signing"
-              ? "Confirm…"
-              : status.kind === "mining"
-              ? "Mining…"
-              : "Save on-chain split"}
-          </button>
           {status.tx ? (
             <div className="text-[11px] text-white/65">
               tx <TxLink hash={status.tx} />
@@ -359,4 +308,8 @@ export function TeamManager({ model }: { model: PlatformModel }) {
       )}
     </Panel>
   );
+}
+
+function stripRow(r: TeamRow) {
+  return { address: r.address.toLowerCase(), bps: r.bps };
 }

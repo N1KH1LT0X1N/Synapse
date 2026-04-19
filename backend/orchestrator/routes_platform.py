@@ -22,8 +22,16 @@ import asyncio
 import anyio
 from fastapi import APIRouter, HTTPException, Query
 
-from ..shared.chain import compute_registry, modelnft
+from ..shared.chain import compute_registry, modelnft, b2s32
+from ..shared import ipfs as ipfs_shared
 from . import ponder_client as ponder
+
+# Marketplace is optional at import (fresh deploys may not set it). Guard the import so
+# the chain fallback still runs even if Marketplace isn't configured yet.
+try:
+    from ..shared.chain import marketplace  # noqa: F401
+except Exception:  # pragma: no cover
+    marketplace = None  # type: ignore
 
 router = APIRouter()
 log = logging.getLogger("synapse.orchestrator.platform")
@@ -454,9 +462,150 @@ async def list_models(
     return {"models": models[:limit]}
 
 
+async def _chain_fallback_model(model_id: str) -> dict[str, Any] | None:
+    """Read the ModelNFT + Marketplace directly when Ponder hasn't indexed yet.
+
+    Runs right after mint (Ponder typically lags 10-30s behind Sepolia). Also
+    pulls the metadata JSON from IPFS so the UI has name/description/tags/readme
+    instead of an anonymous `model-<id>` placeholder.
+    """
+    try:
+        tid = int(model_id)
+    except ValueError:
+        return None
+
+    # 1. ModelNFT.model(tokenId) — struct (cid, metaCID, creator, createdAt, fw, pt, lic).
+    try:
+        meta_tuple = await anyio.to_thread.run_sync(
+            lambda: modelnft.functions.model(tid).call()
+        )
+    except Exception as exc:
+        # Most common reason: token doesn't exist yet (contract reverts with
+        # ERC721NonexistentToken). That's a real 404, not a transient failure.
+        log.info("chain fallback: modelnft.model(%s) failed (likely non-existent token): %s", tid, exc)
+        return None
+
+    model_cid = meta_tuple[0] or ""
+    metadata_cid = meta_tuple[1] or ""
+    creator = meta_tuple[2] or ("0x" + "0" * 40)
+    created_at = int(meta_tuple[3] or 0)
+    if not model_cid and not metadata_cid:
+        log.info("chain fallback: model %s has empty CIDs — not minted", tid)
+        return None
+    log.info("chain fallback HIT for model #%s (cid=%s..., ponder lagging)", tid, model_cid[:16])
+
+    framework = b2s32(meta_tuple[4]) if isinstance(meta_tuple[4], (bytes, bytearray)) else str(meta_tuple[4])
+    pipeline_tag = b2s32(meta_tuple[5]) if isinstance(meta_tuple[5], (bytes, bytearray)) else str(meta_tuple[5])
+    license_ = b2s32(meta_tuple[6]) if isinstance(meta_tuple[6], (bytes, bytearray)) else str(meta_tuple[6])
+
+    # 2. Parallel: ownerOf, pricing, collaboratorsOf, IPFS metadata fetch.
+    async def _owner_of():
+        return await anyio.to_thread.run_sync(
+            lambda: modelnft.functions.ownerOf(tid).call()
+        )
+
+    async def _pricing():
+        if marketplace is None:
+            return None
+        return await anyio.to_thread.run_sync(
+            lambda: marketplace.functions.pricing(tid).call()
+        )
+
+    async def _collabs():
+        if marketplace is None:
+            return None
+        return await anyio.to_thread.run_sync(
+            lambda: marketplace.functions.collaboratorsOf(tid).call()
+        )
+
+    async def _meta_json():
+        if not metadata_cid:
+            return None
+        try:
+            return await ipfs_shared.fetch_json(metadata_cid)
+        except Exception as exc:  # pragma: no cover
+            log.debug("IPFS meta fetch failed for %s: %s", metadata_cid, exc)
+            return None
+
+    owner, pricing, collabs, meta_json = await asyncio_gather_safe(
+        _owner_of(), _pricing(), _collabs(), _meta_json()
+    )
+
+    # 3. Normalize pricing (uint96 x2 + bool + uint96).
+    price_in_wei = int(pricing[0]) if pricing else 0
+    price_out_wei = int(pricing[1]) if pricing else 0
+    sub_day_wei = int(pricing[3]) if pricing and len(pricing) > 3 else 0
+
+    # 4. Collaborators → [{address, bps, label}]
+    collab_list: list[dict[str, Any]] = []
+    if collabs and len(collabs) >= 2 and collabs[0]:
+        addrs, bps = collabs[0], collabs[1]
+        for i, a in enumerate(addrs):
+            collab_list.append(
+                {"address": a, "bps": int(bps[i]), "label": "Creator" if i == 0 else "Collaborator"}
+            )
+    if not collab_list:
+        collab_list = [{"address": creator, "bps": 10_000, "label": "Creator"}]
+
+    # 5. Extract human-friendly fields from IPFS metadata when available.
+    name = None
+    description = ""
+    tags: list[str] = []
+    readme_extra = ""
+    if isinstance(meta_json, dict):
+        name = meta_json.get("name") or None
+        description = str(meta_json.get("description") or "")
+        raw_tags = meta_json.get("tags") or []
+        tags = [str(t) for t in raw_tags if isinstance(t, (str, int))][:12]
+        readme_extra = str(meta_json.get("readme") or meta_json.get("long_description") or "")
+
+    display_name = name or f"model-{tid}"
+    description = description or f"On-chain model #{tid} · pipeline {pipeline_tag}."
+
+    readme = (
+        f"# {display_name}\n\n"
+        f"{description}\n\n"
+        f"- **Token ID**: `#{tid}`\n"
+        f"- **Pipeline**: `{pipeline_tag}`\n"
+        f"- **Framework**: `{framework}`\n"
+        f"- **License**: `{license_}`\n"
+        f"- **Model CID**: `{model_cid}`\n"
+        f"- **Metadata CID**: `{metadata_cid}`\n\n"
+        + (f"\n{readme_extra}\n" if readme_extra else "")
+    )
+
+    return {
+        "id": str(tid),
+        "name": display_name,
+        "symbol": ponder.symbol_for(display_name, str(tid)),
+        "pipeline": pipeline_tag or "text-generation",
+        "framework": framework or "huggingface",
+        "license": license_ or "apache-2.0",
+        "owner": owner or creator,
+        "createdAt": created_at * 1000,
+        "version": 1,
+        "description": description,
+        "tags": tags,
+        "ratingAvg": 0.0,
+        "ratingCount": 0,
+        "totalInferences": 0,
+        "totalEarnedEth": 0.0,
+        "pricePerKInputEth": price_in_wei / 1e18 * 1000,
+        "pricePerKOutputEth": price_out_wei / 1e18 * 1000,
+        "subscriptionPerDayEth": sub_day_wei / 1e18,
+        "weeklyRoiPct": 0.0,
+        "weeklyVolumeEth": 0.0,
+        "collaborators": collab_list,
+        "benchmarks": [],
+        "readme": readme,
+        "onchain": True,
+        "indexing": meta_json is None,  # hint to UI: Ponder may still be catching up
+    }
+
+
 @router.get("/platform/models/{model_id}")
 async def get_model(model_id: str) -> dict[str, Any]:
-    # Try on-chain first.
+    # 1. Ponder (fastest, includes aggregated counters).
     row = await ponder.fetch_model(model_id)
     if row:
         tags, collabs = await asyncio_gather_safe(
@@ -464,6 +613,19 @@ async def get_model(model_id: str) -> dict[str, Any]:
             ponder.fetch_collaborators(model_id),
         )
         return ponder.map_model(row, tags=tags or [], collaborators=collabs or [])
+
+    # 2. Chain-direct fallback — handles the window right after mint where
+    #    Ponder hasn't indexed the new token yet. Also pulls IPFS metadata
+    #    for human-friendly name/description/tags. Wrap in a catch-all so a
+    #    transient RPC error never turns a valid request into a 500.
+    try:
+        chain = await _chain_fallback_model(model_id)
+        if chain:
+            return chain
+    except Exception as exc:  # pragma: no cover
+        log.exception("chain fallback crashed for model %s: %s", model_id, exc)
+
+    # 3. Synthetic catalog (demo / empty-chain mode).
     for m in _live_catalog():
         if m["id"] == model_id:
             return m
@@ -562,8 +724,11 @@ async def recent_inferences(
     nodes = _synth_nodes()
     if model_id:
         models = [m for m in models if m["id"] == model_id]
+        # Freshly-minted models (numeric tokenId) won't be in the synthetic
+        # catalog yet — Ponder is still indexing. Return an empty list so the
+        # UI shows an "awaiting first inference" state instead of 404-ing.
         if not models:
-            raise HTTPException(404, "model not found")
+            return {"inferences": []}
     now_ms = int(time.time() * 1000)
     t = _tick()
     bucket = int(t / 3)  # new entries every ~3s

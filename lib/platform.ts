@@ -248,6 +248,11 @@ export function useLive<T>(
   const [error, setError] = useState<string | null>(null);
   const mountedRef = useRef(false);
   const fetcherRef = useRef(fetcher);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Consecutive error count → drives exponential backoff so a persistently
+  // missing resource (e.g. a tokenId that doesn't exist yet, backend restart)
+  // doesn't generate 10 req/min of console spam.
+  const errorStreakRef = useRef(0);
 
   useEffect(() => {
     fetcherRef.current = fetcher;
@@ -259,9 +264,11 @@ export function useLive<T>(
       if (!mountedRef.current) return;
       setData(r);
       setError(null);
+      errorStreakRef.current = 0;
     } catch (e) {
       if (!mountedRef.current) return;
       setError((e as Error).message);
+      errorStreakRef.current += 1;
     } finally {
       if (mountedRef.current) setLoading(false);
     }
@@ -271,14 +278,25 @@ export function useLive<T>(
   useEffect(() => {
     mountedRef.current = true;
     refresh();
-    if (intervalMs <= 0)
-      return () => {
-        mountedRef.current = false;
-      };
-    const id = setInterval(refresh, intervalMs);
+    if (intervalMs <= 0) return () => { mountedRef.current = false; };
+
+    // Self-scheduling loop (not setInterval) so we can extend the delay on
+    // consecutive errors without firing stale callbacks.
+    function schedule() {
+      // Backoff: 1x → 2x → 4x → 8x, capped at 32x. Resets on any success.
+      const mult = Math.min(32, 2 ** Math.max(0, errorStreakRef.current - 1));
+      const delay = intervalMs * mult;
+      timerRef.current = setTimeout(async () => {
+        if (!mountedRef.current) return;
+        await refresh();
+        if (mountedRef.current) schedule();
+      }, delay);
+    }
+    schedule();
+
     return () => {
       mountedRef.current = false;
-      clearInterval(id);
+      if (timerRef.current) clearTimeout(timerRef.current);
     };
   }, [refresh, intervalMs]);
 

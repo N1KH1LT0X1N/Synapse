@@ -2,15 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import {
-  Star,
-  Zap,
-  Lock,
-  Unlock,
-  ChevronRight,
-  Crown,
-  Loader2,
-} from "lucide-react";
+import { Star, Zap, Lock, Unlock, ChevronRight, Crown, Loader2, AlertCircle, RefreshCw } from "lucide-react";
 import { useModel, useLiveInferences, formatRelative } from "@/lib/platform";
 import {
   Panel,
@@ -29,24 +21,78 @@ const COLORS = ["#f107a3", "#7b2ff7", "#ff6b00", "#3b82f6", "#10b981"];
 
 export default function ModelDetail() {
   const params = useParams<{ id: string }>();
-  const { data: model, loading, error } = useModel(params.id);
-  const { data: liveResp } = useLiveInferences(
-    { modelId: params.id, limit: 5 },
-    3000
-  );
+  const { data: model, loading, error, refresh } = useModel(params.id);
+  const { data: liveResp } = useLiveInferences({ modelId: params.id, limit: 5 }, 3000);
   const { address, isConnected } = useWallet();
 
-  if (loading || !model) {
+  // First fetch still in flight — genuine loading state.
+  if (loading && !model && !error) {
     return (
       <div className="flex flex-1 items-center justify-center py-24 text-sm text-white/55">
         <Loader2 className="mr-2 animate-spin" size={16} /> Loading model…
       </div>
     );
   }
-  if (error) {
+
+  // Persistent error with no cached model — show a useful explanation + retry,
+  // instead of an eternal spinner. This happens when the orchestrator is down
+  // or the tokenId genuinely doesn't exist yet (indexing lag).
+  if (!model) {
+    const isNotFound = (error || "").includes("404");
+    const isConnRefused = (error || "").toLowerCase().includes("failed to fetch");
     return (
-      <div className="px-4 py-6 lg:px-6">
-        <Panel className="text-center text-sm text-red-300">{error}</Panel>
+      <div className="mx-auto max-w-2xl px-4 py-12 lg:px-6">
+        <Panel className="text-center">
+          <AlertCircle size={24} className="mx-auto mb-3 text-amber-400" />
+          <h2 className="font-display text-xl font-semibold text-white">
+            {isConnRefused
+              ? "Backend orchestrator is unreachable"
+              : isNotFound
+              ? `Model #${params.id} isn't available yet`
+              : "Couldn't load this model"}
+          </h2>
+          <p className="mx-auto mt-2 max-w-md text-sm text-white/60">
+            {isConnRefused ? (
+              <>
+                The app can't reach the orchestrator at{" "}
+                <code className="rounded bg-white/5 px-1 font-mono text-[11px]">localhost:8000</code>.
+                Start (or restart) the backend:
+                <br />
+                <code className="mt-2 inline-block rounded bg-black/50 px-2 py-1 font-mono text-[11px] text-fuchsia-200">
+                  cd backend && uvicorn orchestrator.main:app --reload --port 8000
+                </code>
+              </>
+            ) : isNotFound ? (
+              <>
+                This usually means the Ponder indexer is still catching up after your mint
+                (takes ~10-30s on Sepolia). The backend will read directly from the ModelNFT
+                contract as soon as the orchestrator is restarted to pick up the latest fix.
+              </>
+            ) : (
+              <>Error: {error}</>
+            )}
+          </p>
+          <div className="mt-5 flex items-center justify-center gap-2">
+            <button
+              onClick={() => refresh()}
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 py-2 text-xs uppercase tracking-wider text-white hover:bg-white/[0.1]"
+            >
+              <RefreshCw size={12} /> Retry now
+            </button>
+            <Link
+              href="/browse"
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-xs uppercase tracking-wider text-white/75 hover:bg-white/5"
+            >
+              Back to browse
+            </Link>
+          </div>
+          {error ? (
+            <details className="mx-auto mt-4 max-w-md text-left text-[11px] text-white/40">
+              <summary className="cursor-pointer hover:text-white/60">Technical detail</summary>
+              <pre className="mt-1 overflow-x-auto font-mono">{error}</pre>
+            </details>
+          ) : null}
+        </Panel>
       </div>
     );
   }
