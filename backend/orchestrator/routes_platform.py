@@ -17,13 +17,29 @@ import random
 import time
 from typing import Any
 
+import asyncio
+
 import anyio
 from fastapi import APIRouter, HTTPException, Query
 
 from ..shared.chain import compute_registry, modelnft
+from . import ponder_client as ponder
 
 router = APIRouter()
 log = logging.getLogger("synapse.orchestrator.platform")
+
+
+async def asyncio_gather_safe(*coros):
+    """Like asyncio.gather but returns None for any coroutine that raised."""
+    results = await asyncio.gather(*coros, return_exceptions=True)
+    out = []
+    for r in results:
+        if isinstance(r, Exception):
+            log.debug("gather: %s", r)
+            out.append(None)
+        else:
+            out.append(r)
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -333,27 +349,71 @@ def _synth_nodes() -> list[dict[str, Any]]:
 
 @router.get("/platform/stats")
 async def stats() -> dict[str, Any]:
-    models = _live_catalog()
-    nodes = _synth_nodes()
-    total_inf = sum(m["totalInferences"] for m in models)
-    total_earned = sum(m["totalEarnedEth"] for m in models)
-    onchain_count = await _onchain_model_count()
-    onchain_nodes = await _onchain_nodes()
-    online_synth = sum(1 for n in nodes if n["status"] == "online")
+    """Platform-wide counters. Ponder first; synthetic fallback keeps UI alive."""
+    synth_models = _live_catalog()
+    synth_nodes = _synth_nodes()
+
+    # Pull live aggregates from Ponder (indexer of Sepolia events).
+    ponder_models, ponder_nodes, ponder_infs = await asyncio_gather_safe(
+        ponder.fetch_models(limit=256),
+        ponder.fetch_nodes(limit=128),
+        ponder.fetch_recent_inferences(limit=1),
+    )
+    onchain_model_count = len(ponder_models) if ponder_models is not None else 0
+    onchain_node_count = len(ponder_nodes) if ponder_nodes is not None else 0
+    online_onchain = sum(1 for n in (ponder_nodes or []) if n.get("active"))
+    total_inf_onchain = sum(int(m.get("totalInferences") or 0) for m in (ponder_models or []))
+    total_earned_onchain = sum(ponder.wei_to_eth(m.get("totalRevenue")) for m in (ponder_models or []))
+
+    # Prefer on-chain counters when they're non-zero; else show synthetic.
+    total_inf = total_inf_onchain or sum(m["totalInferences"] for m in synth_models)
+    total_earned = total_earned_onchain or sum(m["totalEarnedEth"] for m in synth_models)
+    online_synth = sum(1 for n in synth_nodes if n["status"] == "online")
+
     return {
-        "models": len(models),
-        "onchainModels": onchain_count,
+        "models": max(onchain_model_count, len(synth_models)),
+        "onchainModels": onchain_model_count,
         "inferences": total_inf,
         "inferencesPerMinute": int(
-            sum(0.15 + _pseudo(int(m["id"]), 11) * 0.35 for m in models) * 60
+            sum(0.15 + _pseudo(int(m["id"]), 11) * 0.35 for m in synth_models) * 60
         ),
-        "nodes": max(len(nodes), len(onchain_nodes)),
-        "onlineNodes": max(online_synth, len(onchain_nodes)),
-        "onchainNodes": len(onchain_nodes),
+        "nodes": max(onchain_node_count, len(synth_nodes)),
+        "onlineNodes": max(online_onchain, online_synth) if onchain_node_count else online_synth,
+        "onchainNodes": onchain_node_count,
         "totalEarnedEth": round(total_earned * 1000) / 1000,
         "uptimeSeconds": int(_tick()),
         "chainId": 11155111,
     }
+
+
+def _sort_models(models: list[dict[str, Any]], sort: str) -> None:
+    if sort == "newest":
+        models.sort(key=lambda m: m["createdAt"], reverse=True)
+    elif sort == "rated":
+        models.sort(key=lambda m: m["ratingAvg"], reverse=True)
+    elif sort == "cheapest":
+        models.sort(key=lambda m: m["pricePerKOutputEth"])
+    else:
+        models.sort(key=lambda m: m["totalInferences"], reverse=True)
+
+
+async def _ponder_models_enriched(
+    pipeline: str | None, owner: str | None, limit: int = 128
+) -> list[dict[str, Any]]:
+    """Fetch Ponder models + per-model tags, mapped to PlatformModel shape."""
+    rows = await ponder.fetch_models(limit=limit, pipeline=pipeline, owner=owner)
+    if not rows:
+        return []
+    # Parallel tag fetches (bounded by `limit`).
+    tag_lists = await asyncio.gather(
+        *[ponder.fetch_model_tags(r["id"]) for r in rows],
+        return_exceptions=True,
+    )
+    out: list[dict[str, Any]] = []
+    for r, tags in zip(rows, tag_lists):
+        t = tags if isinstance(tags, list) else []
+        out.append(ponder.map_model(r, tags=t))
+    return out
 
 
 @router.get("/platform/models")
@@ -365,33 +425,40 @@ async def list_models(
     sort: str = Query(default="popular"),
     limit: int = Query(default=64, ge=1, le=256),
 ) -> dict[str, Any]:
-    models = _live_catalog()
-    if pipeline:
-        models = [m for m in models if m["pipeline"] == pipeline]
+    # Prefer on-chain (Ponder) models. If none exist yet, fall back to synthetic.
+    onchain = await _ponder_models_enriched(pipeline, owner, limit=256)
+    if onchain:
+        models = onchain
+    else:
+        models = _live_catalog()
+        if pipeline:
+            models = [m for m in models if m["pipeline"] == pipeline]
+        if owner:
+            models = [m for m in models if m["owner"].lower() == owner.lower()]
+
     if license_:
         models = [m for m in models if m["license"] == license_]
-    if owner:
-        models = [m for m in models if m["owner"].lower() == owner.lower()]
     if q:
         needle = q.lower()
         models = [
             m
             for m in models
-            if needle in m["name"].lower() or needle in m["description"].lower()
+            if needle in m["name"].lower() or needle in (m.get("description") or "").lower()
         ]
-    if sort == "newest":
-        models.sort(key=lambda m: m["createdAt"], reverse=True)
-    elif sort == "rated":
-        models.sort(key=lambda m: m["ratingAvg"], reverse=True)
-    elif sort == "cheapest":
-        models.sort(key=lambda m: m["pricePerKOutputEth"])
-    else:
-        models.sort(key=lambda m: m["totalInferences"], reverse=True)
+    _sort_models(models, sort)
     return {"models": models[:limit]}
 
 
 @router.get("/platform/models/{model_id}")
 async def get_model(model_id: str) -> dict[str, Any]:
+    # Try on-chain first.
+    row = await ponder.fetch_model(model_id)
+    if row:
+        tags, collabs = await asyncio_gather_safe(
+            ponder.fetch_model_tags(model_id),
+            ponder.fetch_collaborators(model_id),
+        )
+        return ponder.map_model(row, tags=tags or [], collaborators=collabs or [])
     for m in _live_catalog():
         if m["id"] == model_id:
             return m
@@ -400,21 +467,29 @@ async def get_model(model_id: str) -> dict[str, Any]:
 
 @router.get("/platform/nodes")
 async def list_nodes() -> dict[str, Any]:
-    onchain = await _onchain_nodes()
+    ponder_rows = await ponder.fetch_nodes(limit=64)
+    onchain_mapped = [ponder.map_node(n) for n in ponder_rows] if ponder_rows else []
+    # Also consult the contract direct (covers nodes that Ponder hasn't caught up to).
+    onchain_direct = await _onchain_nodes()
     synth = _synth_nodes()
-    # Merge: prefer on-chain if same address
-    by_addr = {n["address"].lower(): n for n in synth}
-    for n in onchain:
-        existing = by_addr.get(n["address"].lower(), {})
+
+    by_addr: dict[str, dict[str, Any]] = {n["address"].lower(): n for n in synth}
+    for n in onchain_direct + onchain_mapped:
+        key = n["address"].lower()
+        existing = by_addr.get(key, {})
         merged = {**existing, **n}
-        # Synth provides richer UI fields; only overwrite what chain confirms.
         merged.setdefault("uptimePct", existing.get("uptimePct", 99.0))
         merged.setdefault("earnedEth", existing.get("earnedEth", 0.0))
         merged.setdefault(
             "pipelines",
             existing.get("pipelines", ["text-generation", "summarization"]),
         )
-        by_addr[n["address"].lower()] = merged
+        by_addr[key] = merged
+    # If any node is on-chain, prioritise those over synthetic ones.
+    onchain_keys = {n["address"].lower() for n in onchain_mapped + onchain_direct}
+    if onchain_keys:
+        return {"nodes": [by_addr[k] for k in onchain_keys if k in by_addr] +
+                         [v for k, v in by_addr.items() if k not in onchain_keys][:3]}
     return {"nodes": list(by_addr.values())}
 
 
@@ -456,6 +531,28 @@ async def recent_inferences(
     model_id: str | None = Query(default=None, alias="modelId"),
     address: str | None = Query(default=None),
 ) -> dict[str, Any]:
+    # Prefer on-chain inferences from Ponder.
+    onchain = await ponder.fetch_recent_inferences(
+        limit=limit, user=address, model_id=model_id
+    )
+    if onchain:
+        # Lookup model names in parallel.
+        unique_ids = list({r["modelId"] for r in onchain})
+        name_lookups = await asyncio.gather(
+            *[ponder.fetch_model(mid) for mid in unique_ids],
+            return_exceptions=True,
+        )
+        name_by_id: dict[str, str] = {}
+        for mid, m in zip(unique_ids, name_lookups):
+            if isinstance(m, dict) and m:
+                name_by_id[mid] = f"model-{mid}"
+        return {
+            "inferences": [
+                ponder.map_inference(r, model_name=name_by_id.get(r["modelId"]))
+                for r in onchain
+            ]
+        }
+
     models = _live_catalog()
     nodes = _synth_nodes()
     if model_id:
@@ -535,18 +632,78 @@ def _badges(address: str) -> list[dict[str, Any]]:
     return out
 
 
+def _events_to_heatmap(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Bucket Ponder userEvents into a 365-day heatmap."""
+    today = int(time.time())
+    counts: dict[str, int] = {}
+    for e in events:
+        ts = int(e.get("timestamp") or 0)
+        if ts <= 0:
+            continue
+        day = time.strftime("%Y-%m-%d", time.gmtime(ts))
+        counts[day] = counts.get(day, 0) + 1
+    out: list[dict[str, Any]] = []
+    for i in range(364, -1, -1):
+        d = time.strftime("%Y-%m-%d", time.gmtime(today - i * 86400))
+        out.append({"date": d, "count": counts.get(d, 0)})
+    return out
+
+
+_BADGE_KIND_LABELS = {
+    "FIRST_MODEL": "First Mint",
+    "TEN_MODELS": "10 Models",
+    "HUNDRED_INFERENCES": "100 Inferences",
+    "TOP_CREATOR": "Top Creator",
+    "NODE_OPERATOR": "Node Operator",
+    "EARLY_ADOPTER": "Early Adopter",
+    "SUBSCRIBER": "Subscriber",
+}
+
+
+def _ponder_badges_to_ui(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for r in rows:
+        kind = r.get("kind") or ""
+        ts = int(r.get("awardedAt") or 0)
+        out.append({
+            "kind": kind.lower().replace("_", "-"),
+            "label": _BADGE_KIND_LABELS.get(kind, kind.replace("_", " ").title()),
+            "earnedOn": time.strftime("%Y-%m-%d", time.gmtime(ts)) if ts else "",
+        })
+    return out
+
+
 @router.get("/platform/profile/{address}")
 async def profile(address: str) -> dict[str, Any]:
     if not (address.startswith("0x") and len(address) == 42):
         raise HTTPException(400, "invalid address")
     seed = _address_seed(address)
-    models = _live_catalog()
-    # Deterministically pick ~1/4 of catalog as owned by this address.
-    owned = [m for i, m in enumerate(models) if (i + seed) % 4 == 0][:4]
+
+    # Real on-chain data from Ponder (owned models + badges + activity).
+    owned_rows, badge_rows, events = await asyncio_gather_safe(
+        ponder.fetch_models(limit=32, owner=address),
+        ponder.fetch_user_badges(address),
+        ponder.fetch_user_events(address, limit=365),
+    )
+
+    if owned_rows:
+        owned = [ponder.map_model(r) for r in owned_rows][:8]
+    else:
+        models = _live_catalog()
+        owned = [m for i, m in enumerate(models) if (i + seed) % 4 == 0][:4]
+
+    if badge_rows:
+        badges = _ponder_badges_to_ui(badge_rows)
+    else:
+        badges = _badges(address)
+
+    if events:
+        heatmap = _events_to_heatmap(events)
+    else:
+        heatmap = _activity_heatmap(address)
+
     total_inf = sum(m["totalInferences"] for m in owned)
     total_earn = sum(m["totalEarnedEth"] for m in owned)
-    heatmap = _activity_heatmap(address)
-    badges = _badges(address)
     return {
         "address": address,
         "joinedAt": int(time.time() - seed % 10000 * 86400),
@@ -557,6 +714,7 @@ async def profile(address: str) -> dict[str, Any]:
         "badges": badges,
         "followers": 3 + seed % 400,
         "following": 1 + seed % 80,
+        "onchain": bool(owned_rows or badge_rows),
     }
 
 
@@ -565,8 +723,20 @@ async def dashboard(address: str) -> dict[str, Any]:
     if not (address.startswith("0x") and len(address) == 42):
         raise HTTPException(400, "invalid address")
     seed = _address_seed(address)
-    all_models = _live_catalog()
-    my_models = [m for i, m in enumerate(all_models) if (i + seed) % 4 == 0][:3]
+
+    # Prefer on-chain owned models.
+    owned_rows = await ponder.fetch_models(limit=16, owner=address)
+    onchain_list = [ponder.map_model(r) for r in owned_rows] if owned_rows else []
+
+    # Also pull the full catalog for top/all-models display (real if present).
+    all_onchain_rows = await ponder.fetch_models(limit=256)
+    all_onchain = [ponder.map_model(r) for r in all_onchain_rows] if all_onchain_rows else []
+    all_models = all_onchain if all_onchain else _live_catalog()
+
+    if onchain_list:
+        my_models = onchain_list[:6]
+    else:
+        my_models = [m for i, m in enumerate(all_models) if (i + seed) % 4 == 0][:3]
     if not my_models:
         my_models = all_models[:2]
     my_earned = sum(m["totalEarnedEth"] for m in my_models)

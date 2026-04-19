@@ -14,7 +14,10 @@ import {
   Settings as SettingsIcon,
   Server,
   Cpu,
-  PlusCircle
+  PlusCircle,
+  Swords,
+  Dna,
+  Pickaxe
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Logo } from "@/components/Logo";
@@ -54,6 +57,14 @@ const groups: NavGroup[] = [
       { label: "Nodes", href: "/nodes", icon: Server },
       { label: "My Node", href: "/nodes/me", icon: Cpu },
       { label: "Register Node", href: "/nodes/register", icon: PlusCircle }
+    ]
+  },
+  {
+    label: "Arcade",
+    items: [
+      { label: "Battle Arena", href: "/arena", icon: Swords },
+      { label: "Neural DNA", href: "/dna", icon: Dna },
+      { label: "Proof Mining", href: "/mine", icon: Pickaxe }
     ]
   }
 ];
