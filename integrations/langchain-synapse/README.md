@@ -7,10 +7,21 @@ any chain, agent, or RAG pipeline.
 
 ## Install
 
+From PyPI:
+
+```bash
+pip install synapse-langchain
+```
+
+From source:
+
 ```bash
 cd integrations/langchain-synapse
 pip install -e .
 ```
+
+> Distribution name on PyPI is `synapse-langchain`; the Python import name is
+> `langchain_synapse` (unchanged).
 
 ## Use
 

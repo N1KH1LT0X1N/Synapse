@@ -3,13 +3,37 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "langchain-synapse"
+name = "synapse-langchain"
 version = "0.1.0"
-description = "Dead-simple LangChain integration for the Synapse decentralized inference network."
+description = "LangChain integration for the Synapse decentralized AI model marketplace. Wraps the Synapse orchestrator's /api/infer endpoint as a standard LangChain LLM."
 readme = "README.md"
 requires-python = ">=3.10"
-authors = [{ name = "Synapse" }]
+authors = [{ name = "gitgonewild" }]
 license = { text = "MIT" }
+keywords = [
+    "langchain",
+    "synapse",
+    "decentralized-ai",
+    "ai-marketplace",
+    "ethereum",
+    "web3",
+    "llm",
+    "inference",
+    "huggingface",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
 dependencies = [
     "langchain-core>=0.3.0",
     "requests>=2.31",
@@ -18,6 +42,12 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["langchain>=0.3.0"]
+
+[project.urls]
+Homepage = "https://github.com/N1KH1LT0X1N/Synapse"
+Repository = "https://github.com/N1KH1LT0X1N/Synapse"
+Issues = "https://github.com/N1KH1LT0X1N/Synapse/issues"
+Documentation = "https://github.com/N1KH1LT0X1N/Synapse/tree/main/integrations/langchain-synapse#readme"
 
 [tool.setuptools.packages.find]
 include = ["langchain_synapse*"]
