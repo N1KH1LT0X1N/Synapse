@@ -34,7 +34,7 @@
     "chai": "^4.5.0",
     "dotenv": "^17.4.2",
     "fast-check": "^3.23.1",
-    "hardhat": "^2.22.17",
+    "hardhat": "^3.4.0",
     "hardhat-contract-sizer": "^2.10.0",
     "hardhat-deploy": "^0.12.4",
     "hardhat-deploy-ethers": "^0.4.2",
