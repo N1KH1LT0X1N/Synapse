@@ -15,7 +15,7 @@
     "@lit-protocol/constants": "^7.1.0",
     "@lit-protocol/encryption": "^7.1.0",
     "@lit-protocol/lit-node-client": "^7.1.0",
-    "dotenv": "^16.4.5",
+    "dotenv": "^17.4.2",
     "ethers": "^6.13.2",
     "express": "^4.21.1"
   },
