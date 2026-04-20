@@ -12,6 +12,7 @@ Synapse is a full-stack on-chain model marketplace on Ethereum Sepolia. Model cr
 ![ipfs](https://img.shields.io/badge/storage-IPFS%20(Pinata%20v3)-purple)
 ![next](https://img.shields.io/badge/next.js-15.0.3-black)
 ![react](https://img.shields.io/badge/react-19-61dafb)
+[![PyPI - synapse-langchain](https://img.shields.io/pypi/v/synapse-langchain?label=pypi%3A%20synapse-langchain&color=3775a9)](https://pypi.org/project/synapse-langchain/)
 
 ## The Problem
 
@@ -611,6 +612,8 @@ synergy-ggw/
 ├── services/
 │   └── lit-agent/                      — Lit sidecar (Express + Lit v7)
 │       └── src/server.ts               — /encrypt · /decrypt · /health
+├── integrations/
+│   └── langchain-synapse/               — LangChain LLM wrapper (PyPI: synapse-langchain)
 ├── scripts/
 │   ├── dev-up.ps1 · dev-up.sh          — local orchestration
 │   ├── sync-env.ts                     — writes addresses into every .env after deploy
@@ -1050,9 +1053,18 @@ All orchestrator routes are mounted under `/api`. Node routes are mounted under 
 
 ---
 
+## Contributors
+
+- [**darved2305**](https://github.com/darved2305) — Darshan Ved
+- [**HetanshWaghela**](https://github.com/HetanshWaghela) — Hetansh Waghela
+- [**N1KH1LT0X1N**](https://github.com/N1KH1LT0X1N) — Nikhil Pravin Pise
+- [**VrajVed**](https://github.com/VrajVed) — HotPlate
+
+---
+
 ## License
 
-MIT. See `LICENSE` (to be added before public release) — currently the repo ships without a license file and copyright defaults apply.
+MIT. See [`LICENSE`](./LICENSE).
 
 ---
 

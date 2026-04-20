@@ -1,4 +1,8 @@
-# langchain-synapse
+# synapse-langchain
+
+[![PyPI version](https://img.shields.io/pypi/v/synapse-langchain?color=3775a9)](https://pypi.org/project/synapse-langchain/)
+[![Python versions](https://img.shields.io/pypi/pyversions/synapse-langchain)](https://pypi.org/project/synapse-langchain/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-black)](../../LICENSE)
 
 Dead-simple [LangChain](https://python.langchain.com) integration for the
 **Synapse** decentralized inference network. Wraps the orchestrator's
