@@ -15,7 +15,7 @@ pyyaml==6.0.2
 # own eth-account requirement. 4.4.0 is the latest as of 2026-04 and works cleanly.
 siwe==4.4.0
 # Testing (kept in requirements.txt so CI mirrors dev; trim for prod if you must)
-pytest==8.3.3
+pytest==9.0.3
 pytest-asyncio==0.24.0
 respx==0.21.1
 # Torch from the CPU mirror (cross-platform). --extra-index-url = fallback, not override.
