@@ -1062,15 +1062,6 @@ All orchestrator routes are mounted under `/api`. Node routes are mounted under 
 
 ---
 
-## Contributors
-
-- [**darved2305**](https://github.com/darved2305) — Darshan Ved
-- [**HetanshWaghela**](https://github.com/HetanshWaghela) — Hetansh Waghela
-- [**N1KH1LT0X1N**](https://github.com/N1KH1LT0X1N) — Nikhil Pravin Pise
-- [**VrajVed**](https://github.com/VrajVed) — HotPlate
-
----
-
 ## License
 
 MIT. See [`LICENSE`](./LICENSE).
