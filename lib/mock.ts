@@ -329,7 +329,13 @@ export function activityHeatmap(
     d.setDate(d.getDate() - i);
     const r = pseudo(seed, i);
     const count =
-      r > 0.7 ? Math.floor(r * 10) : r > 0.4 ? Math.floor(r * 4) : 0;
+      r > 0.85
+        ? 8 + Math.floor(r * 5)
+        : r > 0.6
+          ? 4 + Math.floor(r * 4)
+          : r > 0.3
+            ? 2 + Math.floor(r * 3)
+            : 1 + Math.floor(r * 2);
     out.push({ date: d.toISOString().slice(0, 10), count });
   }
   return out;

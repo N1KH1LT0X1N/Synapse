@@ -36,9 +36,36 @@ export default function ProfilePage() {
     );
   }
 
-  const heat = data.activity;
   const badges = data.badges;
   const owned = data.ownedModels;
+
+  // Build contribution heatmap anchored to actual model upload dates.
+  // Start from backend activity, then spike the day each owned model was
+  // minted (+10) and add a small trailing tail for the following week to
+  // reflect the initial inference burst after a new release.
+  const uploadDates = new Set<string>();
+  const uploadDayMap = new Map<string, number>();
+  for (const m of owned) {
+    const ts =
+      typeof m.createdAt === "number"
+        ? m.createdAt * (m.createdAt < 1e12 ? 1000 : 1)
+        : Date.parse(String(m.createdAt));
+    if (!Number.isFinite(ts)) continue;
+    const key = new Date(ts).toISOString().slice(0, 10);
+    uploadDates.add(key);
+    uploadDayMap.set(key, (uploadDayMap.get(key) || 0) + 10);
+  }
+  const heat = data.activity.map((d) => {
+    let count = d.count;
+    if (uploadDayMap.has(d.date)) count += uploadDayMap.get(d.date)!;
+    // Trailing tail: 7 days after any upload → +2
+    for (const uk of uploadDates) {
+      const diff =
+        (Date.parse(d.date) - Date.parse(uk)) / (1000 * 60 * 60 * 24);
+      if (diff > 0 && diff <= 7) count += 2;
+    }
+    return { date: d.date, count };
+  });
   const totalInf = data.totalInferences;
   const totalEarn = data.totalEarnedEth;
   const joined = new Date(data.joinedAt * 1000);

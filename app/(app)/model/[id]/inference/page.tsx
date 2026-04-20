@@ -133,7 +133,22 @@ function Inner({ modelId }: { modelId: string }) {
     try {
       // 1. Open session on-chain ------------------------------------------
       setStep("purchasing");
-      const escrow = hasSub ? 0n : quoteWei ?? 0n;
+      // Re-read the quote at click time so we never send value=0 on a stale
+      // null from a racey page-mount effect. MP_Underpaid reverts burn ~30k
+      // gas and produce the generic "tx reverted" the user saw before.
+      let escrow: bigint;
+      if (hasSub) {
+        escrow = 0n;
+      } else {
+        const fresh = await readQuote(BigInt(model.id), maxTokens);
+        if (fresh == null || fresh === 0n) {
+          throw new Error(
+            "Could not fetch the marketplace quote — model may not be listed yet or RPC is unreachable. Wait a few seconds and retry."
+          );
+        }
+        setQuoteWei(fresh);
+        escrow = fresh;
+      }
       const fromBlock = await publicClient.getBlockNumber();
       let txHash;
       if (!hasSub && paySource === "wallet") {
@@ -250,7 +265,10 @@ function Inner({ modelId }: { modelId: string }) {
     step === "mining" ||
     step === "running" ||
     step === "settling" ||
-    !prompt.trim();
+    !prompt.trim() ||
+    // Non-subscribers can't click Run until the on-chain quote has
+    // resolved — otherwise we'd send value=0 and hit MP_Underpaid.
+    (!hasSub && quoteWei == null);
 
   // Friendlier error explanations for common failure classes.
   // Suppress the red panel entirely when a successful result is already on

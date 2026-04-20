@@ -125,8 +125,8 @@ function main(): void {
     }
   }
 
-  // (b) Frontend (@se-2/nextjs)
-  upsertEnv(path.join(REPO_ROOT, "packages/nextjs/.env.local"), {
+  // (b) Frontend — Next.js app lives at repo root, reads `.env.local`.
+  upsertEnv(path.join(REPO_ROOT, ".env.local"), {
     NEXT_PUBLIC_MODEL_NFT_ADDRESS: addrs.ModelNFT,
     NEXT_PUBLIC_MARKETPLACE_ADDRESS: addrs.Marketplace,
     NEXT_PUBLIC_USER_WALLET_ADDRESS: addrs.UserWallet,
@@ -135,8 +135,8 @@ function main(): void {
     NEXT_PUBLIC_BADGE_SBT_ADDRESS: addrs.BadgeSBT,
   });
 
-  // (c) Ponder
-  upsertEnv(path.join(REPO_ROOT, "packages/ponder/.env.local"), {
+  // (c) Ponder — reads `.env` (not `.env.local`) at runtime.
+  upsertEnv(path.join(REPO_ROOT, "packages/ponder/.env"), {
     MODEL_NFT_ADDRESS: addrs.ModelNFT,
     MARKETPLACE_ADDRESS: addrs.Marketplace,
     USER_WALLET_ADDRESS: addrs.UserWallet,

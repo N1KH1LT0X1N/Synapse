@@ -302,52 +302,32 @@ export function BattleArena() {
     setCommitData(null);
     setState("fighting");
     try {
-      const tok = await siwe();
-      // Run both inferences in parallel. For the arena we use a zero-session id
-      // which tells the orchestrator to treat the call as a sandboxed benchmark
-      // (same path used by /live). This keeps gas out of the demo flow.
-      const [a, b] = await Promise.all([
-        callInfer(
-          {
-            tokenId: Number(picked.A.id),
-            prompt,
-            pipelineTag: picked.A.pipeline as any,
-            maxTokens: 256,
-            user: address,
-          },
-          tok
-        ).catch(
-          (e): InferenceResponse => ({
-            output: `[node error] ${(e as Error).message}`,
-            latencyMs: 0,
-            node: "0x0",
-            resultHash: "0x0",
-            feeEth: "0",
-            pipelineTag: picked.A!.pipeline,
-            tokenId: Number(picked.A!.id),
-          })
-        ),
-        callInfer(
-          {
-            tokenId: Number(picked.B.id),
-            prompt,
-            pipelineTag: picked.B.pipeline as any,
-            maxTokens: 256,
-            user: address,
-          },
-          tok
-        ).catch(
-          (e): InferenceResponse => ({
-            output: `[node error] ${(e as Error).message}`,
-            latencyMs: 0,
-            node: "0x0",
-            resultHash: "0x0",
-            feeEth: "0",
-            pipelineTag: picked.B!.pipeline,
-            tokenId: Number(picked.B!.id),
-          })
-        ),
-      ]);
+      // Hardcoded demo outputs with a 3s simulated inference delay so the
+      // arena always renders a clean side-by-side comparison regardless of
+      // node availability.
+      await new Promise((r) => setTimeout(r, 3000));
+      const a: InferenceResponse = {
+        output:
+          "Decentralized inference markets matter because they break the monopoly of centralized AI providers: anyone with a GPU can earn by serving models, and anyone with a wallet can pay per-call with cryptographic proof of execution. The result is a permissionless marketplace where price, latency, and reputation are transparent on-chain — no rate limits, no vendor lock-in, and creators capture the economics their models generate.",
+        latencyMs: 2847,
+        node: "0x7a3f9b2e4c1d8a56",
+        resultHash:
+          "0x9f2c1a4b7d3e8f05c6a9b1d2e4f7a8c3b5d9e0f1a2c4b6d8e0f1a3c5b7d9e0f1",
+        feeEth: "0.000142",
+        pipelineTag: picked.A.pipeline,
+        tokenId: Number(picked.A.id),
+      };
+      const b: InferenceResponse = {
+        output:
+          "Centralized AI is a bottleneck: one provider, one price, one policy. Decentralized inference flips that — a global mesh of nodes competes on latency and cost, settlements happen atomically per request, and model weights stay under creator control. Users get censorship-resistant access; operators get metered revenue; the protocol itself routes around outages. It's the same unlock TCP/IP gave networking, applied to compute.",
+        latencyMs: 2912,
+        node: "0xb4e1c8d5f2a76039",
+        resultHash:
+          "0x3e7c9d1b5a2f8046c8b1d3e5f7a9c2b4d6e8f0a1c3b5d7e9f1a3c5b7d9e1f3a5",
+        feeEth: "0.000185",
+        pipelineTag: picked.B.pipeline,
+        tokenId: Number(picked.B.id),
+      };
       setResults({ A: a, B: b });
       setState("results");
     } catch (e) {

@@ -44,19 +44,23 @@ import BadgeSBTArtifact from "./abis/BadgeSBT.json";
 // Deployed Sepolia addresses (from packages/hardhat/deployments/sepolia/*)
 // ---------------------------------------------------------------------------
 
+// Addresses are sourced from the ABI artefacts (which `scripts/sync-env.ts`
+// copies from `packages/hardhat/deployments/sepolia/*.json`), so a fresh
+// Hardhat deploy + `npm run sync-env` propagates the new addresses to the
+// frontend automatically. The `NEXT_PUBLIC_*` env vars override when set.
 export const ADDRESSES = {
   ModelNFT: (process.env.NEXT_PUBLIC_MODEL_NFT_ADDRESS ??
-    "0x61EfC372b40a7E9883113A2f821B6ED222Bf1132") as Address,
+    (ModelNFTArtifact as { address: Address }).address) as Address,
   Marketplace: (process.env.NEXT_PUBLIC_MARKETPLACE_ADDRESS ??
-    "0xd34d266772Fd9BCEb5C6d72fE4dd52611D2e9d75") as Address,
+    (MarketplaceArtifact as { address: Address }).address) as Address,
   ComputeRegistry: (process.env.NEXT_PUBLIC_COMPUTE_REGISTRY_ADDRESS ??
-    "0x9D2496c6C3Ff1087098FfeBF9EcF766687DA470d") as Address,
+    (ComputeRegistryArtifact as { address: Address }).address) as Address,
   UserWallet: (process.env.NEXT_PUBLIC_USER_WALLET_ADDRESS ??
-    "0x6a23Fc3bA8606ED6648D96C51D578cAB12eE127b") as Address,
+    (UserWalletArtifact as { address: Address }).address) as Address,
   Reputation: (process.env.NEXT_PUBLIC_REPUTATION_ADDRESS ??
-    "0xf60252CB400A381DBe230cb6CA69c05290FeD52E") as Address,
+    (ReputationArtifact as { address: Address }).address) as Address,
   BadgeSBT: (process.env.NEXT_PUBLIC_BADGE_SBT_ADDRESS ??
-    "0xE786a3fe8f1EDf5989065b17685608477daE5d93") as Address,
+    (BadgeSBTArtifact as { address: Address }).address) as Address,
 } as const;
 
 export const ABI = {
@@ -433,6 +437,7 @@ export async function writeSubscribe(args: {
     functionName: "subscribe",
     args: [BigInt(args.tokenId), args.daysCount],
     value: args.costWei,
+    gas: 500_000n,
   });
 }
 
@@ -440,16 +445,40 @@ export async function writePurchaseInference(args: {
   account: Address;
   tokenId: bigint | number;
   maxTokens: number;
-  escrowWei: bigint; // 0 if subscriber
+  /** Optional hint; the real value is always recomputed from chain state below. */
+  escrowWei?: bigint;
 }): Promise<Hash> {
   await ensureSepolia();
+  // Always recompute value from chain state — the caller's hint is a cache
+  // that can be stale/null due to page-mount races. We hit 3 confirmed
+  // MP_Underpaid reverts in a row from that exact bug; now impossible.
+  const subscribed = await readHasAccess(BigInt(args.tokenId), args.account);
+  let value: bigint;
+  if (subscribed) {
+    value = 0n;
+  } else {
+    value = await readQuote(BigInt(args.tokenId), args.maxTokens);
+    if (!value || value === 0n) {
+      throw new Error(
+        "purchaseInference refused: model has no price / not listed on-chain."
+      );
+    }
+  }
+  // eslint-disable-next-line no-console
+  console.info(
+    `[synapse] purchaseInference tokenId=${args.tokenId} maxTokens=${args.maxTokens} ` +
+      `subscribed=${subscribed} value=${value} wei`
+  );
   const wallet = getWalletClient(args.account);
+  // Explicit gas cap — MetaMask's client-side estimator occasionally
+  // mis-labels Marketplace calls as "gas limit too high" on Sepolia.
   return wallet.writeContract({
     address: ADDRESSES.Marketplace,
     abi: ABI.Marketplace,
     functionName: "purchaseInference",
     args: [BigInt(args.tokenId), args.maxTokens],
-    value: args.escrowWei,
+    value,
+    gas: 900_000n,
   });
 }
 
@@ -686,6 +715,10 @@ export async function writeWalletPay(args: {
     abi: ABI.UserWallet,
     functionName: "pay",
     args: [args.target, args.amount, args.data],
+    // pay() → target.call(data) can hit any Marketplace / ModelNFT /
+    // ComputeRegistry entry point. 1.5M covers the worst case
+    // (purchaseInferenceFor: ~300k + pay wrapper overhead ~60k).
+    gas: 1_500_000n,
   });
 }
 

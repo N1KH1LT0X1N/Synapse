@@ -392,6 +392,17 @@ async function main(): Promise<void> {
     minted.push({ tokenId, model: m });
   }
 
+  // Fast-path: skip the expensive inference + rating loops for demo builds
+  // where you only care that browse/mine/compare pages have content. Each
+  // inference is 2 chain txs (purchaseInference + settleInference) + an
+  // orchestrator round-trip, so 12 inferences ≈ 8 minutes on Sepolia.
+  if (process.env.SEED_SKIP_INFER === "1") {
+    console.log(
+      `\n[seed] SEED_SKIP_INFER=1 — stopping after mint+list. ${minted.length} models live.`
+    );
+    return;
+  }
+
   // -------- INFERENCE (as buyer) --------
   const buyerMarketplace = new ethers.Contract(
     marketplaceDep.address,
