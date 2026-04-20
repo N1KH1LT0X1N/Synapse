@@ -619,11 +619,8 @@ synergy-ggw/
 │   ├── seed.ts                         — mints demo models + subscriptions
 │   ├── reclaim-stuck-sessions.ts       — calls Marketplace.reclaimExpiredSession
 │   └── e2e-one.ts · e2e_real_upload.py — end-to-end smoke tests
-├── src/                                — Legacy Vite entrypoint (index.tsx, App.tsx)
-├── index.html                          — Vite entry (legacy `npm run dev:vite`)
 ├── next.config.mjs · tailwind.config.ts · postcss.config.mjs
-├── vite.config.ts · tsconfig.vite.json
-├── tsconfig.json · tsconfig.node.json
+├── tsconfig.json
 ├── package.json                        — root workspace
 ├── CHANGES.md · HANDOVER.md · HANDOVER_Backend.md
 ├── HANDOVER_MultiLaptop.md · HANDOVER_ProviderNetwork.md
@@ -765,9 +762,7 @@ On Windows there is a one-shot PowerShell harness:
 ### Run Frontend
 
 ```bash
-npm run dev           # next dev -p 3000 (canonical app)
-# or
-npm run dev:vite      # legacy vite landing (src/App.tsx)
+npm run dev           # next dev -p 3000
 ```
 
 Open `http://localhost:3000`.
