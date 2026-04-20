@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@lit-protocol/auth-helpers": "^7.1.0",
-    "@lit-protocol/constants": "^7.1.0",
+    "@lit-protocol/constants": "^9.0.1",
     "@lit-protocol/encryption": "^7.1.0",
     "@lit-protocol/lit-node-client": "^7.1.0",
     "dotenv": "^16.4.5",
