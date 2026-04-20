@@ -1,41 +1,8 @@
 {
-  "name": "@gitgonewild/synapse",
+  "name": "synapse",
+  "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Decentralized on-chain AI model marketplace — mint model weights as NFTs, stake to serve inference, settle every call on Ethereum Sepolia. Full-stack monorepo (Solidity + FastAPI + Next.js + Ponder + Lit Protocol). This npm entry is a placeholder pointing to the GitHub repo; the application itself is not imported via npm.",
-  "keywords": [
-    "ethereum",
-    "sepolia",
-    "solidity",
-    "nft",
-    "ai",
-    "ai-marketplace",
-    "decentralized-ai",
-    "huggingface",
-    "ipfs",
-    "lit-protocol",
-    "ponder",
-    "web3",
-    "nextjs",
-    "fastapi"
-  ],
-  "author": "gitgonewild",
-  "license": "MIT",
-  "homepage": "https://github.com/N1KH1LT0X1N/Synapse#readme",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/N1KH1LT0X1N/Synapse.git"
-  },
-  "bugs": {
-    "url": "https://github.com/N1KH1LT0X1N/Synapse/issues"
-  },
-  "files": [
-    "README.md",
-    "LICENSE"
-  ],
-  "publishConfig": {
-    "access": "public"
-  },
   "workspaces": [
     "packages/hardhat",
     "packages/ponder",
