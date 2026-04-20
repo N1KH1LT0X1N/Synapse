@@ -9,7 +9,7 @@ eth-account==0.13.4
 eth-utils==5.1.0
 transformers==4.46.2
 tokenizers==0.20.3
-pyyaml==6.0.2
+pyyaml==6.0.3
 # siwe >=4.3 is the first release that depends on eth-account>=0.13. Earlier versions
 # (e.g. 4.2.0 in the original spec) pin eth-account<0.12 and conflict with web3 7.5's
 # own eth-account requirement. 4.4.0 is the latest as of 2026-04 and works cleanly.
