@@ -36,15 +36,15 @@
     "viem": "^2.21.45"
   },
   "devDependencies": {
-    "@types/node": "^22.9.0",
+    "@types/node": "^25.6.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@types/three": "^0.169.0",
     "autoprefixer": "^10.4.20",
-    "hardhat": "^2.28.6",
-    "postcss": "^8.4.49",
-    "tailwindcss": "^3.4.14",
+    "hardhat": "^3.4.2",
+    "postcss": "^8.5.12",
+    "tailwindcss": "^4.2.4",
     "ts-node": "^10.9.2",
-    "typescript": "^5.9.3"
+    "typescript": "^6.0.3"
   }
 }
